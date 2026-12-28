@@ -19,7 +19,7 @@ namespace MiniPandoras.Combat
     /// 웹게임처럼 60fps 한 프레임씩 센다(<see cref="Tick"/>). 거리는 웹게임 px 수치를 <c>Pixels(…)</c>로 바꿔 쓰고,
     /// 위쪽이 +y인 Unity 좌표라 웹게임의 "몸통은 발보다 9px 위(y−9)"는 여기서 +9px이다.
     /// 이 클래스는 플레이어의 조작과 전투 한 틱의 순서를 맡고, 나머지는 EnemyAi·BossAi(적), PlayerSkills·SkillShapes·DimensionSkills(스킬),
-    /// Encounters·ScriptedCombat(이야기 전투), SkillTrial(시험판)이 맡는다.
+    /// Encounters·ScriptedCombat(이야기 전투), SkillTrial(시험판), HeroSight(주인공을 가린 적 비치기)가 맡는다.
     /// </summary>
     public sealed class FieldCombat : MonoBehaviour
     {
@@ -39,6 +39,8 @@ namespace MiniPandoras.Combat
         public ScriptedCombat ScriptedCombat => scriptedCombat ??= new ScriptedCombat(this);
         private SkillTrial skillTrial;
         public SkillTrial SkillTrial => skillTrial ??= new SkillTrial(this);
+        private HeroSight heroSight;
+        internal HeroSight HeroSight => heroSight ??= new HeroSight(this);
 
         internal const float FrameSeconds = 1f / 60f;
         internal static readonly WaitForSeconds OneFrame = new WaitForSeconds(FrameSeconds);
@@ -51,9 +53,12 @@ namespace MiniPandoras.Combat
         internal const int SandPillarFxFrames = 80;
         // 웹게임은 8프레임에 휘두르기를 끝내지만, 무기의 휘두른 뒤 그림을 보이도록 12프레임까지 둔다(치는 때와 내미는 때는 같다).
         private const int SwingEndFrame = 12;
-        // 휘두른 프레임마다 그릴 무기 휘두르기 그림(0~5 = PixelLab 2~7번). 치기 전 세 프레임은 한 장씩 들어 올리고(2~4번),
-        // 치는 프레임에 휘두르기 시작(5번), 그 뒤 세 프레임은 궤적(6번), 끝 네 프레임은 휘두른 뒤(7번)다. 0프레임은 그리지 않는다.
-        private static readonly int[] SwingPictures = { 0, 0, 1, 2, 3, 4, 4, 4, 5, 5, 5, 5 };
+        // 무기 공격 모션은 여섯 장이다(들어 올림, 휘두르기 시작, 치기, 팔이 내려감, 휘두른 뒤, 돌아옴).
+        private const int SwingPictureCount = 6;
+        // 휘두른 프레임마다 보일 장. 치기 그림이 맞는 프레임에 나온다.
+        private static readonly int[] SwingPictures = { 0, 0, 0, 1, 2, 2, 3, 3, 4, 4, 5, 5 };
+        // 무기가 앞으로 나오기 시작하는 프레임. 바람 자국이 이때부터 무기를 따라간다.
+        private const int SwingTrailFrame = 3;
         // 다음 공격이 풀리기 직전 이만큼 안에 누른 것은 기억했다가 풀리자마자 친다.
         private const int AttackBuffer = 8;
         // 스킬이 겨냥하는 거리.
@@ -450,6 +455,11 @@ namespace MiniPandoras.Combat
             }
         }
 
+        private void LateUpdate()
+        {
+            HeroSight.Step();
+        }
+
         // 전투가 센 틱 수. 시험이 게임 시간이 아니라 전투 시간으로 기다린다(InternalsVisibleTo).
         internal int Frame => time;
 
@@ -603,6 +613,7 @@ namespace MiniPandoras.Combat
 
         private void StartSwing(PlayerFighter p)
         {
+            SkillMotions.End(p);
             p.Buffered = false;
             p.Combo = p.ComboWindow > 0 && p.Combo < 3 ? p.Combo + 1 : 1;
             p.AttackTimer = p.Combo == 3 ? 20 : 14;
@@ -612,16 +623,17 @@ namespace MiniPandoras.Combat
             p.Swing = new Swing { Frame = 0, Combo = p.Combo, Direction = FacingRules.Step(p.Body.Facing) };
         }
 
-        /// <summary>휘두르기를 멈춘다: 내민 그림을 되돌리고 걷기 그림으로 돌아간다.</summary>
+        /// <summary>휘두르기나 스킬 모션을 멈춘다: 내민 그림을 되돌리고 걷기 그림으로 돌아간다.</summary>
         private static void EndSwing(PlayerFighter p)
         {
             p.Swing = null;
+            p.Motion = null;
             p.Body.OffsetX = 0f;
             p.Body.OffsetY = 0f;
-            p.Body.SwingFrame = null;
+            p.Body.Move = null;
         }
 
-        /// <summary>주인공이 무기를 장착했는지(무기는 웹게임에 없다). 맨손이면 휘두르는 그림 없이 걷기 그림 그대로 친다.</summary>
+        /// <summary>주인공이 무기를 장착했는지(무기는 웹게임에 없다). 공격 모션은 그 무기가 정한다.</summary>
         private bool HoldsWeapon(PlayerFighter p)
         {
             return p.IsHero && session.State.Weapon != null;
@@ -635,7 +647,7 @@ namespace MiniPandoras.Combat
             float reachX = Pixels(d.x != 0f ? 14f : 13f);
             float reachY = Pixels(d.y != 0f ? 14f : 11f);
             bool finisher = swing.Combo == 3;
-            // 무기 공격은 휘두르기 그림의 궤적과 타격 이펙트가 대신하므로 웹게임의 반달 자국을 남기지 않는다.
+            // 무기 공격은 그 무기의 공격 모션과 타격 이펙트가 대신하므로 웹게임의 반달 자국을 남기지 않는다.
             // 무기 그림이 없는 인물(디엘·라르고)은 그대로 남긴다.
             if (!HoldsWeapon(p))
             {
@@ -681,6 +693,7 @@ namespace MiniPandoras.Combat
             Vector2 facing = FacingRules.Step(p.Body.Facing);
             EnemyFighter target = PlayerSkills.AimTarget(p.Body.Position, facing, AimRange);
             PlayerSkills.Execute(new CastSource(p.Body.Position, facing, p.Attack, p), skill, PandoraBook.PowerOf(session.State, p.ActivePandora, skill), target, false);
+            SkillMotions.Begin(p, skill.Id);
             Effects.AddPopup(Raise(p.Body.Position, 28f), skill.DisplayName, skill.AccentColor, 7f);
             Encounters.AfterAction(p);
         }
@@ -728,6 +741,7 @@ namespace MiniPandoras.Combat
             StepSwing(p);
             StepDash(p);
             DimensionSkills.StepGate(p);
+            SkillMotions.Step(p);
             if (p.Knock.HasValue)
             {
                 p.Knock = AdvanceKnock(body, p.Knock.Value, true);
@@ -737,12 +751,13 @@ namespace MiniPandoras.Combat
             {
                 body.Alpha = DimensionSkills.GateAlpha(p.Gate.Value);
             }
-            else if (p.PhaseFrames > 0)
+            else if (DimensionSkills.IsSeeThrough(p))
             {
                 body.Alpha = DimensionSkills.PhaseAlpha;
             }
-            else if (p.Invulnerable > 0)
+            else if (p.Invulnerable > 0 && !p.Motion.HasValue)
             {
+                // 스킬 모션 중에는 깜빡이지 않는다. 짧은 자세가 반쯤 비치면 읽히지 않는다.
                 body.Alpha = p.Invulnerable % 6 < 3 ? 0.45f : 1f;
             }
             else
@@ -787,7 +802,18 @@ namespace MiniPandoras.Combat
             float lunge = swing.Frame < 6 ? 2f : 0f;
             p.Body.OffsetX = swing.Direction.x * lunge;
             p.Body.OffsetY = -swing.Direction.y * lunge;
-            p.Body.SwingFrame = HoldsWeapon(p) && swing.Frame < SwingEndFrame ? SwingPictures[swing.Frame] : (int?)null;
+            if (HoldsWeapon(p) && swing.Frame < SwingEndFrame)
+            {
+                p.Body.Move = session.State.Weapon;
+                // 장의 한가운데를 가리켜 소수 오차로 앞 장이 나오지 않게 한다.
+                p.Body.MoveProgress = (SwingPictures[swing.Frame] + 0.5f) / SwingPictureCount;
+                EffectSheet trail = p.Body.Sheet.MoveTrail(session.State.Weapon, swing.Combo == 3);
+                if (swing.Frame == SwingTrailFrame && trail != null)
+                {
+                    Effects.AddWeaponTrail(trail, p.Body);
+                }
+            }
+
             p.Swing = swing;
             if (swing.Frame == SwingHitFrame)
             {
@@ -815,7 +841,9 @@ namespace MiniPandoras.Combat
                 DimensionSkills.SliceThrough(p, dash);
             }
 
-            if (time % 2 == 0)
+            // 공간도약은 지나간 자리의 틈 그림이, 화염 낙하는 몸을 감싼 불이, 뱀의 송곳니는 함께 달려드는 뱀이 대신한다.
+            bool isSerpent = dash.Skill.Look == SkillLook.Snake;
+            if (time % 2 == 0 && !dash.Slices && !dash.Leap && !isSerpent)
             {
                 IReadOnlyList<Color> palette = dash.Skill.Palette;
                 particles.Emit(Up(p.Body.Position, 10f), Vector2.zero, 14f, palette[UnityEngine.Random.Range(0, palette.Count)]);
@@ -843,7 +871,7 @@ namespace MiniPandoras.Combat
 
             if (dash.Slices)
             {
-                Effects.AddSpriteFx(FxSheet.Shard, Raise(p.Body.Position, 9f), DimensionSkills.ShardFxFrames, 1.6f);
+                DimensionSkills.EndSlice(p);
             }
 
             if (!dash.Strike)
@@ -854,7 +882,11 @@ namespace MiniPandoras.Combat
             // 뛰어든 끝에서 문다.
             Vector2 facing = FacingRules.Step(p.Body.Facing);
             Vector2 center = p.Body.Position + new Vector2(facing.x * Pixels(12f), Pixels(PlayerFighter.ChestPixels) + facing.y * Pixels(10f));
-            Effects.AddArc(new Raised(p.Body.Position + new Vector2(facing.x * Pixels(12f), facing.y * Pixels(10f)), Pixels(PlayerFighter.ChestPixels)), facing, Pixels(14f), dash.Skill.MainColor);
+            if (!isSerpent)
+            {
+                Effects.AddArc(new Raised(p.Body.Position + new Vector2(facing.x * Pixels(12f), facing.y * Pixels(10f)), Pixels(PlayerFighter.ChestPixels)), facing, Pixels(14f), dash.Skill.MainColor);
+            }
+
             foreach (EnemyFighter e in EnemyAi.EnemyList)
             {
                 if (e.IsAlive && Vector2.Distance(e.Chest, center) <= Pixels(16f) + e.Radius)
@@ -883,7 +915,7 @@ namespace MiniPandoras.Combat
             if (p.PhaseFrames > 0)
             {
                 Effects.AddPopup(Raise(p.Body.Position, 28f), T("fieldCombat.damagePlayer.1"), PhaseColor, 7f);
-                DimensionSkills.RefundPhase(p);
+                DimensionSkills.SlipPast(p);
                 return;
             }
 
@@ -1038,7 +1070,7 @@ namespace MiniPandoras.Combat
 
         internal static Raised OverHead(EnemyFighter e, float extraPixels = 0f)
         {
-            return Raise(e.Position, e.Body.Sheet.Size.y + extraPixels);
+            return Raise(e.Position, e.Body.ShownHeight + extraPixels);
         }
 
         private enum CastBlock

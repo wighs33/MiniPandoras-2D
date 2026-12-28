@@ -7,18 +7,31 @@ namespace MiniPandoras.Tests
     public sealed class FieldRulesTests
     {
         [Test]
-        public void KeepsFacingWhileThatDirectionIsStillHeld()
+        public void FacesTheSideTheStickLeansToMost()
         {
-            Assert.That(FacingRules.Choose(Facing.Up, new Vector2(0.9f, 0.4f)), Is.EqualTo(Facing.Up), "대각선이어도 위를 계속 누르고 있다");
-            Assert.That(FacingRules.Choose(Facing.Left, new Vector2(-0.3f, -0.9f)), Is.EqualTo(Facing.Left));
+            Assert.That(FacingRules.Choose(Facing.Up, new Vector2(-0.9f, 0.4f)), Is.EqualTo(Facing.Left), "위로 가다가 왼쪽으로 크게 기울였다");
+            Assert.That(FacingRules.Choose(Facing.Left, new Vector2(-0.3f, -0.9f)), Is.EqualTo(Facing.Down));
+            Assert.That(FacingRules.Choose(Facing.Down, new Vector2(0.9f, 0.4f)), Is.EqualTo(Facing.Right));
+            Assert.That(FacingRules.Choose(Facing.Up, new Vector2(0f, -1f)), Is.EqualTo(Facing.Down));
         }
 
         [Test]
-        public void TurnsToTheStrongerAxisWhenCurrentFacingIsReleased()
+        public void KeepsFacingOnAnEvenDiagonal()
         {
-            Assert.That(FacingRules.Choose(Facing.Down, new Vector2(0.9f, 0.4f)), Is.EqualTo(Facing.Right));
-            Assert.That(FacingRules.Choose(Facing.Left, new Vector2(0.2f, 0.9f)), Is.EqualTo(Facing.Up));
-            Assert.That(FacingRules.Choose(Facing.Up, new Vector2(0f, -1f)), Is.EqualTo(Facing.Down));
+            foreach (Vector2 stick in new[] { new Vector2(0.7f, 0.7f), new Vector2(0.74f, 0.67f), new Vector2(0.67f, 0.74f) })
+            {
+                Assert.That(FacingRules.Choose(Facing.Up, stick), Is.EqualTo(Facing.Up), $"{stick}: 위를 보던 중");
+                Assert.That(FacingRules.Choose(Facing.Right, stick), Is.EqualTo(Facing.Right), $"{stick}: 오른쪽을 보던 중");
+            }
+        }
+
+        [Test]
+        public void AnyDiagonalLeansToItsSide()
+        {
+            Assert.That(FacingRules.LeansSideways(new Vector2(-0.3f, 0.9f)), Is.True, "세로가 더 커도 대각선이다");
+            Assert.That(FacingRules.LeansSideways(new Vector2(0.06f, -0.2f)), Is.True, "살짝 기울여도 방향만 본다");
+            Assert.That(FacingRules.LeansSideways(new Vector2(0.1f, 1f)), Is.False, "곧장 위로 밀 때 손가락이 흔들린 만큼은 넘긴다");
+            Assert.That(FacingRules.LeansSideways(Vector2.zero), Is.False);
         }
 
         [Test]

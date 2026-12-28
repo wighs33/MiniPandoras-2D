@@ -37,13 +37,13 @@ namespace MiniPandoras.Tests
         [UnityTest]
         public IEnumerator MeetsTheMasterOfTheSnakeCastleAndGetsTheSealBook()
         {
-            var cutIn = Object.FindFirstObjectByType<CutInView>(FindObjectsInactive.Include);
+            var cutIn = Object.FindAnyObjectByType<CutInView>(FindObjectsInactive.Include);
             var shots = new List<string>();
 
             // 종착역: 깨어나 내리면 뱀열차가 떠나고, 길가 호빗에게 말을 걸면 마차를 탄다.
             yield return story.UntilExploring("station", "종착역 걷기");
             Assert.That(story.Lines, Has.Member("헉...!\n어, 언제 잠들었지......?"));
-            Assert.That(Object.FindFirstObjectByType<SnakeTrain>().Speed, Is.GreaterThan(0f), "뱀열차가 떠난다");
+            Assert.That(Object.FindAnyObjectByType<SnakeTrain>().Speed, Is.GreaterThan(0f), "뱀열차가 떠난다");
             yield return story.TalkTo("hob1");
 
             // 호빗 마차(컷인) → 호빗 소굴. 안쪽으로 들어서면 호빗들이 덮친다.
@@ -107,8 +107,8 @@ namespace MiniPandoras.Tests
         private IEnumerator OpenTheSealBookAndActivateFlame()
         {
             story.Session.State.SetDust("flame", 100);
-            var menu = Object.FindFirstObjectByType<MenuView>();
-            var book = Object.FindFirstObjectByType<SealBookView>();
+            var menu = Object.FindAnyObjectByType<MenuView>();
+            var book = Object.FindAnyObjectByType<SealBookView>();
             float speed = Time.timeScale;
             menu.Open();
             Transform box = menu.transform.Find("Window/Box");

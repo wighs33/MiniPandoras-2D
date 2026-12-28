@@ -25,7 +25,7 @@ namespace MiniPandoras.Editor.WebGame
             ModelSheet sheet = ModelSheet.Load(Source, Folder);
             Compress(Source + "/models.png");
             var trainBody = AssetFiles.Save(FieldSprites.ModelMaterial(AssetDatabase.LoadAssetAtPath<Texture2D>(TrainBody), "TrainBody"), $"{Folder}/TrainBody.mat");
-            var stage = Object.FindFirstObjectByType<StageEffects>();
+            var stage = Object.FindAnyObjectByType<StageEffects>();
             SerializedFields.Set(stage,
                 ("lit", FieldSprites.LitMaterial),
                 ("models", sheet.Material),

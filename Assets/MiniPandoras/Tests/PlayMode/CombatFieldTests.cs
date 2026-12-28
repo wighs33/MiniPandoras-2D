@@ -32,9 +32,9 @@ namespace MiniPandoras.Tests
         public IEnumerator LoadField()
         {
             yield return StoryDriver.OpenBareField();
-            combat = UnityEngine.Object.FindFirstObjectByType<FieldCombat>();
-            director = UnityEngine.Object.FindFirstObjectByType<StoryDirector>();
-            hero = UnityEngine.Object.FindFirstObjectByType<TopDownMover>().Character;
+            combat = UnityEngine.Object.FindAnyObjectByType<FieldCombat>();
+            director = UnityEngine.Object.FindAnyObjectByType<StoryDirector>();
+            hero = UnityEngine.Object.FindAnyObjectByType<TopDownMover>().Character;
         }
 
         [UnityTearDown]
@@ -78,13 +78,13 @@ namespace MiniPandoras.Tests
             MonsterGroup group = combat.EnemyAi.SpawnGroup(new GroupOptions { Id = "test", Enemies = new[] { "thug1" }, At = hero.Cell + new Vector2Int(1, 0) });
             EnemyFighter thug = group.Enemies[0];
             hero.Face(Facing.Right);
-            GameState state = UnityEngine.Object.FindFirstObjectByType<GameSession>().State;
+            GameState state = UnityEngine.Object.FindAnyObjectByType<GameSession>().State;
             int before = state.ExperienceInLevel;
 
             yield return Waits.Until(() => { combat.PressAttack(); return thug.Dead; }, 20f, "공격으로 쓰러뜨린다");
 
             Assert.That(state.ExperienceInLevel, Is.EqualTo(before + thug.Definition.Experience));
-            var feed = UnityEngine.Object.FindFirstObjectByType<RewardFeedView>();
+            var feed = UnityEngine.Object.FindAnyObjectByType<RewardFeedView>();
             Assert.That(feed.transform.Find("Safe Area/Reward 0/Text").GetComponent<TMPro.TMP_Text>().text, Is.EqualTo($"경험치 +{thug.Definition.Experience}"));
         }
 
@@ -93,7 +93,7 @@ namespace MiniPandoras.Tests
         public IEnumerator QuickSlotPotionHealsAndUsesOneUp()
         {
             director.Party.SetParty(new[] { "hero" }, 7);
-            GameState state = UnityEngine.Object.FindFirstObjectByType<GameSession>().State;
+            GameState state = UnityEngine.Object.FindAnyObjectByType<GameSession>().State;
             state.OpenQuickSlots();
             state.SetItemCount(Items.Potion, 2);
             state.Equip(Items.Potion);
@@ -131,12 +131,18 @@ namespace MiniPandoras.Tests
             Assert.That(combat.CanAttack, Is.False, "주인공은 무기 없이는 칠 수 없다");
             combat.PressAttack();
             Assert.That(combat.Player.Swing.HasValue, Is.False, "맨손으로 눌러도 휘두르지 않는다");
+            Assert.That(combat.Effects.SpriteFxs.Any(fx => fx.Sheet == FxSheet.WeaponTrail), Is.False, "휘두르지 않으면 자국도 없다");
 
             ArmHero();
             Assert.That(combat.CanAttack, Is.True);
             yield return Waits.Until(() => { combat.PressAttack(); return thug.Hp < thug.MaxHp; }, 5f, "방망이로 맞힌다");
             Assert.That(combat.Effects.Impacts.Count, Is.EqualTo(1), "방망이로 맞힌 자리에 타격 이펙트가 터진다");
             Assert.That(combat.Effects.Arcs, Is.Empty, "무기 공격에는 웹게임의 반달 자국이 없다");
+            SpriteFx trail = combat.Effects.SpriteFxs.Single(fx => fx.Sheet == FxSheet.WeaponTrail);
+            Assert.That(trail.Trail, Is.SameAs(hero.Sheet.MoveTrail(Items.Bat, combat.Player.Combo == 3)), "방망이의 바람 자국이 남는다");
+            Assert.That(trail.Follow, Is.SameAs(hero), "자국이 휘두르는 몸을 따라간다");
+            Assert.That(trail.Flipped, Is.False, "오른쪽으로 치면 뒤집지 않는다");
+            Assert.That(hero.Sheet.MoveTrail(Items.Bat, true), Is.Not.Null.And.Not.SameAs(hero.Sheet.MoveTrail(Items.Bat, false)), "마지막 연격의 자국은 다르다");
             Impact impact = combat.Effects.Impacts[0];
             Assert.That(impact.Direction, Is.EqualTo(Vector2.right), "친 방향으로 터진다");
             Assert.That(impact.Center.Ground.x, Is.LessThan(thug.Position.x), "맞은 적의 친 쪽 몸 앞에서 터진다");
@@ -151,7 +157,7 @@ namespace MiniPandoras.Tests
             director.Party.SetParty(new[] { "hero" }, 7);
             director.Progress.GrantPandoras("phase", "darkPower");
             combat.EnemyAi.SpawnGroup(new GroupOptions { Id = "test", Enemies = new[] { "thug1" }, At = hero.Cell + new Vector2Int(8, 0) });
-            var touch = UnityEngine.Object.FindFirstObjectByType<TouchControlsView>();
+            var touch = UnityEngine.Object.FindAnyObjectByType<TouchControlsView>();
             yield return Waits.Until(() => touch.Shown.Pandoras, 3f, "판도라가 둘 이상이면 교체 버튼이 보인다");
             Assert.That(touch.Shown.PickingPandora, Is.False, "처음에는 스킬 칸이 보인다");
             touch.transform.Find("Safe Area/Swap").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
@@ -237,7 +243,7 @@ namespace MiniPandoras.Tests
         public IEnumerator LevelingUpPlaysTheEffectThatFollowsTheHero()
         {
             director.Party.SetParty(new[] { "hero" }, 7);
-            GameState state = UnityEngine.Object.FindFirstObjectByType<GameSession>().State;
+            GameState state = UnityEngine.Object.FindAnyObjectByType<GameSession>().State;
             ArmHero();
             int level = state.HeroLevel;
             MonsterGroup group = combat.EnemyAi.SpawnGroup(new GroupOptions { Id = "wild", Enemies = new[] { "thug1" }, At = hero.Cell + new Vector2Int(2, 0) });
@@ -363,7 +369,7 @@ namespace MiniPandoras.Tests
 
         private static CharacterBody FindActor(string actorName)
         {
-            foreach (CharacterBody body in UnityEngine.Object.FindObjectsByType<CharacterBody>(FindObjectsSortMode.None))
+            foreach (CharacterBody body in UnityEngine.Object.FindObjectsByType<CharacterBody>())
             {
                 if (body.name == actorName)
                 {
@@ -379,7 +385,7 @@ namespace MiniPandoras.Tests
         /// <summary>주인공은 무기를 장착해야 친다. 가방에 방망이를 넣고 장착한다.</summary>
         private static void ArmHero()
         {
-            GameState state = UnityEngine.Object.FindFirstObjectByType<GameSession>().State;
+            GameState state = UnityEngine.Object.FindAnyObjectByType<GameSession>().State;
             state.SetItemCount(Items.Bat, 1);
             state.Equip(Items.Bat);
         }

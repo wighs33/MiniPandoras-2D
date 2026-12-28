@@ -40,6 +40,15 @@ namespace MiniPandoras.Dialogue
 
         private static Dictionary<string, List<ScriptLine>> Blocks => blocks ?? (blocks = LoadAll());
 
+        /// <summary>대본에 있는 모든 덩어리의 id.</summary>
+        public static IEnumerable<string> Ids => Blocks.Keys;
+
+        /// <summary>덩어리의 줄 하나를 가리키는 id(「덩어리#줄 번호」, 1부터). index는 0부터다.</summary>
+        public static string LineId(string block, int index)
+        {
+            return $"{block}#{index + 1}";
+        }
+
         public static IReadOnlyList<ScriptLine> Block(string id)
         {
             if (!Blocks.TryGetValue(id, out List<ScriptLine> lines))

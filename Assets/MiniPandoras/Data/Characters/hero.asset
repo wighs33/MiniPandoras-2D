@@ -26,27 +26,23 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 3bf0ff5d1ef504c42bf2a5e5a8af486b, type: 3}
   - {fileID: 21300000, guid: 955dc483f136d2d42bd57d3b7c53403c, type: 3}
   - {fileID: 21300000, guid: e96885d8c0618d845acce1fc3b8b6bf3, type: 3}
-  swingDown:
-  - {fileID: 21300000, guid: 6134ed8fde28c5740aae342c6ea6fa35, type: 3}
-  - {fileID: 21300000, guid: 3960dedb7ac7aa946bd9a94d8812b9ac, type: 3}
-  - {fileID: 21300000, guid: 398bfb2d3332ebb49b151246763e512c, type: 3}
-  - {fileID: 21300000, guid: 034806064708028489413f6f30b467ea, type: 3}
-  - {fileID: 21300000, guid: f2114345391fd7c4ebd8476c65d4f277, type: 3}
-  - {fileID: 21300000, guid: cac32347eaa4e924d9d5d31bbf18ba18, type: 3}
-  swingRight:
-  - {fileID: 21300000, guid: 3ee973cb36bdd204a8a7a7a90dc81ecd, type: 3}
-  - {fileID: 21300000, guid: 5d0df7d7c8e2ab342ae9677daadc34ec, type: 3}
-  - {fileID: 21300000, guid: 602cc9fb0faf1ac45b31ff5cf7238577, type: 3}
-  - {fileID: 21300000, guid: 63786411407e90a409ffc890c04e8ec6, type: 3}
-  - {fileID: 21300000, guid: defeefe93820b924b901b402d3f46d2d, type: 3}
-  - {fileID: 21300000, guid: 69bf894c2d8c24148abcf33f3c539e15, type: 3}
-  swingUp:
-  - {fileID: 21300000, guid: c68c67517070d6b4c96070c4eac6e19c, type: 3}
-  - {fileID: 21300000, guid: 000f17630fcce8d408fecaca0068f6fb, type: 3}
-  - {fileID: 21300000, guid: ce9517e4e5e674348a88d6b3208bee75, type: 3}
-  - {fileID: 21300000, guid: 5a054c78cdf932f41a3a74028f5bb754, type: 3}
-  - {fileID: 21300000, guid: c6bf0dbab3a31fc459b54bd46b3019e3, type: 3}
-  - {fileID: 21300000, guid: 1f945ba6475bb124fb80ff154b9ac0c1, type: 3}
+  oneLook:
+  - {fileID: 21300000, guid: 0c8d1fd4e20a0674b954e3f3d9cb01f4, type: 3}
+  - {fileID: 21300000, guid: ea278e9208cc382489bf259d388690b9, type: 3}
+  - {fileID: 21300000, guid: ebc4574502273924992aed772df5ad79, type: 3}
+  - {fileID: 21300000, guid: 7c42b00f22fc35c4ea7a528e456b7c91, type: 3}
+  - {fileID: 21300000, guid: 34d40066fa57c24488961eab92110121, type: 3}
+  - {fileID: 21300000, guid: 08e14210dfa05904c8d198a548f79f27, type: 3}
+  - {fileID: 21300000, guid: c8b0a9caa8d97434ba7c6f326612499a, type: 3}
+  - {fileID: 21300000, guid: 951b6f0e20168e24f891b3069733984a, type: 3}
+  - {fileID: 21300000, guid: 00c05b14eacb7a94dbe708af2ef232d4, type: 3}
+  idle: []
+  idleSeconds: []
+  walkSeconds: []
+  landingStep: 0
+  foldedWings: []
+  openWings: []
+  flapWings: []
   breatheDown:
   - {fileID: 21300000, guid: 0d2d01b0db8c82b47be6e5df0ce637dc, type: 3}
   - {fileID: 21300000, guid: 830ca7770aa5cd14ba27602aa6ae3125, type: 3}
@@ -59,4 +55,211 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 5586e6a55d19e74408f05a596d59347c, type: 3}
   - {fileID: 21300000, guid: 2491daa236bcd6d4dba98b2c3d76a316, type: 3}
   - {fileID: 21300000, guid: 48534ddb8409ea848bbb25137fbaed84, type: 3}
+  kneelPicture: {fileID: 0}
+  liePicture: {fileID: 0}
   portrait: {fileID: 21300000, guid: 4c333dd92cb437548b2d999a97aa42a1, type: 3}
+  moves:
+  - name: bat
+    frames:
+    - {fileID: 21300000, guid: 5d5b0aafb93cf9748bb22bdc5c6662e9, type: 3}
+    - {fileID: 21300000, guid: 42dc623718b70d14b86dc359580bc41d, type: 3}
+    - {fileID: 21300000, guid: 981fe0c9297f0344299c00a68f0837a5, type: 3}
+    - {fileID: 21300000, guid: bb54ea422f20c294d986b04a1fa5aca3, type: 3}
+    - {fileID: 21300000, guid: 6b6a81adeb35bc34c8868bc5f889b912, type: 3}
+    - {fileID: 21300000, guid: 4d9b7ecb5b79a424e94fad2433ddffd1, type: 3}
+    trail: {fileID: 11400000, guid: 17dad29fbae878c47bb818104455ad4c, type: 2}
+    heavyTrail: {fileID: 11400000, guid: b2cc2282909b523438c6bd4584dc92d6, type: 2}
+    holds: 
+    walkFrom: 0
+  - name: dimensionCut
+    frames:
+    - {fileID: 21300000, guid: 92b3a38c536383c4a895fffee9cd4bee, type: 3}
+    - {fileID: 21300000, guid: 2e2d75423c32e3349b28d53aabeef633, type: 3}
+    - {fileID: 21300000, guid: cea70de43b7222e4a899b21390942b58, type: 3}
+    - {fileID: 21300000, guid: ec95d2459143a974d9baa060480d8654, type: 3}
+    trail: {fileID: 0}
+    heavyTrail: {fileID: 0}
+    holds: 05000000040000000d00000005000000i
+    walkFrom: 14
+  - name: dimensionGate
+    frames:
+    - {fileID: 21300000, guid: 2d7e7522fd2d79d47b185392ef5ea080, type: 3}
+    - {fileID: 21300000, guid: f5f23bca8804f5b44a71c775f2be95bd, type: 3}
+    - {fileID: 21300000, guid: 2c2771915f28a574fa2e2a84ba94d67c, type: 3}
+    trail: {fileID: 0}
+    heavyTrail: {fileID: 0}
+    holds: 050000000700000008000000i
+    walkFrom: 20
+  - name: dimensionGateOut
+    frames:
+    - {fileID: 21300000, guid: b6976bbdcc0911b468b1262fe2fef14c, type: 3}
+    - {fileID: 21300000, guid: ae4737c797da35848a645defc66e9896, type: 3}
+    trail: {fileID: 0}
+    heavyTrail: {fileID: 0}
+    holds: 0e00000006000000i
+    walkFrom: 18
+  - name: phaseShift
+    frames:
+    - {fileID: 21300000, guid: 1b165ef465c01c840ad7b46bf4d5b443, type: 3}
+    - {fileID: 21300000, guid: 430dabd86b23632489db2f26c53643f0, type: 3}
+    - {fileID: 21300000, guid: 3b8a63c1e1394664888f123bc2384f00, type: 3}
+    - {fileID: 21300000, guid: 0e6cc31ced61345498faa3547a98eba6, type: 3}
+    - {fileID: 21300000, guid: 6f075ba58d37991409a47e3f68b0092f, type: 3}
+    - {fileID: 21300000, guid: c336e0d3442125445b6890445ba05525, type: 3}
+    trail: {fileID: 0}
+    heavyTrail: {fileID: 0}
+    holds: 0500000004000000090000000b0000000600000005000000i
+    walkFrom: 29
+  - name: spaceLeap
+    frames:
+    - {fileID: 21300000, guid: 347260087f3954b45b79bd50fbf93baa, type: 3}
+    - {fileID: 21300000, guid: ec7433bb655c51046b81f690f0bca442, type: 3}
+    - {fileID: 21300000, guid: fb88a8630c91fa149b152b7216ab248e, type: 3}
+    - {fileID: 21300000, guid: 596d3e2d49232404e8cc5c6d168f2883, type: 3}
+    trail: {fileID: 0}
+    heavyTrail: {fileID: 0}
+    holds: 02000000080000000900000005000000i
+    walkFrom: 12
+  - name: blackWings
+    frames:
+    - {fileID: 21300000, guid: df40b2e0f79013743968cf2b82e041fe, type: 3}
+    - {fileID: 21300000, guid: 070a1393d2b72014ca439231c5845135, type: 3}
+    - {fileID: 21300000, guid: a490b0c23c89fd446bb27a183f755954, type: 3}
+    trail: {fileID: 0}
+    heavyTrail: {fileID: 0}
+    holds: 0a0000001e00000006000000i
+    walkFrom: 22
+  - name: darkHand
+    frames:
+    - {fileID: 21300000, guid: f3becd209c04fa54696ba21f9c4d67ae, type: 3}
+    - {fileID: 21300000, guid: ca53ae6c9bb33c044b3e531cdd6fa8d7, type: 3}
+    trail: {fileID: 0}
+    heavyTrail: {fileID: 0}
+    holds: 1a00000005000000i
+    walkFrom: 20
+  - name: darkHandPull
+    frames:
+    - {fileID: 21300000, guid: 74ad18716e438004aa1458e6b8447909, type: 3}
+    - {fileID: 21300000, guid: 389f19054992a44439daf125636cf354, type: 3}
+    trail: {fileID: 0}
+    heavyTrail: {fileID: 0}
+    holds: 1400000006000000i
+    walkFrom: 16
+  - name: spikeForest
+    frames:
+    - {fileID: 21300000, guid: 7afa22c1867b2f34fa66921ae6792fac, type: 3}
+    - {fileID: 21300000, guid: 2c67dae0216c0454080e9a9fc0db981b, type: 3}
+    - {fileID: 21300000, guid: 178c3bde0eb23644ea47bf8d29dbc7d3, type: 3}
+    trail: {fileID: 0}
+    heavyTrail: {fileID: 0}
+    holds: 060000001e00000006000000i
+    walkFrom: 20
+  - name: spikeTrap
+    frames:
+    - {fileID: 21300000, guid: 6703d4732a033c8458e96e34a70765b4, type: 3}
+    - {fileID: 21300000, guid: 6215661c0e6944f47b0e05e21d657eae, type: 3}
+    - {fileID: 21300000, guid: 32b71cec8335d9c48a4b3c6fa465c66d, type: 3}
+    trail: {fileID: 0}
+    heavyTrail: {fileID: 0}
+    holds: 2f0000001200000005000000i
+    walkFrom: 12
+  - name: emberShot
+    frames:
+    - {fileID: 21300000, guid: d5a894265854bda4bb5c0605e3091f25, type: 3}
+    - {fileID: 21300000, guid: b223766ac6035634ab161a078daf0533, type: 3}
+    - {fileID: 21300000, guid: c9ae7b258d8daea4587f755149844a72, type: 3}
+    trail: {fileID: 0}
+    heavyTrail: {fileID: 0}
+    holds: 040000001400000005000000i
+    walkFrom: 18
+  - name: flameCircle
+    frames:
+    - {fileID: 21300000, guid: 3d0eefd4b989e5f4fabeabb1bd4680ab, type: 3}
+    - {fileID: 21300000, guid: da2889673b9bf7c4ca03c7cb813d4056, type: 3}
+    trail: {fileID: 0}
+    heavyTrail: {fileID: 0}
+    holds: 1e00000006000000i
+    walkFrom: 20
+  - name: flameDive
+    frames:
+    - {fileID: 21300000, guid: f1008d7b0da539544ad0bdc8b84ff55e, type: 3}
+    - {fileID: 21300000, guid: 24b1078001660ba4cbaf753d36e9bfe6, type: 3}
+    - {fileID: 21300000, guid: 10fb1c7ab37854647bd6e95cae1a5c7b, type: 3}
+    - {fileID: 21300000, guid: 13d5adabd86aa9548875901e826f60bf, type: 3}
+    trail: {fileID: 0}
+    heavyTrail: {fileID: 0}
+    holds: 0a0000000a0000001800000006000000i
+    walkFrom: 36
+  - name: seaOfFire
+    frames:
+    - {fileID: 21300000, guid: c1c28ac4a9db095439813f600cc94d03, type: 3}
+    - {fileID: 21300000, guid: b858272732219114f85fbfda2f70a39d, type: 3}
+    - {fileID: 21300000, guid: 8c8570cc9f6e7c8489477a0b44ab4534, type: 3}
+    trail: {fileID: 0}
+    heavyTrail: {fileID: 0}
+    holds: 060000002200000006000000i
+    walkFrom: 26
+  - name: heatWave
+    frames:
+    - {fileID: 21300000, guid: e29c08559ac5c574d8cc44dc6a3e88be, type: 3}
+    - {fileID: 21300000, guid: aaaca4aacef3514438b7362ea88db121, type: 3}
+    - {fileID: 21300000, guid: 55f5edc26aa7a9f42aff1ff0273c01f4, type: 3}
+    trail: {fileID: 0}
+    heavyTrail: {fileID: 0}
+    holds: 070000001a00000006000000i
+    walkFrom: 20
+  - name: quicksand
+    frames:
+    - {fileID: 21300000, guid: 252701d0e1c45274296b7a525cbb176c, type: 3}
+    - {fileID: 21300000, guid: 45716185211a28c43822e392a58edabf, type: 3}
+    - {fileID: 21300000, guid: 691b728932b04954ea5d02b336e71908, type: 3}
+    trail: {fileID: 0}
+    heavyTrail: {fileID: 0}
+    holds: 0e0000001c00000006000000i
+    walkFrom: 26
+  - name: raJudgment
+    frames:
+    - {fileID: 21300000, guid: 044dd68b4770e6b4cad2004629e2d052, type: 3}
+    - {fileID: 21300000, guid: d57b31e1b1ff8b047a171b61c16d223a, type: 3}
+    - {fileID: 21300000, guid: eb019838f602c9b40afeb64abcc38964, type: 3}
+    trail: {fileID: 0}
+    heavyTrail: {fileID: 0}
+    holds: 2e0000002200000006000000i
+    walkFrom: 62
+  - name: sandGrasp
+    frames:
+    - {fileID: 21300000, guid: 4110bfa376b0da74f953382a364929fb, type: 3}
+    - {fileID: 21300000, guid: 22bfc82edf37d3f44b051dd66dcd31e8, type: 3}
+    - {fileID: 21300000, guid: 67b932ac7acf66547ac93c07ca48927a, type: 3}
+    trail: {fileID: 0}
+    heavyTrail: {fileID: 0}
+    holds: 0a0000001e00000006000000i
+    walkFrom: 22
+  - name: snake
+    frames:
+    - {fileID: 21300000, guid: c520dd96aa4a7cf4d9627d2884a94f2c, type: 3}
+    - {fileID: 21300000, guid: 8b869189927e52045987fc74f70cd59f, type: 3}
+    - {fileID: 21300000, guid: 5a993b57f4e60504d93010ac2702e3dc, type: 3}
+    - {fileID: 21300000, guid: 0b4dfd6b8db26f34aaeebff08185355d, type: 3}
+    trail: {fileID: 0}
+    heavyTrail: {fileID: 0}
+    holds: 03000000070000001a00000006000000i
+    walkFrom: 26
+  - name: snakeShadow
+    frames:
+    - {fileID: 21300000, guid: 2443ad7fac4b28e4586671ecf7338fd9, type: 3}
+    - {fileID: 21300000, guid: 9166edefba4f0544eb4b3a38647b24da, type: 3}
+    - {fileID: 21300000, guid: 309050a50db680b49b5bdfb13748724d, type: 3}
+    trail: {fileID: 0}
+    heavyTrail: {fileID: 0}
+    holds: 0e0000001a00000006000000i
+    walkFrom: 26
+  - name: venomFang
+    frames:
+    - {fileID: 21300000, guid: 3f3ebac7e84e66944903be8c4a07aa21, type: 3}
+    - {fileID: 21300000, guid: 264fc59c964c3d94885d29434274cd97, type: 3}
+    - {fileID: 21300000, guid: 3c563cf22de52324fb80d5c838f67396, type: 3}
+    trail: {fileID: 0}
+    heavyTrail: {fileID: 0}
+    holds: 050000001a00000006000000i
+    walkFrom: 18

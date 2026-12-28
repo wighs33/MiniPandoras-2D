@@ -377,7 +377,7 @@ namespace MiniPandoras.Combat
         {
             CharacterBody body = e.Body;
             e.State = EnemyState.Chase;
-            body.Face(FacingRules.From(p.Body.Position - e.Position));
+            body.FaceToward(p.Body.Position - e.Position);
             if (distance > e.Reach)
             {
                 SkillDefinition rush = ChargeFromAfar(e, distance);
@@ -558,7 +558,7 @@ namespace MiniPandoras.Combat
 
             if (e.Attack.Kind == AttackKind.Melee)
             {
-                body.Face(FacingRules.From(p.Body.Position - e.Position));
+                body.FaceToward(p.Body.Position - e.Position);
             }
 
             if (--e.Timer <= 0)
@@ -631,7 +631,7 @@ namespace MiniPandoras.Combat
             }
 
             body.Alpha = 1f;
-            body.Face(FacingRules.From(p.Body.Position - body.Position));
+            body.FaceToward(p.Body.Position - body.Position);
             combat.Particles.Burst(FieldCombat.Up(body.Position, 12f), 14, TeleportColors, new Vector2(0.4f, 1.4f), new Vector2(10f, 20f), FieldCombat.FullCircle);
             if (e.HasAttack)
             {
@@ -652,7 +652,7 @@ namespace MiniPandoras.Combat
             e.Body.SetWalking(moved);
             if (moved)
             {
-                e.Body.Face(FacingRules.From(n));
+                e.Body.FaceToward(n);
             }
         }
 

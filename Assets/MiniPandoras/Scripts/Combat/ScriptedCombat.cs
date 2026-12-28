@@ -69,7 +69,7 @@ namespace MiniPandoras.Combat
             EnemyFighter target = targetKey != null ? FindEnemy(targetKey) : combat.PlayerSkills.NearestEnemy(body.Position, Pixels(400f));
             if (target != null)
             {
-                body.Face(FacingRules.From(target.Position - body.Position));
+                body.FaceToward(target.Position - body.Position);
             }
 
             combat.StartCoroutine(combat.Encounters.ShowMessage(T("fieldCombat.scripted.scriptedSkill.1", name, skill.DisplayName), 40));
@@ -158,7 +158,7 @@ namespace MiniPandoras.Combat
             EnemyAi.AttackPlan plan = EnemyAi.PlanFor(skill);
             combat.StartCoroutine(combat.Encounters.ShowMessage(T("fieldCombat.scripted.scriptedEnemySkill.1", e.Name, shownName), 40));
             CharacterBody body = e.Body;
-            body.Face(FacingRules.From(p.Body.Position - body.Position));
+            body.FaceToward(p.Body.Position - body.Position);
             for (int frame = 0; frame < 20; frame++)
             {
                 if (frame % 6 == 0)
@@ -188,7 +188,7 @@ namespace MiniPandoras.Combat
             }
 
             p.Invulnerable = 0;
-            DimensionSkills.EndPhase(p);
+            combat.DimensionSkills.EndPhase(p);
             p.Gate = null;
             combat.HitPlayer(e.Definition, body.Position, lethal ? FinishingPower : plan.Power, 10f, spare: true);
             yield return FieldCombat.Frames(18);

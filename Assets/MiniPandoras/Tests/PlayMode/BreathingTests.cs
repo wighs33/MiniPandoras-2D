@@ -25,6 +25,9 @@ namespace MiniPandoras.Tests
             TestSaves.Backup();
             story = new StoryDriver();
             yield return story.OpenAndWait(2, "hillia", "2장 첫 탐험");
+            // 한 모습 그림으로 바뀐 인물은 숨쉬는 그림을 쓰지 않는다. 아직 방향별 그림을 쓰는 인물로 갈아입힌다.
+            story.Director.Actors.SetSheet("hero", "aurora");
+            yield return null;
         }
 
         [UnityTearDown]

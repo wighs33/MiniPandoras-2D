@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using MiniPandoras.Characters;
 using MiniPandoras.Combat;
@@ -12,6 +13,7 @@ namespace MiniPandoras.Player
     /// 발밑 상자(BoxCollider2D)가 맵 충돌에 걸리고, 벽을 비스듬히 밀면 물리가 벽을 따라 미끄러뜨린다.
     /// 싸우는 동안은 전투가 정하는 대로 느려지거나(휘두르는 중) 멈추고(맞고 휘청이는 중), 몸을 돌리지 못한다.
     /// 연출이 주인공을 움직이는 동안은 멈춰 두고(Block), 그동안의 걷기 상태는 연출이 정한다.
+    /// 턱(<see cref="Ledge"/>) 앞에서 그쪽으로 잠깐 밀면 아래로 뛰어내린다.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(CharacterBody))]
     public sealed class TopDownMover : MonoBehaviour
@@ -23,9 +25,20 @@ namespace MiniPandoras.Player
         [Tooltip("이보다 덜 기울이면 서 있다")]
         [SerializeField, Range(0f, 1f)] private float deadZone = 0.2f;
 
+        // 턱을 스쳐 지나가다 떨어지지 않게, 턱 쪽으로 이만큼(초) 밀어야 뛴다.
+        private const float LedgePushSeconds = 0.18f;
+        // 턱 쪽과 이만큼(코사인) 가까운 방향으로 밀 때만 센다.
+        private const float LedgeAim = 0.7f;
+        // 뛰는 빠르기(초당 칸)와, 짧게 뛰어도 걸리는 시간(초), 떠오르는 높이(칸)
+        private const float HopTilesPerSecond = 7f;
+        private const float ShortestHop = 0.34f;
+        private const float HopHeight = 0.7f;
+
         private readonly HashSet<object> blockers = new HashSet<object>();
         private Rigidbody2D rigidBody;
         private CharacterBody character;
+        private Ledge ledge;
+        private float ledgePush;
 
         public CharacterBody Character => character;
         public bool IsFrozen => blockers.Count > 0;
@@ -93,6 +106,12 @@ namespace MiniPandoras.Player
             bool walking = stick.magnitude >= deadZone && factor > 0f;
             IsPushing = walking;
             character.SetWalking(walking);
+            if (walking && PushesOffLedge(stick.normalized))
+            {
+                StartCoroutine(HopDown(ledge));
+                return;
+            }
+
             if (!walking)
             {
                 rigidBody.linearVelocity = Vector2.zero;
@@ -101,10 +120,64 @@ namespace MiniPandoras.Player
 
             if (combat.CanTurn())
             {
-                character.Face(FacingRules.Choose(character.Facing, stick));
+                character.Face(FacingRules.Choose(character.Facing, stick), stick);
             }
 
             rigidBody.linearVelocity = stick.normalized * (tilesPerSecond * factor);
+        }
+
+        private void OnTriggerEnter2D(Collider2D other)
+        {
+            if (other.TryGetComponent(out Ledge reached))
+            {
+                ledge = reached;
+                ledgePush = 0f;
+            }
+        }
+
+        private void OnTriggerExit2D(Collider2D other)
+        {
+            if (ledge != null && other.gameObject == ledge.gameObject)
+            {
+                ledge = null;
+            }
+        }
+
+        private bool PushesOffLedge(Vector2 aim)
+        {
+            if (ledge == null || Vector2.Dot(aim, FacingRules.Step(ledge.Direction)) < LedgeAim)
+            {
+                ledgePush = 0f;
+                return false;
+            }
+
+            ledgePush += Time.fixedDeltaTime;
+            return ledgePush >= LedgePushSeconds;
+        }
+
+        /// <summary>막힌 턱을 넘어 아래 땅까지 포물선으로 뛴다. 그동안 땅 높이 대신 뛰는 높이에 띄운다.</summary>
+        private IEnumerator HopDown(Ledge from)
+        {
+            Block(from);
+            character.Face(from.Direction);
+            Vector2 start = character.Position;
+            Vector2 end = from.LandingFrom(start);
+            float startHeight = Ground.HeightAt(start);
+            float endHeight = Ground.HeightAt(end);
+            float seconds = Mathf.Max(ShortestHop, Vector2.Distance(start, end) / HopTilesPerSecond);
+            for (float time = 0f; time < seconds; time += Time.deltaTime)
+            {
+                float share = time / seconds;
+                character.PlaceAt(Vector2.Lerp(start, end, share));
+                // 처음엔 떠오르고 갈수록 빨리 떨어진다.
+                character.Altitude = Mathf.Lerp(startHeight, endHeight, share * share) + HopHeight * 4f * share * (1f - share);
+                yield return null;
+            }
+
+            character.PlaceAt(end);
+            character.Altitude = null;
+            ledge = null;
+            Unblock(from);
         }
     }
 }

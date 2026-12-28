@@ -43,8 +43,8 @@ namespace MiniPandoras.Tests
         public IEnumerator ShowsVisitedAreasSharpAndTheRestBlurred()
         {
             yield return story.UntilExploring("westSands", "8장 첫 탐험");
-            var menu = Object.FindFirstObjectByType<MenuView>();
-            var map = Object.FindFirstObjectByType<WorldMapView>();
+            var menu = Object.FindAnyObjectByType<MenuView>();
+            var map = Object.FindAnyObjectByType<WorldMapView>();
             float speed = Time.timeScale;
 
             menu.Open();

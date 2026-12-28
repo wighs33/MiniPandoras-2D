@@ -52,7 +52,7 @@ namespace MiniPandoras.Tests
             GameState state = story.Session.State;
             Assert.That(state.Owns(Items.Bat), Is.False, "2장을 시작할 때는 방망이가 바닥에 있다");
             Assert.That(story.Lines, Has.Member("냐, 발치에 아까 그 녀석들이 떨어뜨린 방망이가 있군.\n맨손으론 싸울 수 없으니 주워 둬라."));
-            Assert.That(Object.FindFirstObjectByType<PickupShine>().transform.Find("Image/Arrow"), Is.Not.Null, "주우라고 할 때 바닥의 방망이 위에 화살표가 뜬다");
+            Assert.That(Object.FindAnyObjectByType<PickupShine>().transform.Find("Image/Arrow"), Is.Not.Null, "주우라고 할 때 바닥의 방망이 위에 화살표가 뜬다");
 
             // 맨손으로는 칠 수 없다.
             yield return story.Until(() => story.Combat.Player != null, 5f, "전투가 주인공 능력치를 짠다");
@@ -62,20 +62,20 @@ namespace MiniPandoras.Tests
             yield return null;
             yield return null;
             Assert.That(story.Combat.Player.Swing.HasValue, Is.False, "맨손으로는 칠 수 없다");
-            Assert.That(hero.SwingFrame, Is.Null);
+            Assert.That(hero.Move, Is.Null);
 
             // 불량배가 떨어뜨린 칸을 밟으면 줍고, 랑이 장착하는 법을 하나씩 짚어 준다. 가리킨 버튼은 손으로 누른다.
             story.FollowsGuides = false;
-            var guide = Object.FindFirstObjectByType<TutorialGuide>();
-            var menu = Object.FindFirstObjectByType<MenuView>();
-            var inventory = Object.FindFirstObjectByType<InventoryView>();
+            var guide = Object.FindAnyObjectByType<TutorialGuide>();
+            var menu = Object.FindAnyObjectByType<MenuView>();
+            var inventory = Object.FindAnyObjectByType<InventoryView>();
             Transform panel = inventory.transform.Find("Screen/Frame/Panel");
             yield return story.StandOn(Chapter1.DroppedBat);
             yield return story.Until(() => guide.Target == menu.OpenButton, 10f, "튜토리얼이 먼저 오른쪽 위 「메뉴」를 가리킨다");
             Assert.That(state.ItemCount(Items.Bat), Is.EqualTo(1), "주운 방망이가 가방에 든다");
             Assert.That(story.Notices, Has.Member("방망이를 손에 넣었다!"));
             Assert.That(story.Lines, Has.Member("주웠으면 손에 쥐어 둬라.\n내가 알려 주지."));
-            Assert.That(Object.FindFirstObjectByType<PickupShine>(), Is.Null, "주우면 방망이도 화살표도 사라진다");
+            Assert.That(Object.FindAnyObjectByType<PickupShine>(), Is.Null, "주우면 방망이도 화살표도 사라진다");
             Press(menu.OpenButton);
             yield return story.Until(() => guide.Target == menu.InventoryButton, 2f, "열린 메뉴의 「인벤토리」를 가리킨다");
             Press(menu.InventoryButton);
@@ -130,15 +130,12 @@ namespace MiniPandoras.Tests
             Assert.That(Time.timeScale, Is.GreaterThan(0f));
             yield return story.Until(() => story.Combat.Player.Attack == bareAttack + 2, 2f, "장착한 방망이의 공격력 +2가 주인공에게 더해진다");
 
-            // 방망이를 장착한 채 치면 휘두르기 그림 여섯 장(들어 올림 → 휘두르기 시작 → 궤적 → 휘두른 뒤)이 나오고, 다 휘두르면 걷기 그림으로 돌아온다.
-            Assert.That(hero.Sheet.SwingFramesFor(hero.Facing).Count, Is.EqualTo(6), "방향마다 여섯 장");
+            // 방망이를 장착한 채 치면 방망이의 공격 모션을 그리고, 다 휘두르면 제 그림으로 돌아온다.
             yield return story.Until(() => story.Combat.Player.AttackCooldown == 0, 2f, "앞서 친 뒤 다시 칠 수 있다");
             story.Combat.PressAttack();
-            yield return story.Until(() => hero.SwingFrame >= 4, 2f, "궤적부터의 그림");
-            yield return null;
-            var drawn = hero.GetComponentInChildren<CharacterAnimator>().GetComponent<SpriteRenderer>().sprite;
-            Assert.That(hero.Sheet.SwingFramesFor(hero.Facing), Has.Member(drawn), "휘두르기 그림을 그린다");
-            yield return story.Until(() => hero.SwingFrame == null, 2f, "다 휘두르면 걷기 그림으로");
+            var animator = hero.GetComponentInChildren<CharacterAnimator>();
+            yield return story.Until(() => hero.Sheet.MoveFrames(Items.Bat).Contains(animator.Shown), 2f, "방망이의 공격 모션을 그린다");
+            yield return story.Until(() => hero.Sheet.OneLook.Contains(animator.Shown), 2f, "다 휘두르면 제 그림으로 돌아온다");
         }
 
         [UnityTest]
@@ -149,8 +146,8 @@ namespace MiniPandoras.Tests
             state.SetItemCount(Items.Bat, 1);
             state.Equip(Items.Bat);
             story.FollowsGuides = false;
-            var guide = Object.FindFirstObjectByType<TutorialGuide>();
-            var touch = Object.FindFirstObjectByType<TouchControlsView>();
+            var guide = Object.FindAnyObjectByType<TutorialGuide>();
+            var touch = Object.FindAnyObjectByType<TouchControlsView>();
             float speed = Time.timeScale;
 
             // 한 마리뿐인 무리(hillia-2) 곁으로 가면 몬스터가 덤벼들고, 칠 거리에 오면 공격 버튼을 가리킨다.
@@ -182,8 +179,8 @@ namespace MiniPandoras.Tests
             state.SetItemCount(Items.Bat, 1);
             state.Equip(Items.Bat);
             story.FollowsGuides = false;
-            var guide = Object.FindFirstObjectByType<TutorialGuide>();
-            var touch = Object.FindFirstObjectByType<TouchControlsView>();
+            var guide = Object.FindAnyObjectByType<TutorialGuide>();
+            var touch = Object.FindAnyObjectByType<TouchControlsView>();
             EnemyFighter target = story.Combat.EnemyAi.Enemies.First(e => e.Group != null && e.Group.Options.Id == "hillia-2");
             story.Mover.PlaceAt(target.Position + new Vector2(0f, -2.5f), Facing.Up);
             yield return story.Until(() => guide.Target == touch.ActionButton, 15f, "몬스터가 다가오면 시간이 멈춘다");

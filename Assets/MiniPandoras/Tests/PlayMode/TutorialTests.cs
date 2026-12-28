@@ -29,9 +29,9 @@ namespace MiniPandoras.Tests
         public IEnumerator LoadField()
         {
             yield return StoryDriver.OpenBareField();
-            combat = UnityEngine.Object.FindFirstObjectByType<FieldCombat>();
-            director = UnityEngine.Object.FindFirstObjectByType<StoryDirector>();
-            hero = UnityEngine.Object.FindFirstObjectByType<TopDownMover>().Character;
+            combat = UnityEngine.Object.FindAnyObjectByType<FieldCombat>();
+            director = UnityEngine.Object.FindAnyObjectByType<StoryDirector>();
+            hero = UnityEngine.Object.FindAnyObjectByType<TopDownMover>().Character;
         }
 
         [UnityTearDown]
@@ -48,8 +48,8 @@ namespace MiniPandoras.Tests
         {
             director.Party.SetParty(new[] { "hero" }, 7);
             director.Progress.GrantPandoras("phase", "darkPower");
-            var guide = UnityEngine.Object.FindFirstObjectByType<TutorialGuide>();
-            var touch = UnityEngine.Object.FindFirstObjectByType<TouchControlsView>();
+            var guide = UnityEngine.Object.FindAnyObjectByType<TutorialGuide>();
+            var touch = UnityEngine.Object.FindAnyObjectByType<TouchControlsView>();
             float scale = Time.timeScale;
             Coroutine lesson = director.StartCoroutine(director.Tutorials.SwapTutorial());
             MonsterGroup group = combat.EnemyAi.SpawnGroup(new GroupOptions { Id = "test", Enemies = new[] { "thug1" }, At = hero.Cell + new Vector2Int(3, 0) });
@@ -73,13 +73,13 @@ namespace MiniPandoras.Tests
         public IEnumerator QuickSlotTutorialOpensTheLockedCellsAndEquipsAPotion()
         {
             director.Party.SetParty(new[] { "hero" }, 7);
-            GameState state = UnityEngine.Object.FindFirstObjectByType<GameSession>().State;
+            GameState state = UnityEngine.Object.FindAnyObjectByType<GameSession>().State;
             state.SetItemCount(Items.Bat, 1);
             state.Equip(Items.Bat);
-            var guide = UnityEngine.Object.FindFirstObjectByType<TutorialGuide>();
-            var touch = UnityEngine.Object.FindFirstObjectByType<TouchControlsView>();
-            var menu = UnityEngine.Object.FindFirstObjectByType<MenuView>();
-            var inventory = UnityEngine.Object.FindFirstObjectByType<InventoryView>(FindObjectsInactive.Include);
+            var guide = UnityEngine.Object.FindAnyObjectByType<TutorialGuide>();
+            var touch = UnityEngine.Object.FindAnyObjectByType<TouchControlsView>();
+            var menu = UnityEngine.Object.FindAnyObjectByType<MenuView>();
+            var inventory = UnityEngine.Object.FindAnyObjectByType<InventoryView>(FindObjectsInactive.Include);
             yield return null;
             UnityEngine.UI.Image secondCellLock = touch.QuickSlots.transform.Find("Quick 2/Lock").GetComponent<UnityEngine.UI.Image>();
             Assert.That(secondCellLock.enabled, Is.True, "무기 칸 말고는 잠겨 있다");
@@ -113,10 +113,10 @@ namespace MiniPandoras.Tests
         public IEnumerator SummonTutorialCallsTheCompanionThenShowsTheCompanionWindow()
         {
             director.Party.SetParty(new[] { "hero", "rang" }, 7);
-            var guide = UnityEngine.Object.FindFirstObjectByType<TutorialGuide>();
-            var touch = UnityEngine.Object.FindFirstObjectByType<TouchControlsView>();
-            var menu = UnityEngine.Object.FindFirstObjectByType<MenuView>();
-            var companions = UnityEngine.Object.FindFirstObjectByType<CompanionView>(FindObjectsInactive.Include);
+            var guide = UnityEngine.Object.FindAnyObjectByType<TutorialGuide>();
+            var touch = UnityEngine.Object.FindAnyObjectByType<TouchControlsView>();
+            var menu = UnityEngine.Object.FindAnyObjectByType<MenuView>();
+            var companions = UnityEngine.Object.FindAnyObjectByType<CompanionView>(FindObjectsInactive.Include);
             MonsterGroup group = combat.EnemyAi.SpawnGroup(new GroupOptions { Id = "wild", Enemies = new[] { "thug1" }, At = hero.Cell + new Vector2Int(3, 0) });
             yield return Waits.Until(() => combat.Player != null && combat.ShowsHud, 3f, "전투 화면이 뜬다");
             float scale = Time.timeScale;
@@ -146,9 +146,9 @@ namespace MiniPandoras.Tests
         {
             director.Party.SetParty(new[] { "hero" }, 7);
             director.Progress.SetFlag("book");
-            var guide = UnityEngine.Object.FindFirstObjectByType<TutorialGuide>();
-            var menu = UnityEngine.Object.FindFirstObjectByType<MenuView>();
-            var book = UnityEngine.Object.FindFirstObjectByType<SealBookView>(FindObjectsInactive.Include);
+            var guide = UnityEngine.Object.FindAnyObjectByType<TutorialGuide>();
+            var menu = UnityEngine.Object.FindAnyObjectByType<MenuView>();
+            var book = UnityEngine.Object.FindAnyObjectByType<SealBookView>(FindObjectsInactive.Include);
             bool finished = false;
             yield return null;
             director.Tutorials.FirstDustGathered = true;
@@ -160,10 +160,10 @@ namespace MiniPandoras.Tests
             menu.BookButton.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
             yield return Waits.UntilReal(() => guide.Target == book.TryButton, "체험을 가리킨다");
             book.TryButton.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
-            var travel = UnityEngine.Object.FindFirstObjectByType<MapTravel>();
+            var travel = UnityEngine.Object.FindAnyObjectByType<MapTravel>();
             yield return Waits.Until(() => combat.SkillTrial.InTrial && !travel.IsTravelling, 5f, "훈련장으로 간다");
             Assert.That(guide.Target, Is.Null, "체험하는 동안은 가리키지 않는다");
-            UnityEngine.Object.FindFirstObjectByType<TrialBarView>().ExitButton.onClick.Invoke();
+            UnityEngine.Object.FindAnyObjectByType<TrialBarView>().ExitButton.onClick.Invoke();
             yield return Waits.Until(() => finished, 5f, "돌아오면 튜토리얼이 끝난다");
         }
 
@@ -176,13 +176,13 @@ namespace MiniPandoras.Tests
             {
                 director.Party.SetParty(new[] { "hero" }, 7);
                 director.Progress.SetFlag("book");
-                GameState state = UnityEngine.Object.FindFirstObjectByType<GameSession>().State;
+                GameState state = UnityEngine.Object.FindAnyObjectByType<GameSession>().State;
                 foreach (string hunted in combat.Catalog.HuntPandoras)
                 {
                     state.SetDust(hunted, 0);
                 }
 
-                var conversation = UnityEngine.Object.FindFirstObjectByType<Conversation>();
+                var conversation = UnityEngine.Object.FindAnyObjectByType<Conversation>();
                 int linesShown = 0;
                 int linesWhenStarted = -1;
                 conversation.LineShown += line => linesShown += 1;

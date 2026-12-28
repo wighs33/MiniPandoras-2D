@@ -40,13 +40,13 @@ namespace MiniPandoras.World
 
         /// <summary>
         /// 화면의 한 점이 가리키는 땅(XY 평면) 위 자리. 카메라가 원근이라 화면 자리를 그대로 월드로 바꾸면 카메라 자리가 나오므로,
-        /// 그 점을 지나는 시선을 땅까지 쏴서 만나는 곳을 쓴다.
+        /// 그 점을 지나는 시선을 땅까지 쏴서 만나는 곳을 쓴다. 높낮이가 있는 맵에서는 시선이 먼저 닿는 언덕이다.
         /// </summary>
         public static Vector2 GroundAt(Camera camera, Vector2 screenPoint)
         {
             Ray sight = camera.ScreenPointToRay(screenPoint);
             var ground = new Plane(Up, Vector3.zero);
-            return ground.Raycast(sight, out float distance) ? (Vector2)sight.GetPoint(distance) : (Vector2)camera.transform.position;
+            return ground.Raycast(sight, out float distance) ? Ground.Meet(sight, sight.GetPoint(distance)) : (Vector2)camera.transform.position;
         }
     }
 }

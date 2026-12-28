@@ -129,8 +129,8 @@ namespace MiniPandoras.Tests
         /// </summary>
         private IEnumerator SettleFromTheMenu()
         {
-            var menu = Object.FindFirstObjectByType<MenuView>();
-            var loadout = Object.FindFirstObjectByType<LoadoutView>(FindObjectsInactive.Include);
+            var menu = Object.FindAnyObjectByType<MenuView>();
+            var loadout = Object.FindAnyObjectByType<LoadoutView>(FindObjectsInactive.Include);
             menu.Open();
             yield return null;
             Assert.That(GameObject.Find("Menu UI/Window/Box/Loadout"), Is.Not.Null, "정착을 익히면 메뉴에 「판도라 정착」이 보인다");

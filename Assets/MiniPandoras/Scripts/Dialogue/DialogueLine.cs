@@ -38,10 +38,26 @@ namespace MiniPandoras.Dialogue
         public bool Lead { get; }
     }
 
+    /// <summary>대사가 적힌 곳. 개발자 모드가 고칠 줄을 가리킬 때 쓴다.</summary>
+    public readonly struct LineSource
+    {
+        public LineSource(string id, string text)
+        {
+            Id = id;
+            Text = text;
+        }
+
+        /// <summary>대본의 「덩어리#줄 번호」(1부터).</summary>
+        public string Id { get; }
+
+        /// <summary>이름 자리({name은})를 채우기 전의 글.</summary>
+        public string Text { get; }
+    }
+
     /// <summary>대화창에 띄울 대사 한 줄.</summary>
     public readonly struct DialogueLine
     {
-        public DialogueLine(string speakerId, string name, Color nameColor, Sprite portrait, Figure? figure, string text, LineStyle style)
+        public DialogueLine(string speakerId, string name, Color nameColor, Sprite portrait, Figure? figure, string text, LineStyle style, LineSource? source = null)
         {
             SpeakerId = speakerId;
             Name = name;
@@ -50,6 +66,7 @@ namespace MiniPandoras.Dialogue
             Figure = figure;
             Text = text;
             Style = style;
+            Source = source;
         }
 
         public string SpeakerId { get; }
@@ -60,10 +77,24 @@ namespace MiniPandoras.Dialogue
         public string Text { get; }
         public LineStyle Style { get; }
 
+        /// <summary>대본 덩어리를 차례로 보인 대사가 어느 줄인지. 글만 받아 띄운 대사는 비어 있다.</summary>
+        public LineSource? Source { get; }
+
         /// <summary>같은 대사를 인물 일러스트 없이 띄운다.</summary>
         public DialogueLine WithoutFigure()
         {
-            return new DialogueLine(SpeakerId, Name, NameColor, Portrait, null, Text, Style);
+            return new DialogueLine(SpeakerId, Name, NameColor, Portrait, null, Text, Style, Source);
+        }
+
+        public DialogueLine WithSource(LineSource source)
+        {
+            return new DialogueLine(SpeakerId, Name, NameColor, Portrait, Figure, Text, Style, source);
+        }
+
+        /// <summary>같은 인물이 같은 모습으로 다른 말을 한다.</summary>
+        public DialogueLine WithText(string text, LineStyle style)
+        {
+            return new DialogueLine(SpeakerId, Name, NameColor, Portrait, Figure, text, style, Source);
         }
 
         public static DialogueLine Narration(string text)

@@ -13,17 +13,55 @@ MonoBehaviour:
   m_Name: foamWisp
   m_EditorClassIdentifier: MiniPandoras::MiniPandoras.Characters.CharacterSheet
   id: foamWisp
-  size: {x: 26, y: 32}
-  down:
-  - {fileID: 21300000, guid: 4d331342ca0265046aef537ca2c3dbbc, type: 3}
-  - {fileID: 21300000, guid: b1e21cfbbc1d8cd46a886f0f3d520803, type: 3}
-  - {fileID: 21300000, guid: e49d8db291ae3664d9cee74eda431301, type: 3}
-  right:
-  - {fileID: 21300000, guid: bfc0b9618663f8d4298ecab553485fd3, type: 3}
-  - {fileID: 21300000, guid: 3ea24c39ce47a8841a598e126f0a0235, type: 3}
-  - {fileID: 21300000, guid: 3f08b04ce461fbd49b46ba336c663e93, type: 3}
-  up:
-  - {fileID: 21300000, guid: 10c275c1b399c274c88ed52df04b716c, type: 3}
-  - {fileID: 21300000, guid: 66da04b29061c5f448e4e8b3b251d890, type: 3}
-  - {fileID: 21300000, guid: 342be253e2740df468d68ecb2b60b240, type: 3}
+  size: {x: 28, y: 28.5}
+  down: []
+  right: []
+  up: []
+  oneLook:
+  - {fileID: 21300000, guid: 40b25dec545ab6046afb3e2f831adacf, type: 3}
+  - {fileID: 21300000, guid: ec033c502fce5614ea94afb13d0ee41d, type: 3}
+  - {fileID: 21300000, guid: a428b063fd225564aa4bfdbfb5d0d076, type: 3}
+  - {fileID: 21300000, guid: c5b857690b1de9d47b2f5d82723d7149, type: 3}
+  - {fileID: 21300000, guid: 720afb9b3a4b6cb4bb262ab2b771dc00, type: 3}
+  - {fileID: 21300000, guid: 187a0f2b914ef934cae7ac3257ca555d, type: 3}
+  - {fileID: 21300000, guid: 3edb0a8df05382a43a336ee026cad3ea, type: 3}
+  - {fileID: 21300000, guid: 18625ce2752993640a940f07827af98b, type: 3}
+  - {fileID: 21300000, guid: 81fb81a8bd57a454eb8fca080064faec, type: 3}
+  idle:
+  - {fileID: 21300000, guid: d22e9afcd086c0744a9f0987e246c7bd, type: 3}
+  - {fileID: 21300000, guid: 7a901648ec912f946a5d607b3d8050d3, type: 3}
+  - {fileID: 21300000, guid: 8b55842bfb84e1341af6f8c6c40c7353, type: 3}
+  - {fileID: 21300000, guid: 44fd37b85e38aa8468203e09366f70ae, type: 3}
+  - {fileID: 21300000, guid: 33ed61e90218a4f449f8fafc01c1d2f5, type: 3}
+  - {fileID: 21300000, guid: 4c9b3f98a2543724d8865b58340781e5, type: 3}
+  - {fileID: 21300000, guid: bf5244fb7dc7138408e819c1a6fd3d62, type: 3}
+  - {fileID: 21300000, guid: 6205d1cb2e620dd44a6f8c2e580e59f6, type: 3}
+  idleSeconds:
+  - 0.19
+  - 0.19
+  - 0.19
+  - 0.19
+  - 0.19
+  - 0.19
+  - 0.19
+  - 0.11
+  walkSeconds:
+  - 0.08
+  - 0.08
+  - 0.08
+  - 0.08
+  - 0.08
+  - 0.08
+  - 0.08
+  - 0.08
+  landingStep: 0
+  foldedWings: []
+  openWings: []
+  flapWings: []
+  breatheDown: []
+  breatheRight: []
+  breatheUp: []
+  kneelPicture: {fileID: 0}
+  liePicture: {fileID: 0}
   portrait: {fileID: 0}
+  moves: []

@@ -109,8 +109,8 @@ namespace MiniPandoras.Combat
         public SkillDefinition Skill { get; set; }
         public float Power { get; set; }
         public bool Lethal { get; set; }
-        /// <summary>터지는 그림의 크기 배율.</summary>
-        public float Scale { get; set; }
+        /// <summary>적을 에워싸는 큰 가시가 솟는다. 아니면 고리를 따라 번지는 작은 무더기다.</summary>
+        public bool Large { get; set; }
         /// <summary>터질 때 화면을 흔드는 세기. 0이면 흔들지 않는다.</summary>
         public float Shake { get; set; }
     }
@@ -118,12 +118,46 @@ namespace MiniPandoras.Combat
     /// <summary>한 번 재생하고 사라지는 그림 이펙트의 종류.</summary>
     public enum FxSheet
     {
-        Spike,
-        EmberHit,
-        DiveHit,
-        Shard,
-        SpaceCut,
-        Gate,
+        /// <summary>불씨탄을 던진 손에서 피어오르는 불과 닿아 터지는 불(pixelfx).</summary>
+        FlameFlare,
+        FlameBurst,
+        /// <summary>발밑에서 낮게 튀는 불(pixelfx). 뛰어오를 때와 불꽃 고리를 퍼뜨릴 때 쓴다.</summary>
+        FlameKick,
+        /// <summary>화염 낙하로 뛰어올라 내리꽂히는 몸을 감싼 불(pixelfx). 몸 뒤에 그린다.</summary>
+        FlamePlunge,
+        /// <summary>내리꽂힌 자리와 불바다가 일어나는 자리의 불 왕관(pixelfx). 먼 쪽은 몸 뒤에 그린다.</summary>
+        FlameLand,
+        FlameErupt,
+        /// <summary>적을 에워싸고 솟는 큰 가시(pixelfx). 먼 쪽 가시는 몸 뒤에 그린다.</summary>
+        DemonThorns,
+        /// <summary>고리를 따라 여럿 솟는 작은 가시 무더기 두 가지(pixelfx).</summary>
+        DemonThorn,
+        DemonThornB,
+        /// <summary>가시 숲을 부른 자리에서 뻗는 땅의 금(pixelfx). 땅에 눕혀 그린다.</summary>
+        DemonCrack,
+        /// <summary>검은 손이 상대를 움켜쥔 순간(pixelfx).</summary>
+        DemonGrasp,
+        /// <summary>검은 날개를 펼치는 순간의 불기둥(pixelfx). 기둥은 몸 뒤에 그린다.</summary>
+        DemonAwaken,
+        /// <summary>몸을 훑고 올라가는 위상전이의 고리(pixelfx). 고리의 먼 쪽은 몸 뒤에 그린다.</summary>
+        PhaseShift,
+        /// <summary>머리에서 발로 내려오며 몸을 되돌리는 고리(pixelfx).</summary>
+        PhaseReturn,
+        /// <summary>공격이 비친 몸을 지나갈 때의 물결(pixelfx).</summary>
+        PhaseSlip,
+        /// <summary>몸이 사라진 세로 틈과 나타난 세로 틈(pixelfx).</summary>
+        DimensionTearIn,
+        DimensionTearOut,
+        /// <summary>공간도약이 지나간 길의 틈(pixelfx). 위아래로 뛰면 세운 그림을 쓴다.</summary>
+        DimensionSlit,
+        DimensionSlitUp,
+        /// <summary>공간도약에 베인 적의 작은 틈(pixelfx).</summary>
+        DimensionSlice,
+        /// <summary>차원참이 찢은 큰 틈(pixelfx). 왼쪽 위에서 오른쪽 아래로 찢는 그림이다.</summary>
+        DimensionCut,
+        /// <summary>차원이동의 문(pixelfx). 문은 몸 뒤에, 문턱과 부스러기는 몸 앞에 그린다.</summary>
+        GateEnter,
+        GateExit,
         /// <summary>동료가 나타나고 사라질 때의 연기(pixelfx).</summary>
         SummonPoof,
         /// <summary>디엘이 나타나고 사라질 때의 검은 연기(pixelfx).</summary>
@@ -150,10 +184,22 @@ namespace MiniPandoras.Combat
         SpinRise,
         /// <summary>하스의 광귀각성(pixelfx).</summary>
         BerserkAwaken,
-        /// <summary>땅에서 솟아 발목을 움켜쥐는 모래 손(pixelfx).</summary>
+        /// <summary>땅에서 솟아 몸통을 움켜쥐는 모래 손(pixelfx). 손은 상대의 오른쪽에서 솟는다.</summary>
         SandGrasp,
         /// <summary>치솟았다가 터지는 모래 기둥(pixelfx).</summary>
         SandPillar,
+        /// <summary>라의 심판: 땅에 그려지는 날개 달린 해(pixelfx). 오른쪽 반만 있는 그림이라 뒤집어 두 번 그린다.</summary>
+        SunSeal,
+        /// <summary>뱀의 송곳니: 상대의 등 뒤 그림자에서 솟아 무는 큰 뱀(pixelfx). 기준점은 물리는 상대의 발밑이고, 그림에서는 왼쪽에서 온다.</summary>
+        SnakeStrike,
+        /// <summary>뱀이 드나드는 그림자 웅덩이(pixelfx). 땅에 눕혀 그린다.</summary>
+        SnakePool,
+        /// <summary>독니: 등 뒤에서 치켜든 독사가 머리 위로 넘어와 물고 독구름이 번진다(pixelfx). 기준점은 물리는 상대의 발밑이고, 그림에서는 왼쪽에서 온다.</summary>
+        VenomFang,
+        /// <summary>뱀 그림자가 지나가며 문 자리에 튀는 독(pixelfx).</summary>
+        SnakeNip,
+        /// <summary>휘두른 무기의 바람 자국(pixelfx). 무기마다 달라서 그림은 <see cref="SpriteFx.Trail"/>에 있다.</summary>
+        WeaponTrail,
     }
 
     /// <summary>한 자리에서 한 번 재생되고 사라지는 그림 이펙트.</summary>
@@ -168,6 +214,8 @@ namespace MiniPandoras.Combat
         public bool Flipped { get; set; }
         /// <summary>이 인물을 따라다닌다. 따라다니지 않으면 null.</summary>
         public CharacterBody Follow { get; set; }
+        /// <summary><see cref="FxSheet.WeaponTrail"/>일 때 그릴 무기의 자국.</summary>
+        public EffectSheet Trail { get; set; }
     }
 
     /// <summary>몸을 베낀 한 가지 색의 잔상. 그 자리에 남아 옅어진다.</summary>
@@ -290,6 +338,27 @@ namespace MiniPandoras.Combat
             fx.Scale = scale;
             fx.Flipped = flipped;
             fx.Follow = follow;
+            fx.Trail = null;
+        }
+
+        /// <summary>휘두르는 몸에 붙는 무기의 바람 자국. 그림 한 장이 전투의 한 프레임이라 공격 모션과 어긋나지 않는다.</summary>
+        public void AddWeaponTrail(EffectSheet trail, CharacterBody body)
+        {
+            AddSpriteFx(FxSheet.WeaponTrail, DrawnFeet(body), trail.FrameCount, 1f, body.FacesLeft, body);
+            SpriteFxs[SpriteFxs.Count - 1].Trail = trail;
+        }
+
+        /// <summary>땅이 아니라 그려진 몸을 따라다니는 효과인가. 몸 그림이 뜨거나 내밀리면 함께 움직인다.</summary>
+        private static bool RidesTheFigure(FxSheet sheet)
+        {
+            return sheet == FxSheet.WeaponTrail || sheet == FxSheet.FlamePlunge;
+        }
+
+        /// <summary>그림이 서 있는 발 자리. 휘두를 때 몸 그림을 내민 만큼 무기의 자국도 함께 나간다.</summary>
+        private static Raised DrawnFeet(CharacterBody body)
+        {
+            var offset = new Vector2(body.OffsetX, -body.OffsetY) / MapCoordinates.LogicalPixelsPerTile;
+            return new Raised(body.Position + new Vector2(offset.x, 0f), offset.y);
         }
 
         public void AddGhost(Sprite sprite, Raised position, bool flipped, Color tint)
@@ -373,7 +442,7 @@ namespace MiniPandoras.Combat
                 SpriteFxs[i].Frame += 1;
                 if (SpriteFxs[i].Follow != null)
                 {
-                    SpriteFxs[i].Position = SpriteFxs[i].Follow.Position;
+                    SpriteFxs[i].Position = RidesTheFigure(SpriteFxs[i].Sheet) ? DrawnFeet(SpriteFxs[i].Follow) : SpriteFxs[i].Follow.Position;
                 }
 
                 if (SpriteFxs[i].Frame >= SpriteFxs[i].Duration)

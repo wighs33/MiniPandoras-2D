@@ -138,8 +138,20 @@ text			...하지만 아무 일도 일어나지 않았다.
 == chapter2.mysteryInTheField.2
 text			냐?? 아직 판도라에 적응하지 못한 건가...
 
+== chapter2.setupCastleRoad.1
+text			굵은 쇠창살이 안쪽에서 잠겨 있다.
+
+== chapter2.setupCastleRoad.2
+text			문 안쪽에 빗장이 걸려 있다.
+
 == chapter2.setupCastleBefore.1
 text			옛날에 비하면 성이 많이 번듯해졌지.\n세상이 하나로 묶였다고들 하니 말이야.
+
+== chapter2.setupCastleBefore.2
+text			우물 속은 깊고 캄캄하다.\n아래에서 서늘한 바람이 올라온다.
+
+== chapter2.unbarTheTail.1
+text			빗장을 들어 올렸다.\n이제 바깥에서도 문이 열린다.
 
 == chapter2.lunaAndTheJewel.10
 text			뱀신의 눈을 받았다.

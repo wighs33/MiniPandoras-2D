@@ -60,6 +60,13 @@ namespace MiniPandoras.Editor
             to.SetVertices(from.vertices);
             to.SetNormals(from.normals);
             to.SetColors(from.colors32);
+            var tangents = new List<Vector4>();
+            from.GetTangents(tangents);
+            if (tangents.Count > 0)
+            {
+                to.SetTangents(tangents);
+            }
+
             var uvs = new List<Vector3>();
             for (int channel = 0; channel < 2; channel++)
             {

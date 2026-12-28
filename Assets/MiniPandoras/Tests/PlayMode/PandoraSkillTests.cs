@@ -29,9 +29,9 @@ namespace MiniPandoras.Tests
         public IEnumerator LoadField()
         {
             yield return StoryDriver.OpenBareField();
-            combat = UnityEngine.Object.FindFirstObjectByType<FieldCombat>();
-            director = UnityEngine.Object.FindFirstObjectByType<StoryDirector>();
-            hero = UnityEngine.Object.FindFirstObjectByType<TopDownMover>().Character;
+            combat = UnityEngine.Object.FindAnyObjectByType<FieldCombat>();
+            director = UnityEngine.Object.FindAnyObjectByType<StoryDirector>();
+            hero = UnityEngine.Object.FindAnyObjectByType<TopDownMover>().Character;
         }
 
         [UnityTearDown]
@@ -60,7 +60,7 @@ namespace MiniPandoras.Tests
             Assert.That(player.Dp, Is.EqualTo(mana));
             Assert.That(combat.LockedUntilLevel(2), Is.EqualTo(5));
 
-            UnityEngine.Object.FindFirstObjectByType<GameSession>().State.SetPandoraLevel(player.ActivePandora.Id, 5);
+            UnityEngine.Object.FindAnyObjectByType<GameSession>().State.SetPandoraLevel(player.ActivePandora.Id, 5);
             combat.PressSkill(2);
 
             Assert.That(player.Cooldowns.Get(third), Is.GreaterThan(0), "셋째 칸을 누르면 그 판도라의 셋째 스킬이 나간다");
@@ -254,8 +254,8 @@ namespace MiniPandoras.Tests
         {
             EnemyFighter thug = null;
             yield return FaceAThug("phase", 10, 5, spawned => thug = spawned);
-            var pick = UnityEngine.Object.FindFirstObjectByType<GatePickView>();
-            var touch = UnityEngine.Object.FindFirstObjectByType<TouchControlsView>();
+            var pick = UnityEngine.Object.FindAnyObjectByType<GatePickView>();
+            var touch = UnityEngine.Object.FindAnyObjectByType<TouchControlsView>();
             Vector2 spot = hero.Position + new Vector2(2f, 0f);
             int hp = combat.Player.Hp;
 
@@ -284,7 +284,7 @@ namespace MiniPandoras.Tests
             yield return FaceAThug("phase", 10, 5, spawned => { });
             Vector2 pocket = hero.Position + new Vector2(0f, 3f);
             GameObject walls = WallAround(pocket);
-            var pick = UnityEngine.Object.FindFirstObjectByType<GatePickView>();
+            var pick = UnityEngine.Object.FindAnyObjectByType<GatePickView>();
             Vector2 open = hero.Position + new Vector2(2f, 0f);
 
             combat.PressSkill(3);
@@ -315,14 +315,14 @@ namespace MiniPandoras.Tests
         {
             director.Party.SetParty(new[] { "hero" }, 7);
             director.Progress.GrantPandoras("phase");
-            GameState state = UnityEngine.Object.FindFirstObjectByType<GameSession>().State;
-            var travel = UnityEngine.Object.FindFirstObjectByType<MapTravel>();
+            GameState state = UnityEngine.Object.FindAnyObjectByType<GameSession>().State;
+            var travel = UnityEngine.Object.FindAnyObjectByType<MapTravel>();
             string map = travel.CurrentMap.Id;
             Vector2 start = hero.Position;
             MonsterGroup group = combat.EnemyAi.SpawnGroup(new GroupOptions { Id = "wild", Enemies = new[] { "thug1" }, At = hero.Cell + new Vector2Int(9, 0) });
             EnemyFighter wild = group.Enemies[0];
             yield return Waits.Until(() => combat.Player != null && combat.ShowsHud, 3f, "전투 화면이 뜬다");
-            var trial = UnityEngine.Object.FindFirstObjectByType<PandoraTrial>();
+            var trial = UnityEngine.Object.FindAnyObjectByType<PandoraTrial>();
             Assert.That(trial.CanStart, Is.True);
 
             trial.Begin("flame");
@@ -352,7 +352,7 @@ namespace MiniPandoras.Tests
             Assert.That(dummy.Aggro, Is.False, "허수아비는 덤비지 않는다");
             Assert.That(combat.Player.Dp, Is.EqualTo(combat.Player.MaxDp), "마나가 줄지 않는다");
 
-            UnityEngine.Object.FindFirstObjectByType<TrialBarView>().ExitButton.onClick.Invoke();
+            UnityEngine.Object.FindAnyObjectByType<TrialBarView>().ExitButton.onClick.Invoke();
             yield return Waits.Until(() => !combat.SkillTrial.InTrial && !travel.IsTravelling, 3f, "돌아온다");
             yield return null;
 
@@ -386,7 +386,7 @@ namespace MiniPandoras.Tests
         private IEnumerator FaceAThug(string pandora, int level, int cells, Action<EnemyFighter> spawned)
         {
             director.Party.SetParty(new[] { "hero" }, 7);
-            GameState state = UnityEngine.Object.FindFirstObjectByType<GameSession>().State;
+            GameState state = UnityEngine.Object.FindAnyObjectByType<GameSession>().State;
             director.Progress.GrantPandoras(pandora);
             state.SetPandoras(state.Pandoras, new[] { pandora });
             state.SetPandoraLevel(pandora, level);

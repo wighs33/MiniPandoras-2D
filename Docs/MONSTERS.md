@@ -12,7 +12,21 @@
 | 11~15 | 저주·요정의 빛·기록, 십이장 불·빙결 | `monsters_relic.py` |
 | 16~20 | 십이장 번개·시간, 태초의 신 차원·거인·재앙 | `monsters_divine.py` |
 
-그림은 모두 코드로 그린다(`Tools/PixelGen/monsters.py`, 공통 재료는 `monster_kit.py`). 규격은 웹게임 인물 시트와 같다.
+### 그림 (2026-12-26부터 새 그림)
+
+42종 가운데 39종은 컨셉만 가져와 새로 그린 그림을 쓴다(사용자 요청 2026-12-26 「원래 스타일에 맞추지 말고 슬라임처럼 컨셉만 가져와서 새롭게 창작」, 「게임에 넣기」). 옛 그림을 쓰는 것은 솜꼬리, 잎마디, 물이끼방울 셋이다.
+
+- 자리: `Assets/MiniPandoras/Art/DotMonsters/<id>/`. 이 폴더가 있으면 새 그림, 없으면 옛 그림(`Art/PixelGen/Monsters/<id>/`)을 들여온다.
+- 점 하나: 1.6cm(1/64m). `python Tools/ArtCheck/art_check.py game DotMonsters`로 잰다.
+- 장 수: 한 모습 17장. 서기 `walk_0`, 이동 `walk_1~8`, 쉬기 `idle_0~7`. 오른쪽을 보고, 왼쪽을 볼 때는 뒤집는다.
+- 박자: `sheet.json`에 장마다의 시간이 있다. 깡충 뛰는 것은 `landingStep`(땅에 닿는 장)이 있어서, 멈추라고 해도 닿을 때까지 마저 뛴다.
+- 기준점: 발밑 가운데. 떠다니는 것(솜먼지, 넝마귀, 뇌명연, 별고래)은 기준점을 그림 아래로 내려 띄운다. 땅 그림자는 게임이 그린다.
+- 몸 크기: `sheet.json`의 `bodyWidth`, `bodyHeight`(서 있는 그림에서 잰 논리 px)를 전투의 몸통 크기로 쓴다. 옛 그림 때와 조금씩 다르다.
+- 아직 없는 그림: 공격, 맞기, 쓰러지기. 그때는 서기나 쉬기 그림이 나온다.
+- 고치는 차례: 도안을 고쳐 저장하고(`Docs/ArtUpgrade/PixelStudy/aseprite/creatures2/README.md`), `monsters/tool/new/to_game.py`로 게임 폴더에 옮긴 뒤, 메뉴 **MiniPandoras/Import Monsters**를 돌린다.
+- 새 그림의 생김새는 위 README의 표에 있다. 아래 표의 「모습」은 처음 컨셉이라 새 그림과 다른 곳이 있다.
+
+옛 그림은 모두 코드로 그렸다(`Tools/PixelGen/monsters.py`, 공통 재료는 `monster_kit.py`). 규격은 웹게임 인물 시트와 같다.
 
 - 크기: 논리 px 하나 = 4px.
 - 장 수: 아래·옆·위 세 방향마다 세 장. 0은 선 모습, 1·2는 엇갈린 걸음이다.
@@ -55,7 +69,7 @@
 
 두 도감 40종을 모두 적으로 들여왔다.
 - 수치: 적 에셋 `Data/Battle/Monsters/<id>.asset`, 기술 에셋 `Data/Battle/Monsters/Skills/<id>_<n>.asset`이 정본이다(2026-11-07). 표 코드는 없앴다.
-- 그림: `MonsterImporter`, 메뉴 **MiniPandoras/Import Monsters**. 그림만 들여오고 수치는 건드리지 않는다.
+- 그림: `MonsterImporter`, 메뉴 **MiniPandoras/Import Monsters**. 그림과 몸통 크기(시트의 `Size`)만 들여오고 수치는 건드리지 않는다.
 - 그림을 다시 그린 뒤에는 Import Monsters를 돌린다. 새 몬스터면 Refresh Scene Lists도 돌린다.
 
 처음 수치는 이 식으로 만들었고, 새 몬스터도 이 기준을 따른다. 레벨 수치는 체력 32+6×Lv, 공격 9+0.9×Lv, 방어 2+0.6×Lv, 속도 7+0.4×Lv다. 1레벨이 웹게임 들개(체력 34·공격 10)쯤, 15레벨이 모래 늑대(120·23)쯤이다. 필드에서는 웹게임 규칙대로 체력을 0.75배로 줄인다.
@@ -84,7 +98,7 @@
 | 장 | 맵 | 파티 Lv | 몬스터 | 무리 |
 |---|---|---|---|---|
 | 2 | 힐리아 동부 `hillia`(남쪽 들판, 넓은 들판, 북쪽 들판) | 2 | 솜꼬리, 잎마디, 햇갈기, 솜먼지 | 10 |
-| 2 | 뱀성 가는 길목 `castle`(강 둑, 계단식 단 셋, 벼랑, 성벽 바깥) | 2 | 물이끼방울, 깍지돌, 햇갈기, 옹이뿔, 돌날개, 돌비늘뱀 | 18 |
+| 2 | 뱀성 가는 벼랑길 `castleRoad`(강 둑, 과수원 터, 벼랑 샛길, 망루 터, 돌뱀 꼬리, 성문 앞) | 2 | 물이끼방울, 깍지돌, 햇갈기, 옹이뿔, 돌날개, 돌비늘뱀 | 18 |
 | 5 | 비 오는 밤의 숲길 `hideoutPath` | 3 | 등롱버섯, 이끼갓, 덤불지기, 넝마귀(버려진 아지트 마당), 옹이뿔 | 5 |
 | 5 | 마을 외곽 들판 `outskirts` | 3 | 이삭도깨비, 웅덩발, 조약갑 | 8 |
 | 7 | 호빗 동굴을 나온 산길 `caveRoad` | 4 | 수정등, 종유귀(동굴 어귀), 구름뿔(길가 풀밭) | 7 |
@@ -113,11 +127,11 @@
 - **얼굴:** `creature_kit.small_face`
   - 귀여운 것: 빛점 없는 작은 눈과 가는 ω 입. 볼 홍조는 없다.
   - 사나운 것: 그 색으로 빛나는 작은 눈(가늘게 뜨기도 한다)과 이빨, 또는 눈이 없다(수정등).
-- **그림:** 웹게임 인물처럼 논리 px 하나를 4px로 곱게 칠한다(`FineCanvas`). 테두리는 2px이고, 검정이 아니라 몸 색의 어두운 쪽이다.
+- **옛 그림:** (지금 그림은 맨 위 「그림」) 웹게임 인물처럼 논리 px 하나를 4px로 곱게 칠한다(`FineCanvas`). 테두리는 2px이고, 검정이 아니라 몸 색의 어두운 쪽이다.
   - 세부를 다듬은 것(솜꼬리부터)은 테두리를 맞닿은 곳 색으로 물들인다(`outline_tint`, 셀아웃). 흰 솜·노란 꽃이 갈색 테에 갇히지 않는다.
-- **움직임:** 네발 짐승은 `creature_kit.quadruped`(대각선 걸음)를 쓰고, 통통 뛰는 것은 `HOP`(눌렸다 늘어나기)을 쓴다.
+- **옛 그림의 움직임:** 네발 짐승은 `creature_kit.quadruped`(대각선 걸음)를 쓰고, 통통 뛰는 것은 `HOP`(눌렸다 늘어나기)을 쓴다.
 - **베끼지 않기:** 포켓몬·팰월드·메이플 생물을 베끼지 않는다. 처음 그린 솜털 공 시안은 포켓몬 '소미안'과 닮아 민들레 씨앗 꼬리 짐승(솜꼬리)으로 바꿨다.
-- **그림 파일:** `Tools/PixelGen/creatures_meadow.py`(초원), `creatures_forest.py`(숲·거대고목), `creatures_water.py`(강·웅덩이·바닷가), `creatures_stone.py`(성·동굴·산), `creatures_desert.py`, `creatures_garden.py`, `creatures_void.py`
+- **옛 그림 파일:** `Tools/PixelGen/creatures_meadow.py`(초원), `creatures_forest.py`(숲·거대고목), `creatures_water.py`(강·웅덩이·바닷가), `creatures_stone.py`(성·동굴·산), `creatures_desert.py`, `creatures_garden.py`, `creatures_void.py`
 - **결과 파일:**
   - 도감 한 장: `Docs/ArtUpgrade/PixelGen/creatures_preview.png`
   - 앞·옆 크게: `creatures_closeup.png`

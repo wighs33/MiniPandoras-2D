@@ -22,6 +22,7 @@ namespace MiniPandoras.Editor.WebGame
         public PropData[] props;
         public PointData[] points;
         public WarpData[] warps;
+        public LedgeData[] ledges = Array.Empty<LedgeData>();
         public UprightData[] uprights = Array.Empty<UprightData>();
         public DecalData[] decals = Array.Empty<DecalData>();
         public BelowData[] below = Array.Empty<BelowData>();
@@ -33,6 +34,8 @@ namespace MiniPandoras.Editor.WebGame
         public AmbientData ambient;
         public string weather;
         public bool indoors;
+        /// <summary>"ground"면 바닥만 노멀맵을 읽는다(<see cref="MapNormalMaps"/>). 비어 있으면 노멀맵을 구운 맵의 모든 그림이 읽는다.</summary>
+        public string normalMaps;
     }
 
     [Serializable]
@@ -73,6 +76,18 @@ namespace MiniPandoras.Editor.WebGame
         public string dir;
     }
 
+    /// <summary>아래로 뛰어내리는 턱: 밟고 설 자리(칸 단위 사각형)와 뛰는 쪽, 내려설 자리(그 쪽의 맵 좌표).</summary>
+    [Serializable]
+    internal sealed class LedgeData
+    {
+        public float x;
+        public float y;
+        public float width;
+        public float height;
+        public string dir;
+        public float landing;
+    }
+
     [Serializable]
     internal sealed class UprightData
     {
@@ -84,6 +99,8 @@ namespace MiniPandoras.Editor.WebGame
         public string look;
         // HD-2D 필드에서 그림 대신 세우는 모형의 이름(맵 폴더의 models.json). 비면 그림 한 장을 세운다.
         public string model;
+        // 그 위에서 타는 불꽃 그림의 이름(같은 크기의 「이름_0.png」부터 차례로). 비면 불이 없다.
+        public string flame;
     }
 
     [Serializable]

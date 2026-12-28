@@ -39,8 +39,8 @@ namespace MiniPandoras.Editor.Field
                 return;
             }
 
-            GameState state = Object.FindFirstObjectByType<GameSession>().State;
-            BattleCatalog catalog = Object.FindFirstObjectByType<FieldCombat>().Catalog;
+            GameState state = Object.FindAnyObjectByType<GameSession>().State;
+            BattleCatalog catalog = Object.FindAnyObjectByType<FieldCombat>().Catalog;
             PandoraBook.Grant(state, catalog, TrialPandoras);
             state.SetPandoras(state.Pandoras, TrialPandoras);
             foreach (string pandora in TrialPandoras)

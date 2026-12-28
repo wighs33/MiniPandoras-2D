@@ -10,6 +10,14 @@ namespace MiniPandoras.World
     /// </summary>
     public sealed class GameMap : MonoBehaviour
     {
+        /// <summary>높이 자료의 촘촘함: 한 칸을 가로세로 이만큼 나눈다(충돌 칸과 같다).</summary>
+        public const int HeightsPerTile = 4;
+
+        /// <summary>높이 자료의 1이 몇 칸인지의 역수.</summary>
+        public const float HeightUnitsPerTile = 64f;
+
+        // 이웃한 자료가 이보다 크게 다르면 비탈이 아니라 벼랑이다(칸). 벼랑은 섞지 않아, 가장자리에 선 인물이 허공에 묻히지 않는다.
+        private const float CliffStep = 0.6f;
         private const float OpenMargin = 10f;
 
         [SerializeField] private string id;
@@ -32,10 +40,13 @@ namespace MiniPandoras.World
         [SerializeField] private MapLook[] looks = Array.Empty<MapLook>();
         [Tooltip("위에서 본 맵 그림(에디터의 MinimapBaker가 굽는다). 모습이 있는 맵은 모습마다 그림이 있다")]
         [SerializeField] private Texture2D minimap;
+        // 땅 높이. 북쪽 줄부터 서쪽에서 동쪽으로, 자료 하나가 두 바이트(작은 쪽 먼저)다. 비어 있으면 평평한 맵이다.
+        [SerializeField, HideInInspector] private byte[] groundHeights = Array.Empty<byte>();
 
         private HashSet<Vector2Int> water;
         private Portal[] portals;
         private int shownLook;
+        private float tallestGround = -1f;
 
         public string Id => id;
         public string DisplayName => displayName;
@@ -63,6 +74,27 @@ namespace MiniPandoras.World
                 Rect bounds = Bounds;
                 float margin = openAround ? OpenMargin : 0f;
                 return new Rect(bounds.x - margin, bounds.y - margin, bounds.width + margin * 2f, bounds.height + margin * 2f);
+            }
+        }
+
+        /// <summary>땅에 높낮이가 있는 맵인지.</summary>
+        public bool HasHeights => groundHeights.Length > 0;
+
+        /// <summary>가장 높은 땅의 높이(칸).</summary>
+        public float TallestGround
+        {
+            get
+            {
+                if (tallestGround < 0f)
+                {
+                    tallestGround = 0f;
+                    for (int i = 0; i < groundHeights.Length / 2; i++)
+                    {
+                        tallestGround = Mathf.Max(tallestGround, StoredHeight(i));
+                    }
+                }
+
+                return tallestGround;
             }
         }
 
@@ -122,6 +154,33 @@ namespace MiniPandoras.World
             return null;
         }
 
+        /// <summary>맵 들여오기가 부른다. 자료의 형식은 groundHeights의 설명과 같다.</summary>
+        public void SetHeights(byte[] heights)
+        {
+            groundHeights = heights;
+        }
+
+        /// <summary>그 자리(월드 XY) 땅의 높이(칸). 비탈과 계단에서는 이어지고 벼랑에서는 끊긴다. 맵 밖은 가장자리와 같다.</summary>
+        public float HeightAt(Vector2 position)
+        {
+            if (!HasHeights)
+            {
+                return 0f;
+            }
+
+            Vector2 topLeft = transform.position;
+            float x = (position.x - topLeft.x) * HeightsPerTile - 0.5f;
+            float row = (topLeft.y - position.y) * HeightsPerTile - 0.5f;
+            int left = Mathf.FloorToInt(x);
+            int top = Mathf.FloorToInt(row);
+            float across = x - left;
+            float down = row - top;
+            float own = HeightOfPart(Mathf.RoundToInt(x), Mathf.RoundToInt(row));
+            float north = Mathf.Lerp(Near(left, top, own), Near(left + 1, top, own), across);
+            float south = Mathf.Lerp(Near(left, top + 1, own), Near(left + 1, top + 1, own), across);
+            return Mathf.Lerp(north, south, down);
+        }
+
         public bool IsWater(Vector2Int cell)
         {
             return water.Contains(cell);
@@ -131,6 +190,35 @@ namespace MiniPandoras.World
         private void Awake()
         {
             water = new HashSet<Vector2Int>(waterCells);
+        }
+
+        private void OnEnable()
+        {
+            Ground.Use(this);
+        }
+
+        private void OnDisable()
+        {
+            Ground.Forget(this);
+        }
+
+        private float Near(int column, int row, float own)
+        {
+            float height = HeightOfPart(column, row);
+            return Mathf.Abs(height - own) > CliffStep ? own : height;
+        }
+
+        private float HeightOfPart(int column, int row)
+        {
+            int width = sizeInTiles.x * HeightsPerTile;
+            column = Mathf.Clamp(column, 0, width - 1);
+            row = Mathf.Clamp(row, 0, sizeInTiles.y * HeightsPerTile - 1);
+            return StoredHeight(row * width + column);
+        }
+
+        private float StoredHeight(int index)
+        {
+            return (groundHeights[index * 2] + groundHeights[index * 2 + 1] * 256) / HeightUnitsPerTile;
         }
 
         /// <summary>그 이름의 모습 하나만 켠다. 이름이 null이거나 없는 모습이면 기본(처음) 모습이다. 모습이 없는 맵은 그대로다.</summary>

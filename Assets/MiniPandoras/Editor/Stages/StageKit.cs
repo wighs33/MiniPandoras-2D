@@ -68,6 +68,18 @@ namespace MiniPandoras.Editor.Stages
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
+        /// <summary>필드와 함께 쓰는 풀·잎 그림(Art/Foliage 안의 파일). 맵 들여오기와 같은 설정으로 읽는다(<see cref="WebGame.MapFoliageBuilder.CardPicture"/>).</summary>
+        public static Texture2D FoliagePicture(string file)
+        {
+            return WebGame.MapFoliageBuilder.CardPicture($"{WebGame.MapFoliageBuilder.Root}/{file}");
+        }
+
+        /// <summary>필드와 함께 쓰는 나무 줄기 그림. 필드가 세운 스프라이트로 쓰므로 그 설정 그대로 읽는다.</summary>
+        public static Texture2D TrunkPicture(string kind)
+        {
+            return WebGame.MapFoliageBuilder.TrunkSprite(kind).texture;
+        }
+
         /// <summary>이 무대의 재질. 값은 (이름, 값)으로 적는다: 색(Color), 수(float), 벡터(Vector4), 그림(Texture).</summary>
         public Material Material(string materialName, string shader, params (string key, object value)[] values)
         {

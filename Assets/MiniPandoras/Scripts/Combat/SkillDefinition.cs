@@ -17,6 +17,7 @@ namespace MiniPandoras.Combat
         Demon,
         Flame,
         Sand,
+        Snake,
     }
 
     /// <summary>

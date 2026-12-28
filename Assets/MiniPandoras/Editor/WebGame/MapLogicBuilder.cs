@@ -76,7 +76,27 @@ namespace MiniPandoras.Editor.WebGame
             }
         }
 
-        internal static void FillMap(GameMap map, MapData data, Light[] lights, Dictionary<string, Transform> looks)
+        /// <summary>뛰어내리는 턱마다 밟는 자리를 상자 하나로 둔다. 맵 좌표는 아래로 자라므로 세로 값은 뒤집는다.</summary>
+        internal static void AddLedges(Transform root, MapData data)
+        {
+            Transform parent = data.ledges.Length > 0 ? WebGameImporter.Child(root, "Ledges") : null;
+            foreach (LedgeData spot in data.ledges)
+            {
+                GameObject edge = WebGameImporter.Child(parent, $"{spot.dir} ({spot.x}, {spot.y})").gameObject;
+                var box = edge.AddComponent<BoxCollider2D>();
+                box.isTrigger = true;
+                box.offset = new Vector2(spot.x + spot.width / 2f, -spot.y - spot.height / 2f);
+                box.size = new Vector2(spot.width, spot.height);
+                Facing direction = ParseOrDefault(spot.dir, Facing.Down, "dir");
+                bool sideways = direction == Facing.Left || direction == Facing.Right;
+                var serialized = new SerializedObject(edge.AddComponent<Ledge>());
+                serialized.FindProperty("direction").enumValueIndex = (int)direction;
+                serialized.FindProperty("landing").floatValue = sideways ? spot.landing : -spot.landing;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+
+        internal static void FillMap(GameMap map, MapData data, Light[] lights, Dictionary<string, Transform> looks, MapTerrain terrain)
         {
             var serialized = new SerializedObject(map);
             serialized.FindProperty("id").stringValue = data.id;
@@ -127,6 +147,10 @@ namespace MiniPandoras.Editor.WebGame
 
             serialized.ApplyModifiedPropertiesWithoutUndo();
             SerializedFields.Set(map, ("lights", lights));
+            if (terrain != null)
+            {
+                map.SetHeights(terrain.Heights);
+            }
         }
 
         /// <summary>JSON 글자를 enum으로. 모르는 값은 기본값으로 두되 오타가 조용히 묻히지 않게 경고한다.</summary>

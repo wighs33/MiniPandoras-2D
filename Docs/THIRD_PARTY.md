@@ -65,3 +65,17 @@ SOFTWARE.
 - 출처: https://github.com/KohakuBlueleaf/PixelOE (PyPI `pixeloe` 1.0.0). 이 저장소 밖의 가상환경(`E:/ArtTools/venv-pixeloe`)에 설치해 쓴다.
 - 쓰는 곳: 나리온(`Tools/WebGame/narion.py`, 2026-11-09). 웹게임 원화 `narion-mount.png`를 게임 크기(논리 px 하나 = 4px)와 2부 타이틀 크기(3/4)로 바꾼다.
 - 라이선스: Apache-2.0.
+
+## DeepBump
+
+- 무엇: 색 그림 한 장에서 노멀맵을 내는 ML 모델(ONNX)과 그 실행 코드. 게임에는 이 도구로 만든 노멀맵 그림(`*_normal.png`)만 들어가고 도구 코드와 모델은 싣지 않는다.
+- 출처: https://github.com/HugoTini/DeepBump (커밋 fad19ba). `Tools/ThirdParty/DeepBump`에 받아 두고(저장소에 올리지 않는다), 그 안 `.venv`에 numpy·onnxruntime·imageio·pillow를 설치해 쓴다.
+- 쓰는 곳: 필드 노멀맵(`Tools/HD2D/normal_maps.py`, 2026-12-09, 먼저 hillia 한 맵). 고쳐 쓰지 않고 `module_color_to_normals.apply`를 그대로 부른다.
+- 라이선스: GPL-3.0.
+
+## PixelCore
+
+- 무엇: 색만 칠한 도트 그림에 깊이와 표면 방향을 주고 빛을 엔진이 계산하는 WebGL2 엔진과 도구. 그대로 싣지 않는다.
+- 출처: https://github.com/xikhar/pixelcore (커밋 d136d71, 0.4.0). 이 저장소 밖 `E:/ArtTools/pixelcore`에 받아 쓴다.
+- 쓰는 곳(2026-12-27): `Tools/PixelGen/pixelcore_normals.mjs`가 `maskSurface`·`reliefNormals`를 그대로 불러 타일의 노멀맵(`*_facing.png`)을 굽는다. 필드 셰이더 `SpriteLit3D`의 `_FORM_LIGHT`는 빛을 더하는 식을 옮겨 고쳐 쓴 것이다.
+- 라이선스: MIT, Copyright (c) 2026 Shikhar. 조건 글은 받은 폴더의 `LICENSE`와 같고, 위 도트 이펙트 도구의 MIT 글과 문구가 같다.

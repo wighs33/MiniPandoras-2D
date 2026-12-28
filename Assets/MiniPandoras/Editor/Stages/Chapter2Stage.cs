@@ -250,7 +250,7 @@ namespace MiniPandoras.Editor.Stages
             }
 
             Material material = kit.Material("reeds", "MiniPandoras/Stage/Model",
-                ("_MainTex", Picture("Assets/MiniPandoras/Art/Foliage/Lawn/clumps.png", FilterMode.Point)), ("_Ambient", new Color(0.6f, 0.75f, 0.9f)), ("_SunDir", At(0.2f, 1f, 1f)),
+                ("_MainTex", FoliagePicture("Lawn/clumps.png")), ("_Ambient", new Color(0.6f, 0.75f, 0.9f)), ("_SunDir", At(0.2f, 1f, 1f)),
                 ("_Rim", new Color(0.1f, 0.28f, 0.34f)), ("_SwayAmount", 0.16f), ("_Card", 1f), ("_Sway", 1f), ("_CARD", true), ("_SWAY", true));
             kit.Shape("Reeds", kit.SaveMesh(batch.ToMesh("Reeds"), "reeds"), material);
         }

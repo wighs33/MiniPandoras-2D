@@ -10,90 +10,89 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 27bb4b852fbdaa54a996a103c767183a, type: 3}
-  m_Name: castle
+  m_Name: castleRoad
   m_EditorClassIdentifier: MiniPandoras::MiniPandoras.Combat.HabitatDefinition
-  map: castle
+  map: castleRoad
   groups:
   - id: castleBank0
-    cell: {x: 10, y: 70}
+    cell: {x: 12, y: 78}
     monsters:
     - mossDrop
   - id: castleBank1
-    cell: {x: 38, y: 70}
+    cell: {x: 44, y: 79}
     monsters:
     - pebbleBundle
   - id: castleBank2
-    cell: {x: 47, y: 69}
+    cell: {x: 54, y: 80}
     monsters:
     - pebbleBundle
     - mossDrop
-  - id: castleStep0
-    cell: {x: 13, y: 57}
+  - id: castlePost0
+    cell: {x: 9, y: 66}
     monsters:
     - pebbleBundle
-  - id: castleStep1
-    cell: {x: 40, y: 57}
+  - id: castlePost1
+    cell: {x: 21, y: 65}
     monsters:
     - mossDrop
     - pebbleBundle
-  - id: castleLedge0
-    cell: {x: 8, y: 53}
+  - id: castlePost2
+    cell: {x: 57, y: 64}
     monsters:
     - sunCub
-  - id: castleLedge1
-    cell: {x: 50, y: 54}
-    monsters:
-    - sunCub
-    - mossDrop
-  - id: castleStep2
-    cell: {x: 11, y: 49}
-    monsters:
-    - knotHorn
-  - id: castleStep3
-    cell: {x: 28, y: 48}
+  - id: castleOrchard0
+    cell: {x: 19, y: 54}
     monsters:
     - pebbleBundle
     - mossDrop
-  - id: castleStep4
-    cell: {x: 40, y: 50}
+  - id: castleOrchard1
+    cell: {x: 38, y: 55}
+    monsters:
+    - knotHorn
+  - id: castleOrchard2
+    cell: {x: 49, y: 55}
     monsters:
     - mossDrop
     - knotHorn
-  - id: castleCliff0
-    cell: {x: 6, y: 44}
+  - id: castleTrail0
+    cell: {x: 7, y: 50}
+    monsters:
+    - pebbleBundle
+  - id: castleTrail1
+    cell: {x: 5, y: 45}
     monsters:
     - knotHorn
     - sunCub
-  - id: castleCliff1
-    cell: {x: 48, y: 44}
-    monsters:
-    - sunCub
-    - knotHorn
-  - id: castleGate0
-    cell: {x: 17, y: 41}
-    monsters:
-    - mossDrop
-    - mossDrop
-  - id: castleGate1
-    cell: {x: 44, y: 40}
-    monsters:
-    - knotHorn
-    - mossDrop
-  - id: castleWall0
-    cell: {x: 8, y: 31}
-    monsters:
-    - mossDrop
-    - knotHorn
-  - id: castleWall1
-    cell: {x: 6, y: 21}
+  - id: castleTrail2
+    cell: {x: 7, y: 33}
     monsters:
     - stoneImp
-  - id: castleWall2
-    cell: {x: 47, y: 30}
+  - id: castleLookout0
+    cell: {x: 20, y: 42}
+    monsters:
+    - sunCub
+    - knotHorn
+  - id: castleLookout1
+    cell: {x: 41, y: 37}
+    monsters:
+    - sunCub
+    - mossDrop
+  - id: castleTail0
+    cell: {x: 56, y: 47}
+    monsters:
+    - stonecoil
+  - id: castleTail1
+    cell: {x: 56, y: 30}
     monsters:
     - knotHorn
     - mossDrop
-  - id: castleWall3
-    cell: {x: 47, y: 24}
+  - id: castleWard0
+    cell: {x: 20, y: 27}
     monsters:
-    - stonecoil
+    - mossDrop
+    - mossDrop
+  - id: castleWard1
+    cell: {x: 45, y: 28}
+    monsters:
+    - knotHorn
+    - mossDrop

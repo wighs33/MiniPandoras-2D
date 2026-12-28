@@ -37,7 +37,7 @@ namespace MiniPandoras.Tests
 
         private static bool MenuHasWorldMap()
         {
-            var menu = Object.FindFirstObjectByType<MenuView>();
+            var menu = Object.FindAnyObjectByType<MenuView>();
             menu.Open();
             bool shown = menu.transform.Find("Window/Box/WorldMap").gameObject.activeSelf;
             menu.Close();
@@ -96,7 +96,7 @@ namespace MiniPandoras.Tests
             int trackY = story.Director.Field.Point("track").y;
             yield return story.StandOn(new Vector2Int(12, trackY + 2));
             yield return story.Until(() => story.Lines.Contains("둘 다다."), 60f, "뱀열차가 들어와 서고 이야기를 나눈다");
-            var train = Object.FindFirstObjectByType<SnakeTrain>();
+            var train = Object.FindAnyObjectByType<SnakeTrain>();
             Assert.That(train, Is.Not.Null, "뱀열차가 나타난다");
             Assert.That(train.IsArriving, Is.False, "뱀열차가 승강장에 섰다");
             Assert.That(train.HeadX, Is.EqualTo((12 - 4) * 16f), "머리가 주인공 네 칸 왼쪽에 선다");
@@ -123,7 +123,7 @@ namespace MiniPandoras.Tests
         {
             bool hasLabel = false;
             bool hasTitle = false;
-            foreach (TMPro.TMP_Text text in Object.FindObjectsByType<TMPro.TMP_Text>(FindObjectsSortMode.None))
+            foreach (TMPro.TMP_Text text in Object.FindObjectsByType<TMPro.TMP_Text>())
             {
                 hasLabel |= text.text == label;
                 hasTitle |= text.text == title;

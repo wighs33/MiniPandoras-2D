@@ -35,6 +35,10 @@ namespace MiniPandoras.World
         private const float ClumpBaseChance = 0.45f;
         private const float ClumpBaseRadius = 1.4f;
         private const float ClumpAnywhereChance = 0.006f;
+        // 무더기는 같은 자리 포기와 한 평면에 서서, 그리는 순서(재질마다 다르다)에 따라 화소마다 어느 쪽이 보일지 갈렸다(z-fighting).
+        // 무더기를 1/16도트 앞(남쪽, 카메라 쪽)에 세워 늘 무더기가 앞에 보이게 한다(예전 화면에서도 대개 무더기가 보였다).
+        // 휴대폰의 24비트 깊이에서 화면 위쪽 먼 풀까지 갈리려면 이보다 줄이지 않는다.
+        private static readonly Vector3 ClumpInFront = Vector3.down * 0.002f;
         // 한 메시로 묶는 땅 넓이(칸). 화면 밖 조각은 그리지 않는다.
         // 조각이 작으면 그리기 호출이 늘고(4칸일 때 마을에서 200번), 크면 화면 밖 풀까지 그린다.
         private const float ChunkSize = 8f;
@@ -84,7 +88,10 @@ namespace MiniPandoras.World
             Vector3 clumpUp = up * (ClumpHeightDots / DotsPerTile);
 
             float[] besideTrunks = ChanceBesideTrunks(width, height);
+            bool tuftTangents = NormalMaps.ReadBy(tuftMaterial);
+            bool clumpTangents = NormalMaps.ReadBy(clumpMaterial);
             var random = new Random(seed);
+            GameMap map = GetComponentInParent<GameMap>();
             var tufts = new Dictionary<Vector2Int, CardBatch>();
             var clumps = new Dictionary<Vector2Int, CardBatch>();
             for (int row = 0; row < height; row++)
@@ -101,12 +108,13 @@ namespace MiniPandoras.World
                     }
 
                     var foot = new Vector3((column + jitterX) * Spacing, -(row + jitterY) * Spacing, 0f);
+                    foot += Upright.Up * map.HeightAt(transform.TransformPoint(foot));
                     Rect tuft = CardBatch.AtlasCell(random.Next(TuftShapes), TuftRow(foot, random), TuftShapes, TuftRows);
-                    BatchAt(tufts, foot).Add(foot, tuftHalf, tuftUp, tuft, Upright.Up, ground, random.Next(2) == 0);
+                    BatchAt(tufts, foot, tuftTangents).Add(foot, tuftHalf, tuftUp, tuft, Upright.Up, ground, random.Next(2) == 0);
                     if (random.NextDouble() < ClumpChance(foot, besideTrunks[row * width + column]))
                     {
                         Rect clump = CardBatch.AtlasCell(random.Next(ClumpShapes), random.Next(ClumpRows), ClumpShapes, ClumpRows);
-                        BatchAt(clumps, foot).Add(foot, clumpHalf, clumpUp, clump, Upright.Up, ground, random.Next(2) == 0);
+                        BatchAt(clumps, foot, clumpTangents).Add(foot + ClumpInFront, clumpHalf, clumpUp, clump, Upright.Up, ground, random.Next(2) == 0);
                     }
                 }
             }
@@ -159,12 +167,12 @@ namespace MiniPandoras.World
             return patch < 0.4f ? 0 : patch < 0.66f ? 1 : 2;
         }
 
-        private static CardBatch BatchAt(Dictionary<Vector2Int, CardBatch> batches, Vector3 foot)
+        private static CardBatch BatchAt(Dictionary<Vector2Int, CardBatch> batches, Vector3 foot, bool withTangents)
         {
             var key = new Vector2Int(Mathf.FloorToInt(foot.x / ChunkSize), Mathf.FloorToInt(foot.y / ChunkSize));
             if (!batches.TryGetValue(key, out CardBatch batch))
             {
-                batch = new CardBatch();
+                batch = new CardBatch(withTangents);
                 batches.Add(key, batch);
             }
 

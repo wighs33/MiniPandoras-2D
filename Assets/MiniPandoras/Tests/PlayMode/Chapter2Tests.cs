@@ -52,7 +52,7 @@ namespace MiniPandoras.Tests
             yield return story.Until(() => story.Session.State.Weapon == "bat", 10f, "튜토리얼을 따라 방망이를 장착한다");
 
             // 뱀성을 처음 마주하면 컷인으로 강가에서 성을 올려다본 뒤 돌뱀 머리를 비추고, 필드(뱀성 앞)로 돌아온다.
-            var cutIn = Object.FindFirstObjectByType<CutInView>(FindObjectsInactive.Include);
+            var cutIn = Object.FindAnyObjectByType<CutInView>(FindObjectsInactive.Include);
             var shots = new List<string>();
             yield return story.Until(() =>
             {
@@ -61,7 +61,7 @@ namespace MiniPandoras.Tests
                     shots.Add(cutIn.ShotName);
                 }
 
-                return !story.Mover.IsFrozen && story.Travel.CurrentMap.Id == "castle" && !story.Travel.IsTravelling;
+                return !story.Mover.IsFrozen && story.Travel.CurrentMap.Id == "castleRoad" && !story.Travel.IsTravelling;
             }, 120f, "뱀성 앞 탐험");
             Assert.That(shots, Is.EqualTo(new[] { "castleWide", "fallenMap" }), "원경(강가에서 올려다본 뱀성) 다음 근경(돌뱀 머리)");
             Assert.That(cutIn.gameObject.activeSelf, Is.False, "컷인이 닫히고 필드로 돌아온다");
@@ -70,22 +70,36 @@ namespace MiniPandoras.Tests
 
             // 떨어진 지도를 주우면 랑이 지도 튜토리얼을 한다.
             Assert.That(story.Session.State.Owns(Items.WorldMap), Is.False);
-            yield return story.StandOn(new Vector2Int(33, 69));
+            yield return story.StandOn(story.Director.Field.Point("fallenMap"));
             yield return story.Until(() => story.Lines.Contains("길을 잃으면 펼쳐 봐라.\n이제 성으로 가자."), 30f, "지도 튜토리얼 끝");
             Assert.That(story.Session.State.Owns(Items.WorldMap), Is.True, "지도가 가방에 든다");
-            Assert.That(Object.FindFirstObjectByType<WorldMapView>(FindObjectsInactive.Include).IsOpen, Is.False, "튜토리얼 끝에 지도를 닫는다");
+            Assert.That(Object.FindAnyObjectByType<WorldMapView>(FindObjectsInactive.Include).IsOpen, Is.False, "튜토리얼 끝에 지도를 닫는다");
             Assert.That(story.Session.State.CanEquip(Items.WorldMap), Is.False, "지도는 장착하지 않는다");
 
-            // 뱀성: 산길을 올라 성문을 지나 안뜰(courtyard)에 들어서면 탑을 올려다본다. 루나는 아직 나오지 않고 사람들과 이야기할 수 있다.
+            // 벼랑길을 올라 성문을 지나면 뱀성 안뜰이다. 들어서면 탑을 올려다본다. 루나는 아직 나오지 않고 사람들과 이야기할 수 있다.
+            yield return story.StandOn(story.Director.Field.Point("gate"));
+            yield return story.UntilExploring("castleYard", "성문 안쪽");
             yield return story.StandOn(story.Director.Field.Point("courtyard"));
-            yield return story.UntilExploring("castle", "안뜰 구경");
-            var shop = Object.FindFirstObjectByType<ShopView>();
+            yield return story.UntilExploring("castleYard", "안뜰 구경");
+            var shop = Object.FindAnyObjectByType<ShopView>();
             bool shopOpened = false;
             story.Director.StartCoroutine(CloseShopOnceOpen(shop, () => shopOpened = true));
             yield return story.TalkTo("npc0");
             Assert.That(shopOpened, Is.True, "뱀성 입구의 상인은 인사한 뒤 상점을 연다");
             Assert.That(story.Lines, Has.Member("어서 와!\n뱀성 구경은 처음이야?"), "성 밖에서는 사람들과 이야기할 기회가 있다");
             Assert.That(story.Lines, Has.No.Member("아야얏!\n너 뭐야, 이 자식아 (｀Д´)ノ"), "루나는 탑에 들어가기 전에는 나오지 않는다");
+
+            // 성벽 위 꼬리 문: 안쪽에서 빗장을 열면 벼랑길의 돌뱀 꼬리로 이어지고, 그 뒤로는 바깥에서도 들어온다.
+            Vector2Int tail = story.Director.Field.Point("tail");
+            yield return story.StandOn(tail + Vector2Int.down);
+            yield return story.UntilExploring("castleYard", "꼬리 문 빗장");
+            Assert.That(story.Lines, Has.Member("빗장을 들어 올렸다.\n이제 바깥에서도 문이 열린다."));
+            yield return story.StandOn(tail);
+            yield return story.UntilExploring("castleRoad", "꼬리 문 바깥");
+            Assert.That(story.HeroCell, Is.EqualTo(story.Director.Field.Point("fromTail")), "돌뱀 꼬리 끝에 선다");
+            yield return story.StandOn(story.Director.Field.Point("tail"));
+            yield return story.UntilExploring("castleYard", "꼬리 문 안쪽");
+            Assert.That(story.HeroCell, Is.EqualTo(story.Director.Field.Point("fromTail")), "성벽 위에 선다");
 
             // 본관(keep)으로 들어서면 1층에서 루나가 정면으로 달려와 부딪치고, 보석을 쥐여 준 뒤 사라진다.
             yield return story.StandOn(story.Director.Field.Point("keep"));
@@ -98,13 +112,13 @@ namespace MiniPandoras.Tests
             }
 
             // 꼭대기: 경비대장과 끝까지 싸운다. 「차원」이 깨어나 스킬 튜토리얼을 하고, 체력이 바닥나도 쓰러지지 않아 병사들이 몰려오면 글라이더로 날아간다.
-            var glider = Object.FindFirstObjectByType<GliderFlight>();
-            var touch = Object.FindFirstObjectByType<TouchControlsView>();
+            var glider = Object.FindAnyObjectByType<GliderFlight>();
+            var touch = Object.FindAnyObjectByType<TouchControlsView>();
             bool flewGlider = false;
             bool charged = false;
             bool pointedAtSkill = false;
             int lowestCaptainHp = int.MaxValue;
-            Object.FindFirstObjectByType<TutorialGuide>().Pointed += target => pointedAtSkill |= target == touch.SkillButton(0);
+            Object.FindAnyObjectByType<TutorialGuide>().Pointed += target => pointedAtSkill |= target == touch.SkillButton(0);
             yield return story.Until(() =>
             {
                 story.Fight();

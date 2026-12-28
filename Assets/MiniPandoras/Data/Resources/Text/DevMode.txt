@@ -1,0 +1,47 @@
+# 개발자 모드(Scripts/DevMode). 개발 빌드에서만 보인다.
+# 말투(say, think, shout, narrate, text) / 화자 / 이름표 / 글. 칸은 탭으로 나눈다.
+
+== dev.turnOn
+text			개발자 모드 켜기
+
+== dev.turnOff
+text			개발자 모드 끄기
+
+== dev.narrator
+text			해설
+
+== dev.place
+text			{0} · {1} ({2}, {3})
+
+== dev.kind.edit
+text			고친 대사
+
+== dev.kind.before
+text			앞에 더함
+
+== dev.kind.after
+text			뒤에 더함
+
+== dev.kind.spot
+text			칸에 더함
+
+== dev.kind.pin
+text			핀
+
+== dev.done
+text			끝남
+
+== dev.count
+text			할 일 {0} · 끝남 {1}
+
+== dev.hint.choosing
+text			선택지 질문은 고치기만 할 수 있어요.
+
+== dev.hint.spot
+text			「이 칸에」는 여기에 다시 올 때마다 나와요. 저장하면 바로 한 번 보여 줘요.
+
+== dev.hint.passed
+text			방금 지나간 대사예요. 이 장면을 다시 볼 때 보여요.
+
+== dev.noMemo
+text			(메모 없음)

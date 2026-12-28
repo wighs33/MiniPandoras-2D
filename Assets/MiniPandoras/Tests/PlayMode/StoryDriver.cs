@@ -57,13 +57,13 @@ namespace MiniPandoras.Tests
             SceneManager.sceneLoaded += AnswerConversation;
             yield return SceneManager.LoadSceneAsync("Field");
             SceneManager.sceneLoaded -= AnswerConversation;
-            Runner = Object.FindFirstObjectByType<StoryRunner>();
-            Director = Object.FindFirstObjectByType<StoryDirector>();
-            Travel = Object.FindFirstObjectByType<MapTravel>();
-            Mover = Object.FindFirstObjectByType<TopDownMover>();
-            Combat = Object.FindFirstObjectByType<FieldCombat>();
-            Session = Object.FindFirstObjectByType<GameSession>();
-            Exploration = Object.FindFirstObjectByType<Exploration>();
+            Runner = Object.FindAnyObjectByType<StoryRunner>();
+            Director = Object.FindAnyObjectByType<StoryDirector>();
+            Travel = Object.FindAnyObjectByType<MapTravel>();
+            Mover = Object.FindAnyObjectByType<TopDownMover>();
+            Combat = Object.FindAnyObjectByType<FieldCombat>();
+            Session = Object.FindAnyObjectByType<GameSession>();
+            Exploration = Object.FindAnyObjectByType<Exploration>();
             yield return PickOnTitle(chapter);
         }
 
@@ -104,7 +104,7 @@ namespace MiniPandoras.Tests
         /// </summary>
         public static IEnumerator PickOnTitle(int chapter)
         {
-            var title = Object.FindFirstObjectByType<TitleView>();
+            var title = Object.FindAnyObjectByType<TitleView>();
             float realEnd = Time.realtimeSinceStartup + 25f;
             while (!title.IsOpen)
             {
@@ -240,7 +240,7 @@ namespace MiniPandoras.Tests
 
         private void AnswerConversation(Scene scene, LoadSceneMode mode)
         {
-            var conversation = Object.FindFirstObjectByType<Conversation>();
+            var conversation = Object.FindAnyObjectByType<Conversation>();
             conversation.LineShown += line =>
             {
                 Lines.Add(line.Text);
@@ -251,7 +251,7 @@ namespace MiniPandoras.Tests
                 }
             };
             conversation.ChoicesShown += options => conversation.Pick(0);
-            Object.FindFirstObjectByType<TutorialGuide>().Pointed += target =>
+            Object.FindAnyObjectByType<TutorialGuide>().Pointed += target =>
             {
                 if (!FollowsGuides)
                 {
@@ -263,11 +263,11 @@ namespace MiniPandoras.Tests
                 {
                     button.onClick.Invoke();
                 }
-                else if (target == Object.FindFirstObjectByType<TouchControlsView>().ActionButton)
+                else if (target == Object.FindAnyObjectByType<TouchControlsView>().ActionButton)
                 {
                     Combat.PressAttack();
                 }
-                else if (target == Object.FindFirstObjectByType<TouchControlsView>().SummonButton(0))
+                else if (target == Object.FindAnyObjectByType<TouchControlsView>().SummonButton(0))
                 {
                     Combat.PlayerSkills.PressSummon(0);
                 }

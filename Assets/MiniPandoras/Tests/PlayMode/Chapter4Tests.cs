@@ -36,7 +36,7 @@ namespace MiniPandoras.Tests
         [UnityTest]
         public IEnumerator WatchesDielsMemoryToTheEnd()
         {
-            var tint = Object.FindFirstObjectByType<MemoryTint>();
+            var tint = Object.FindAnyObjectByType<MemoryTint>();
 
             // 디엘의 어린 시절 집: 주인공은 없고, 회상 색이 바로 덮여 있다.
             yield return story.Until(() => story.Lines.Contains("디엘, 손 씻고 오렴.\n곧 저녁이야."), 60f, "기억 속 집");
@@ -64,7 +64,7 @@ namespace MiniPandoras.Tests
                     }
                 }
 
-                CutInView cutIn = Object.FindFirstObjectByType<CutInView>();
+                CutInView cutIn = Object.FindAnyObjectByType<CutInView>();
                 sawPillar |= GameObject.Find("LightPillar") != null;
                 sawDescentAfterPillar |= sawPillar && story.Lines.Contains("엄마!!") && cutIn != null && cutIn.ShotName == "descent";
                 sawSeal |= GameObject.Find("SealCircle") != null;

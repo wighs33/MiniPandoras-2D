@@ -16,18 +16,23 @@ namespace MiniPandoras.Editor.WebGame
     internal sealed class ModelSheet
     {
         private const string FileName = "models";
+        // 이만큼(약 37도)보다 덜 꺾인 이웃 면은 둥근 겉의 조각으로 보고 방향을 섞는다. 상자 모서리나 지붕 마루는 그대로 꺾인다.
+        private const float RoundedDot = 0.8f;
 
         private readonly string name;
         private readonly string assetFolder;
         private readonly Vector2 atlasSize;
         private readonly Dictionary<string, ModelData> models = new Dictionary<string, ModelData>();
         private readonly Dictionary<string, Mesh> meshes = new Dictionary<string, Mesh>();
+        // 재질이 노멀맵을 읽으면 메시에 탄젠트(면 그림의 오른쪽)를 넣는다.
+        private readonly bool withTangents;
 
         private ModelSheet(string name, string assetFolder, ModelList list, Material material)
         {
             this.name = name;
             this.assetFolder = assetFolder;
             Material = material;
+            withTangents = NormalMaps.ReadBy(material);
             if (list == null)
             {
                 return;
@@ -44,8 +49,8 @@ namespace MiniPandoras.Editor.WebGame
 
         public IEnumerable<string> Names => models.Keys;
 
-        /// <summary>folder의 모형 묶음. 모형이 없으면 비어 있다. 메시와 재질은 assetFolder에 둔다.</summary>
-        public static ModelSheet Load(string folder, string assetFolder)
+        /// <summary>folder의 모형 묶음. 모형이 없으면 비어 있다. 메시와 재질은 assetFolder에 둔다. 노멀맵을 구운 맵(normalMaps)이면 아틀라스의 노멀맵을 읽는다.</summary>
+        public static ModelSheet Load(string folder, string assetFolder, MapNormalMaps normalMaps = null)
         {
             string name = Path.GetFileName(folder);
             string path = $"{folder}/{FileName}";
@@ -60,7 +65,10 @@ namespace MiniPandoras.Editor.WebGame
             }
 
             Texture2D atlas = FieldSprites.ImportPicture(path + ".png");
-            Material material = AssetFiles.Save(FieldSprites.ModelMaterial(atlas, name), $"{assetFolder}/{name}.mat");
+            Material created = FieldSprites.ModelMaterial(atlas, name);
+            FieldSprites.ReadGlow(created, path + "_glow.png");
+            normalMaps?.ReadInto(created);
+            Material material = AssetFiles.Save(created, $"{assetFolder}/{name}.mat");
             return new ModelSheet(name, assetFolder, WebGameImporter.ReadJson<ModelList>(path + ".json"), material);
         }
 
@@ -124,10 +132,7 @@ namespace MiniPandoras.Editor.WebGame
                 }
             }
 
-            if (model.smooth)
-            {
-                JoinNormals(vertices, normals);
-            }
+            JoinNormals(vertices, normals, model.smooth ? -1f : RoundedDot);
 
             var mesh = new Mesh { name = meshName };
             mesh.SetVertices(vertices);
@@ -135,23 +140,52 @@ namespace MiniPandoras.Editor.WebGame
             mesh.SetUVs(0, uvs);
             mesh.SetColors(colors);
             mesh.SetTriangles(triangles, 0);
+            if (withTangents)
+            {
+                // 면마다 꼭짓점을 따로 두므로 면 그림의 오른쪽이 면마다 정해진다.
+                mesh.RecalculateTangents();
+            }
+
             mesh.RecalculateBounds();
             return mesh;
         }
 
-        /// <summary>같은 자리의 꼭짓점은 만나는 면들의 방향을 고르게 섞는다(부풀린 부조가 둥글게 비친다).</summary>
-        private static void JoinNormals(List<Vector3> vertices, List<Vector3> normals)
+        /// <summary>
+        /// 같은 자리의 꼭짓점은 만나는 면들의 방향을 고르게 섞는다(버섯 갓이나 부풀린 부조가 다각형이 아니라 둥글게 비친다).
+        /// 두 면의 방향이 leastDot보다 벌어져 있으면 섞지 않는다. 면의 꼭짓점 순서는 정해져 있지 않으므로 뒤집힌 이웃은 바로 세워 더한다.
+        /// </summary>
+        private static void JoinNormals(List<Vector3> vertices, List<Vector3> normals, float leastDot)
         {
-            var sums = new Dictionary<Vector3, Vector3>();
+            var meeting = new Dictionary<Vector3, List<Vector3>>();
             for (int i = 0; i < vertices.Count; i++)
             {
-                sums.TryGetValue(vertices[i], out Vector3 sum);
-                sums[vertices[i]] = sum + normals[i];
+                if (!meeting.TryGetValue(vertices[i], out List<Vector3> faces))
+                {
+                    faces = new List<Vector3>();
+                    meeting.Add(vertices[i], faces);
+                }
+
+                faces.Add(normals[i]);
             }
 
             for (int i = 0; i < vertices.Count; i++)
             {
-                normals[i] = sums[vertices[i]].normalized;
+                Vector3 own = normals[i];
+                Vector3 sum = Vector3.zero;
+                foreach (Vector3 other in meeting[vertices[i]])
+                {
+                    float turn = Vector3.Dot(own, other);
+                    if (leastDot < 0f)
+                    {
+                        sum += other;
+                    }
+                    else if (Mathf.Abs(turn) > leastDot)
+                    {
+                        sum += other * Mathf.Sign(turn);
+                    }
+                }
+
+                normals[i] = sum.normalized;
             }
         }
 

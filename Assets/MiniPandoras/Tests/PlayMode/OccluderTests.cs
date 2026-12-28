@@ -20,8 +20,8 @@ namespace MiniPandoras.Tests
         public IEnumerator LoadField()
         {
             yield return StoryDriver.OpenBareField();
-            travel = Object.FindFirstObjectByType<MapTravel>();
-            mover = Object.FindFirstObjectByType<TopDownMover>();
+            travel = Object.FindAnyObjectByType<MapTravel>();
+            mover = Object.FindAnyObjectByType<TopDownMover>();
         }
 
         [UnityTearDown]
@@ -65,7 +65,7 @@ namespace MiniPandoras.Tests
         {
             Vector2 middle = occluder.GetComponent<Renderer>().bounds.center;
             mover.PlaceAt(new Vector2(middle.x, occluder.transform.position.y + distance), Facing.Down);
-            Object.FindFirstObjectByType<FollowCamera>().SnapToTarget();
+            Object.FindAnyObjectByType<FollowCamera>().SnapToTarget();
         }
 
         private Occluder Named(string name)

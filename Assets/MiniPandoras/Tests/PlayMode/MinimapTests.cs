@@ -18,7 +18,7 @@ namespace MiniPandoras.Tests
         public IEnumerator LoadField()
         {
             yield return StoryDriver.OpenBareField();
-            view = Object.FindFirstObjectByType<MinimapView>();
+            view = Object.FindAnyObjectByType<MinimapView>();
         }
 
         [UnityTearDown]
@@ -31,12 +31,12 @@ namespace MiniPandoras.Tests
         public IEnumerator ShowsTheMapPictureWithTheHeroInTheMiddle()
         {
             yield return null;
-            var travel = Object.FindFirstObjectByType<MapTravel>();
+            var travel = Object.FindAnyObjectByType<MapTravel>();
             var picture = view.transform.Find("Window/Picture").GetComponent<RawImage>();
             Assert.That(picture.texture, Is.Not.Null.And.SameAs(travel.CurrentMap.Minimap));
 
             // 맵 그림 위의 주인공 자리가 둥근 창 가운데에 온다.
-            Vector2 hero = Object.FindFirstObjectByType<TopDownMover>().Character.Position;
+            Vector2 hero = Object.FindAnyObjectByType<TopDownMover>().Character.Position;
             Vector2 onMap = Rect.PointToNormalized(travel.CurrentMap.Bounds, hero);
             Vector3 onPicture = picture.rectTransform.TransformPoint(Rect.NormalizedToPoint(picture.rectTransform.rect, onMap));
             var window = (RectTransform)view.transform.Find("Window");
@@ -47,7 +47,7 @@ namespace MiniPandoras.Tests
         [UnityTest]
         public IEnumerator PointsAtTheDestinationFromInsideTheRing()
         {
-            var exploration = Object.FindFirstObjectByType<Exploration>();
+            var exploration = Object.FindAnyObjectByType<Exploration>();
             var goal = (RectTransform)view.transform.Find("Window/Goal");
             yield return null;
             Assert.That(goal.gameObject.activeSelf, Is.False, "목적지가 없으면 「!」도 없다");

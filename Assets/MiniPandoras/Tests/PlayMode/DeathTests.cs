@@ -34,7 +34,7 @@ namespace MiniPandoras.Tests
             TestSaves.Backup();
             story = new StoryDriver();
             yield return story.OpenAndWait(2, "hillia", "2장 첫 탐험");
-            death = Object.FindFirstObjectByType<DeathView>();
+            death = Object.FindAnyObjectByType<DeathView>();
             hero = story.Mover.Character;
         }
 
@@ -113,7 +113,7 @@ namespace MiniPandoras.Tests
             StoryRunner old = story.Runner;
             Choices()[LoadRow].onClick.Invoke();
             yield return UntilReloaded(old, runner => runner.Chapter == 2, "저장된 장이 바로 열린다");
-            Assert.That(Object.FindFirstObjectByType<TitleView>().IsOpen, Is.False, "타이틀을 거치지 않는다");
+            Assert.That(Object.FindAnyObjectByType<TitleView>().IsOpen, Is.False, "타이틀을 거치지 않는다");
         }
 
         [UnityTest]
@@ -123,7 +123,7 @@ namespace MiniPandoras.Tests
             yield return UntilAsked();
             StoryRunner old = story.Runner;
             Choices()[TitleRow].onClick.Invoke();
-            yield return UntilReloaded(old, runner => Object.FindFirstObjectByType<TitleView>().IsOpen, "장 선택으로 돌아간다");
+            yield return UntilReloaded(old, runner => Object.FindAnyObjectByType<TitleView>().IsOpen, "장 선택으로 돌아간다");
         }
 
         /// <summary>체력을 1로 두고 한 마리뿐인 무리(hillia-2) 곁에 서서 맞아 쓰러진다.</summary>
@@ -149,7 +149,7 @@ namespace MiniPandoras.Tests
             {
                 Assert.That(Time.realtimeSinceStartup, Is.LessThan(realEnd), what);
                 yield return null;
-                runner = Object.FindFirstObjectByType<StoryRunner>();
+                runner = Object.FindAnyObjectByType<StoryRunner>();
             }
         }
 

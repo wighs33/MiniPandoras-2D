@@ -66,7 +66,7 @@ namespace MiniPandoras.Tests
             // 왕 행세를 하는 미노와 말다툼 끝에 싸운다. 체력을 다 깎으면 미노가 디엘을 노리고 라르고가 끼어든다.
             bool sandBlew = false;
             bool becameMinotaur = false;
-            var sandStorm = Object.FindFirstObjectByType<SandStormView>();
+            var sandStorm = Object.FindAnyObjectByType<SandStormView>();
             yield return story.Until(() =>
             {
                 story.Fight();

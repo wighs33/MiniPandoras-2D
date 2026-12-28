@@ -234,7 +234,10 @@ namespace MiniPandoras.Editor.WebGame
             return new Rect(local.x * DotsPerTile, (local.y + mapHeight) * DotsPerTile, local.width * DotsPerTile, local.height * DotsPerTile);
         }
 
-        /// <summary>스프라이트의 원본 PNG를 읽는다. 들여온 텍스처는 읽을 수 없게 들여와서 파일에서 다시 읽는다.</summary>
+        /// <summary>
+        /// 스프라이트의 원본 PNG를 읽는다. 들여온 텍스처는 읽을 수 없게 들여와서 파일에서 다시 읽는다.
+        /// 미니맵에는 풀 포기가 없어서, 포기 밑을 짙게 그린 바닥(Tools/PixelGen/soil.py)은 옆에 둔 미니맵용 그림(이름_minimap.png)을 대신 읽는다.
+        /// </summary>
         private static Source Load(Texture2D texture)
         {
             string path = AssetDatabase.GetAssetPath(texture);
@@ -245,8 +248,9 @@ namespace MiniPandoras.Editor.WebGame
 
             if (!sources.TryGetValue(path, out Source source))
             {
+                string forMinimap = path.Replace(".png", "_minimap.png");
                 var file = new Texture2D(2, 2);
-                file.LoadImage(File.ReadAllBytes(path));
+                file.LoadImage(File.ReadAllBytes(File.Exists(forMinimap) ? forMinimap : path));
                 source = new Source(file.GetPixels32(), file.width, file.height);
                 Object.DestroyImmediate(file);
                 sources.Add(path, source);

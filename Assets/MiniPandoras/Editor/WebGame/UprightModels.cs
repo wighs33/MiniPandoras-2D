@@ -28,10 +28,10 @@ namespace MiniPandoras.Editor.WebGame
             AssetDatabase.DeleteAsset(Folder);
         }
 
-        /// <summary>맵 폴더의 모형들. 모형이 없는 맵이면 비어 있다.</summary>
-        internal static UprightModels Load(string folder)
+        /// <summary>맵 폴더의 모형들. 모형이 없는 맵이면 비어 있다. 노멀맵을 구운 맵이면 모형도 노멀맵을 읽는다.</summary>
+        internal static UprightModels Load(string folder, MapNormalMaps normalMaps)
         {
-            return new UprightModels(ModelSheet.Load(folder, Folder));
+            return new UprightModels(ModelSheet.Load(folder, Folder, normalMaps));
         }
 
         internal bool Has(UprightData upright)

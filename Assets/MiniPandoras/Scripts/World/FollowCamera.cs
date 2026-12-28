@@ -18,7 +18,7 @@ namespace MiniPandoras.World
 
         [SerializeField] private Transform target;
         [Tooltip("초점에서 카메라까지의 거리(칸). 클수록 넓게 보인다")]
-        [SerializeField] private float distance = 24f;
+        [SerializeField] private float distance = 20f;
         [Tooltip("초점을 발에서 이만큼 위(칸)에 둔다(몸통 높이)")]
         [SerializeField] private float focusHeight = 0.8f;
         [Tooltip("웹게임처럼 60fps 한 프레임에 남은 거리의 이만큼 다가간다")]
@@ -36,19 +36,30 @@ namespace MiniPandoras.World
         private Rect bounds;
         private bool hasBounds;
         private Vector2 smoothed;
+        // 따라가는 자리의 땅 높이. 초점이 맵 가장자리에서 멈춰도 높이는 따라가는 인물의 것을 쓴다.
+        private float smoothedGround;
         private Vector2? panPoint;
         private float panPerFrame;
         private bool panBeyond;
         private float shakePixels;
         private float shakeFramesLeft;
+        private float unreached;
         // 하늘에서 내려오는 중이면 1에서 0으로 준다.
         private float arrival;
 
         /// <summary>초점까지의 거리. 거리 흐림이 이 거리에 초점을 맞춘다.</summary>
         public float Distance => distance;
 
+        /// <summary>
+        /// 맵 끝에서 초점이 멈춰, 따라가는 인물이 초점보다 멀리(북쪽) 서 있는 깊이(칸). 거리 흐림이 이만큼 물러나야 그 인물이 흐려지지 않는다.
+        /// </summary>
+        public float TargetBehindFocus => unreached * Mathf.Cos(PitchDegrees * Mathf.Deg2Rad);
+
         /// <summary>지금 카메라가 보는 땅 위의 점.</summary>
         public Vector2 Focus => smoothed;
+
+        /// <summary>보고 있는 자리의 땅 높이(칸). 탑 꼭대기를 올려다보면 크게 오른다.</summary>
+        public float FocusGround => smoothedGround;
 
         /// <summary>
         /// 따라갈 대상을 바꾼다(웹게임 field.follow). null이면 지금 자리에 멈춰 선다. <see cref="PanTo"/>로 잡아 둔 자리는 풀린다.
@@ -83,6 +94,8 @@ namespace MiniPandoras.World
         public void SnapToTarget()
         {
             smoothed = Clamp(Goal());
+            unreached = Mathf.Max(0f, Goal().y - smoothed.y);
+            smoothedGround = Ground.HeightAt(Goal());
             Place(smoothed, Vector3.zero);
         }
 
@@ -112,8 +125,11 @@ namespace MiniPandoras.World
             // 웹게임은 60fps 고정이라 프레임당 비율로 적혀 있다. 프레임이 달라도 같은 빠르기로 따라가게 바꾼다.
             float perFrame = panPoint.HasValue ? panPerFrame : followPerFrame;
             float t = FrameTime.Ease(perFrame, Time.deltaTime);
-            Vector2 goal = Reachable(Goal());
+            Vector2 wanted = Goal();
+            Vector2 goal = Reachable(wanted);
             smoothed = Vector2.Lerp(smoothed, goal, t);
+            smoothedGround = Mathf.Lerp(smoothedGround, Ground.HeightAt(wanted), t);
+            unreached = Mathf.Lerp(unreached, Mathf.Max(0f, wanted.y - goal.y), t);
             if ((goal - smoothed).sqrMagnitude < SnapDistance * SnapDistance)
             {
                 smoothed = goal;
@@ -128,7 +144,7 @@ namespace MiniPandoras.World
         {
             float above = arrival * arrival * arrival;
             Quaternion look = Quaternion.Euler(PitchDegrees + ArrivePitchDegrees * above - 90f, 0f, 0f);
-            Vector3 focusPoint = (Vector3)focus + Upright.Up * focusHeight;
+            Vector3 focusPoint = (Vector3)focus + Upright.Up * (focusHeight + smoothedGround);
             float away = distance * Mathf.Lerp(1f, ArriveDistance, above);
             transform.SetPositionAndRotation(focusPoint - look * Vector3.forward * away + look * shake, look);
         }

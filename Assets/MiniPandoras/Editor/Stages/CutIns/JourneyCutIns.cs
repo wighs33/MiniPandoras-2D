@@ -107,7 +107,7 @@ namespace MiniPandoras.Editor.Stages.CutIns
 
             string file = name.ToLowerInvariant().Replace(' ', '_');
             kit.Shape(name, kit.SaveMesh(batch.ToMesh(name), file), kit.Material(file, "MiniPandoras/Stage/Model",
-                ("_MainTex", Picture("Assets/MiniPandoras/Art/Foliage/Lawn/tufts.png", FilterMode.Point)), ("_Color", tint), ("_Ambient", ambient), ("_SunDir", At(0.2f, 1f, 1f)), ("_Rim", rim), ("_SwayAmount", 0.14f), ("_Card", 1f), ("_Sway", 1f), ("_CARD", true), ("_SWAY", true)));
+                ("_MainTex", FoliagePicture("Lawn/tufts.png")), ("_Color", tint), ("_Ambient", ambient), ("_SunDir", At(0.2f, 1f, 1f)), ("_Rim", rim), ("_SwayAmount", 0.14f), ("_Card", 1f), ("_Sway", 1f), ("_CARD", true), ("_SWAY", true)));
         }
 
         // ── 2장: 뱀성 ────────────────────────────────────────────
@@ -399,7 +399,7 @@ namespace MiniPandoras.Editor.Stages.CutIns
             const float piece = 14f;
             var random = new System.Random(name.Length);
             Material material = kit.Material("grass", "MiniPandoras/Stage/Model",
-                ("_MainTex", Picture("Assets/MiniPandoras/Art/Foliage/Lawn/clumps.png", FilterMode.Point)), ("_Color", Lawn), ("_Ambient", new Color(0.68f, 0.7f, 0.64f)), ("_SunDir", At(0.2f, 1f, 1f)), ("_Rim", new Color(0.26f, 0.24f, 0.08f)), ("_SwayAmount", 0.12f), ("_Card", 1f), ("_Sway", 1f), ("_CARD", true), ("_SWAY", true));
+                ("_MainTex", FoliagePicture("Lawn/clumps.png")), ("_Color", Lawn), ("_Ambient", new Color(0.68f, 0.7f, 0.64f)), ("_SunDir", At(0.2f, 1f, 1f)), ("_Rim", new Color(0.26f, 0.24f, 0.08f)), ("_SwayAmount", 0.12f), ("_Card", 1f), ("_Sway", 1f), ("_CARD", true), ("_SWAY", true));
             for (int i = 0; i < pieces; i++)
             {
                 var batch = new CardBatch();
@@ -421,9 +421,9 @@ namespace MiniPandoras.Editor.Stages.CutIns
         {
             var row = new GameObject("Roadside Trees").transform;
             row.SetParent(kit.Root, false);
-            Texture2D bark = Picture("Assets/MiniPandoras/Art/Foliage/Trees/broadleaf_trunk.png", FilterMode.Point);
+            Texture2D bark = TrunkPicture("broadleaf");
             Material trunk = Lit(kit, "bark", bark, new Color(0.85f, 0.82f, 0.8f), At(0.5f, 0.4f, 1f), new Color(0.3f, 0.26f, 0.16f));
-            Material leaf = kit.Material("leaf", "MiniPandoras/Stage/Model", ("_MainTex", Picture("Assets/MiniPandoras/Art/Foliage/Trees/leaves.png", FilterMode.Point)), ("_Ambient", new Color(0.6f, 0.64f, 0.56f)), ("_Sun", new Color(0.7f, 0.66f, 0.4f)), ("_SunDir", At(0.5f, -0.2f, 1f)), ("_Rim", Color.black), ("_Steps", 5f), ("_SwayAmount", 0.04f), ("_Sway", 1f), ("_SWAY", true));
+            Material leaf = kit.Material("leaf", "MiniPandoras/Stage/Model", ("_MainTex", FoliagePicture("Trees/leaves.png")), ("_Ambient", new Color(0.6f, 0.64f, 0.56f)), ("_Sun", new Color(0.7f, 0.66f, 0.4f)), ("_SunDir", At(0.5f, -0.2f, 1f)), ("_Rim", Color.black), ("_Steps", 5f), ("_SwayAmount", 0.04f), ("_Sway", 1f), ("_SWAY", true));
             var random = new System.Random(9);
             const int count = 7;
             for (int i = 0; i < count; i++)

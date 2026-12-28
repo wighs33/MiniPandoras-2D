@@ -26,9 +26,19 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 6200b15b42831504e83b3124f64e8b4e, type: 3}
   - {fileID: 21300000, guid: 053519e8dd41a4249a7efa632c1fe205, type: 3}
   - {fileID: 21300000, guid: 118917ed227c14a4b9953b2475d9e949, type: 3}
-  swingDown: []
-  swingRight: []
-  swingUp: []
+  oneLook:
+  - {fileID: 21300000, guid: 1e4502dcdca4eb0459aa0b84a78a19b8, type: 3}
+  - {fileID: 21300000, guid: 7f62184a66e255d4291937f2e0bc3e06, type: 3}
+  - {fileID: 21300000, guid: 76345b708c824f8448a780ca5820204c, type: 3}
+  - {fileID: 21300000, guid: b289fd595580cec40b80ee25606ef0dd, type: 3}
+  - {fileID: 21300000, guid: 6dab9f4258d2abe4c88e6a8923822533, type: 3}
+  - {fileID: 21300000, guid: 07ee3114f9e812b4a9f6ba3856342643, type: 3}
+  - {fileID: 21300000, guid: 95fdce2d58c3552408b04200c5d227fd, type: 3}
+  - {fileID: 21300000, guid: 1150efcd48ff5c14a8640699fe8af6fd, type: 3}
+  - {fileID: 21300000, guid: cf9521d58c171e14aa9013248666bc17, type: 3}
+  foldedWings: []
+  openWings: []
+  flapWings: []
   breatheDown:
   - {fileID: 21300000, guid: bed47ae35ee00df418c9e00e8f5a6aab, type: 3}
   - {fileID: 21300000, guid: 4ba94cce7b8dbeb42a2aed4ea35a418f, type: 3}
@@ -41,4 +51,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 175934d69bf135d4baf3dc508739bee2, type: 3}
   - {fileID: 21300000, guid: 2972a24987964854aa74450466231106, type: 3}
   - {fileID: 21300000, guid: 4e2590da28a9112469f54238b5c85abf, type: 3}
+  kneelPicture: {fileID: 0}
+  liePicture: {fileID: 0}
   portrait: {fileID: 21300000, guid: d19eff8f8cf9def499abd2bb46d3dc67, type: 3}
+  moves: []

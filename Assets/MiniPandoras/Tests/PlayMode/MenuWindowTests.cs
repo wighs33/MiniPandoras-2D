@@ -34,7 +34,7 @@ namespace MiniPandoras.Tests
         public IEnumerator ShopWindowShowsGoodsAndClosesItself()
         {
             yield return story.UntilExploring("westSands", "8장 첫 탐험");
-            var shop = Object.FindFirstObjectByType<ShopView>();
+            var shop = Object.FindAnyObjectByType<ShopView>();
             bool closed = false;
             story.Director.StartCoroutine(OpenAndMark(story, () => closed = true));
             yield return null;
@@ -58,8 +58,8 @@ namespace MiniPandoras.Tests
         public IEnumerator CompanionWindowChoosesWhoToSummon()
         {
             yield return story.UntilExploring("westSands", "8장 첫 탐험");
-            var menu = Object.FindFirstObjectByType<MenuView>();
-            var window = Object.FindFirstObjectByType<CompanionView>();
+            var menu = Object.FindAnyObjectByType<MenuView>();
+            var window = Object.FindAnyObjectByType<CompanionView>();
             GameState state = story.Session.State;
             Assert.That(state.AvailableCompanions(), Is.Not.Empty, "8장에는 동료가 있다");
             menu.Open();
@@ -81,9 +81,9 @@ namespace MiniPandoras.Tests
         public IEnumerator MissionWindowShowsThisChaptersGoalAndClosesTheMenu()
         {
             yield return story.UntilExploring("westSands", "8장 첫 탐험");
-            var menu = Object.FindFirstObjectByType<MenuView>();
-            var missions = Object.FindFirstObjectByType<MissionView>();
-            Object.FindFirstObjectByType<GameSession>().State.TakeRequest(Missions.RootCurse);
+            var menu = Object.FindAnyObjectByType<MenuView>();
+            var missions = Object.FindAnyObjectByType<MissionView>();
+            Object.FindAnyObjectByType<GameSession>().State.TakeRequest(Missions.RootCurse);
             menu.Open();
             menu.transform.Find("Window/Box/Missions").GetComponent<Button>().onClick.Invoke();
 

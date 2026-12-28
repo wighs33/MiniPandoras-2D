@@ -113,6 +113,8 @@ namespace MiniPandoras.Combat
         /// <summary>공격이 풀리기 직전에 누른 것을 기억해 두었다가 풀리자마자 친다.</summary>
         public bool Buffered { get; set; }
         public Swing? Swing { get; set; }
+        /// <summary>스킬을 쓰는 몸짓. 쓰고 있지 않거나 그림이 없는 인물이면 null.</summary>
+        public SkillMotion? Motion { get; set; }
         public Dash? Dash { get; set; }
         public GateTravel? Gate { get; set; }
 
@@ -152,6 +154,7 @@ namespace MiniPandoras.Combat
             ComboWindow = previous.ComboWindow;
             Buffered = previous.Buffered;
             Swing = previous.Swing;
+            Motion = previous.Motion;
             Dash = previous.Dash;
             Gate = previous.Gate;
             Knock = previous.Knock;

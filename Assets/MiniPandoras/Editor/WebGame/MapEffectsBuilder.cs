@@ -54,10 +54,10 @@ namespace MiniPandoras.Editor.WebGame
         }
 
         /// <summary>불꽃·물 반짝임·빛 떨림. 모습에 붙은 불꽃(회상 속 벽난로 …)은 그 모습 묶음 아래에 둔다.</summary>
-        internal static void AddAnimatedTiles(Transform root, MapData data, Dictionary<string, Transform> looks, MapRelief relief, Sprite glint, Dictionary<string, Sprite[]> flames, TileAnimator.FlickerLight[] flickers)
+        internal static void AddAnimatedTiles(Transform root, MapData data, Dictionary<string, Transform> looks, MapRelief relief, Sprite glint, Dictionary<string, Sprite[]> flames,
+            List<TileAnimator.Flame> flameList, TileAnimator.FlickerLight[] flickers)
         {
             Transform parent = WebGameImporter.Child(root, "Animated Tiles");
-            var flameList = new List<TileAnimator.Flame>();
             var glintList = new List<TileAnimator.Glint>();
             foreach (AnimatedData tile in data.animated)
             {

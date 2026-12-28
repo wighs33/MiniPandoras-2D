@@ -38,8 +38,8 @@ namespace MiniPandoras.Tests
         [UnityTest]
         public IEnumerator StartsOnTheLandingSpotOfEasternHillia()
         {
-            var travel = UnityEngine.Object.FindFirstObjectByType<MapTravel>();
-            var hero = UnityEngine.Object.FindFirstObjectByType<TopDownMover>();
+            var travel = UnityEngine.Object.FindAnyObjectByType<MapTravel>();
+            var hero = UnityEngine.Object.FindAnyObjectByType<TopDownMover>();
 
             Assert.That(travel.CurrentMap.Id, Is.EqualTo("hillia"));
             Assert.That(travel.CurrentMap.TryGetPoint("landing", out Vector2 landing), Is.True);
@@ -50,14 +50,14 @@ namespace MiniPandoras.Tests
         [UnityTest]
         public IEnumerator WalkingNorthReachesTheCastleAndWalkingBackReturns()
         {
-            var travel = UnityEngine.Object.FindFirstObjectByType<MapTravel>();
+            var travel = UnityEngine.Object.FindAnyObjectByType<MapTravel>();
 
-            yield return HoldUntil(Vector2.up, () => travel.CurrentMap.Id == "castle", 15f);
-            Assert.That(UnityEngine.Object.FindFirstObjectByType<TopDownMover>().Character.Facing, Is.EqualTo(Facing.Up));
+            yield return HoldUntil(Vector2.up, () => travel.CurrentMap.Id == "castleRoad", 15f);
+            Assert.That(UnityEngine.Object.FindAnyObjectByType<TopDownMover>().Character.Facing, Is.EqualTo(Facing.Up));
 
             // 도착한 칸이 곧 돌아가는 포탈이라도, 벗어났다 다시 밟아야 돌아간다.
             yield return HoldFor(Vector2.zero, 0.5f);
-            Assert.That(travel.CurrentMap.Id, Is.EqualTo("castle"));
+            Assert.That(travel.CurrentMap.Id, Is.EqualTo("castleRoad"));
 
             yield return HoldFor(Vector2.up, 0.6f);
             yield return HoldUntil(Vector2.down, () => travel.CurrentMap.Id == "hillia", 5f);
@@ -66,7 +66,7 @@ namespace MiniPandoras.Tests
         [UnityTest]
         public IEnumerator TreesStopTheHero()
         {
-            var hero = UnityEngine.Object.FindFirstObjectByType<TopDownMover>();
+            var hero = UnityEngine.Object.FindAnyObjectByType<TopDownMover>();
 
             // 착지 자리 오른쪽 끝은 숲이다. 계속 걸어도 숲 앞에서 멈춘다.
             yield return HoldFor(Vector2.right, 4f);
@@ -78,9 +78,43 @@ namespace MiniPandoras.Tests
         }
 
         [UnityTest]
+        public IEnumerator ClimbingTheStairsLiftsTheHero()
+        {
+            var travel = UnityEngine.Object.FindAnyObjectByType<MapTravel>();
+            var hero = UnityEngine.Object.FindAnyObjectByType<TopDownMover>();
+            travel.LoadNow("castleRoad", "arrive", Facing.Up);
+            yield return null;
+            // 벼랑길 첫 돌계단 아래. 계단 위 과수원은 두 칸 높다.
+            hero.PlaceAt(new Vector2(42.5f, -63.6f), Facing.Up);
+            Assert.That(Ground.HeightAt(hero.transform.position), Is.EqualTo(0f).Within(0.1f));
+
+            yield return HoldUntil(Vector2.up, () => hero.transform.position.y > -55.5f, 5f);
+
+            Assert.That(Ground.HeightAt(hero.transform.position), Is.EqualTo(2f).Within(0.1f), "계단을 오르면 높은 땅에 선다");
+        }
+
+        [UnityTest]
+        public IEnumerator HopsDownTheLedgeButCannotClimbBack()
+        {
+            var travel = UnityEngine.Object.FindAnyObjectByType<MapTravel>();
+            var hero = UnityEngine.Object.FindAnyObjectByType<TopDownMover>();
+            travel.LoadNow("castleRoad", "arrive", Facing.Up);
+            yield return null;
+            // 망루 터 서쪽 끝(높이 4). 턱 아래 샛길은 높이 3이다.
+            hero.PlaceAt(new Vector2(13.5f, -41f), Facing.Left);
+
+            yield return HoldUntil(Vector2.left, () => hero.transform.position.x < 10f && !hero.IsFrozen, 5f);
+            Assert.That(Ground.HeightAt(hero.transform.position), Is.EqualTo(3f).Within(0.1f), "턱 아래 땅에 내려선다");
+            Assert.That(hero.Character.Altitude, Is.Null, "내려선 뒤에는 땅을 따른다");
+
+            yield return HoldFor(Vector2.right, 1.5f);
+            Assert.That(hero.transform.position.x, Is.LessThan(11f), "뛰어내린 턱은 되돌아 오를 수 없다");
+        }
+
+        [UnityTest]
         public IEnumerator OpensTheMapInTheLookTheStoryChose()
         {
-            var travel = UnityEngine.Object.FindFirstObjectByType<MapTravel>();
+            var travel = UnityEngine.Object.FindAnyObjectByType<MapTravel>();
             // 아지트 숲길의 왼쪽 꽃 상자 자리(전성기 모습에만 있다)와 문 왼쪽 통 자리(낡은 모습에만 있다). 칸 좌표의 가운데쯤이다.
             var flowerBox = new Vector2(28.5f, -16.8f);
             var barrel = new Vector2(25.5f, -16.5f);
@@ -105,42 +139,36 @@ namespace MiniPandoras.Tests
         }
 
         [UnityTest]
-        public IEnumerator SunShaftsStayOutsideWhenTheHeroEntersABuilding()
+        public IEnumerator SunGlareStaysOutsideWhenTheHeroEntersABuilding()
         {
-            var travel = UnityEngine.Object.FindFirstObjectByType<MapTravel>();
-            var shafts = UnityEngine.Object.FindFirstObjectByType<SunShafts>();
+            var travel = UnityEngine.Object.FindAnyObjectByType<MapTravel>();
+            var sun = UnityEngine.Object.FindAnyObjectByType<SunGlare>();
             yield return HoldFor(Vector2.zero, 4f);
-            Assert.That(VisibleShafts(shafts), Is.GreaterThan(0), "낮의 숲에는 햇살이 있다");
-            Assert.That(Motes(shafts), Is.GreaterThan(0));
+            Assert.That(IsGlaring(sun), Is.True, "낮의 숲에는 햇살이 있다");
+            Assert.That(Motes(sun), Is.GreaterThan(0));
 
             travel.LoadNow("adventurersGuild", null, Facing.Up);
             for (int frame = 0; frame < 5; frame++)
             {
                 yield return null;
-                Assert.That(VisibleShafts(shafts), Is.Zero, $"들어온 지 {frame + 1}프레임째에 햇살이 남아 있다");
-                Assert.That(Motes(shafts), Is.Zero, $"들어온 지 {frame + 1}프레임째에 빛 알갱이가 남아 있다");
+                Assert.That(IsGlaring(sun), Is.False, $"들어온 지 {frame + 1}프레임째에 햇살이 남아 있다");
+                Assert.That(Motes(sun), Is.Zero, $"들어온 지 {frame + 1}프레임째에 빛 알갱이가 남아 있다");
             }
 
             travel.LoadNow("hillia", "landing", Facing.Down);
             yield return null;
             yield return null;
-            Assert.That(VisibleShafts(shafts), Is.GreaterThan(0), "다시 바깥으로 나오면 햇살이 돌아온다");
+            Assert.That(IsGlaring(sun), Is.True, "다시 바깥으로 나오면 햇살이 돌아온다");
         }
 
-        private static int VisibleShafts(SunShafts shafts)
+        private static bool IsGlaring(SunGlare sun)
         {
-            int visible = 0;
-            foreach (MeshRenderer shaft in shafts.GetComponentsInChildren<MeshRenderer>())
-            {
-                visible += shaft.enabled ? 1 : 0;
-            }
-
-            return visible;
+            return sun.GetComponentInChildren<MeshRenderer>().enabled;
         }
 
-        private static int Motes(SunShafts shafts)
+        private static int Motes(SunGlare sun)
         {
-            return shafts.GetComponentInChildren<ParticleSystem>().particleCount;
+            return sun.GetComponentInChildren<ParticleSystem>().particleCount;
         }
 
         // 스틱은 손가락으로 누르고 있는 것처럼 매 프레임 다시 넣는다. 한 번만 넣어 두면, 앞 테스트가 남긴 화면 조이스틱의
@@ -164,8 +192,8 @@ namespace MiniPandoras.Tests
             {
                 if (Time.time > gameEnd || Time.realtimeSinceStartup > realEnd)
                 {
-                    var mover = UnityEngine.Object.FindFirstObjectByType<TopDownMover>();
-                    var reader = UnityEngine.Object.FindFirstObjectByType<MiniPandoras.Input.PlayerInputReader>();
+                    var mover = UnityEngine.Object.FindAnyObjectByType<TopDownMover>();
+                    var reader = UnityEngine.Object.FindAnyObjectByType<MiniPandoras.Input.PlayerInputReader>();
                     Assert.Fail($"{gameSeconds}초 안에 조건을 채우지 못했다(주인공 {mover.transform.position}, 멈춤 {mover.IsFrozen}, " +
                         $"읽은 스틱 {reader.Move}, 패드 {pad.leftStick.ReadValue()}, 게임패드 {Gamepad.all.Count}개, 시간 배속 {Time.timeScale})");
                 }

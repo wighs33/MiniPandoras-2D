@@ -23,7 +23,25 @@ namespace MiniPandoras.Combat
         // 공간도약 같은 짧은 돌진이 걸리는 프레임.
         private const int DashFrames = 10;
         internal const float LeapHeight = 30f;
-        private const int DiveFxFrames = 24;
+        private const int FlareFxFrames = 24;
+        private const int KickFxFrames = 36;
+        private const int LandFxFrames = 36;
+        private const int EruptFxFrames = 36;
+        // 해가 다 그려지고 번쩍이는 순간(48프레임)이 덫이 터지는 때와 같다.
+        private const int SunSealFxFrames = 78;
+        // 불씨탄이 피어오르는 손 자리: 몸에서 나는 쪽으로 이만큼 앞.
+        private const float FlareAhead = 1.7f;
+        private const int AwakenFxFrames = 48;
+        // 뱀이 무는 순간(10프레임)이 돌진이 끝나는 때와 같다.
+        private const int SerpentFxFrames = 48;
+        internal const int PoolFxFrames = 48;
+        private const int FangFxFrames = 54;
+        // 큰 뱀이 솟는 웅덩이는 물리는 상대에게서 이만큼 뒤에 있다(strike.js의 목 자리).
+        private const float SerpentRootBehind = 166f / 64f;
+        // 무는 순간의 섬광이 마주 선 얼굴에 걸치지 않게 뱀을 이만큼(px) 바깥으로 민다.
+        private const float SerpentStandOff = 4f;
+        // 돌진이 끝난 자리에서 이 안(px)에 있어야 물린다.
+        private const float SerpentBite = 28f;
         private const int SummonPoofFrames = 22;
         // 레벨 업 그림(pixelfx 30fps)의 길이를 60fps 프레임으로.
         private const int LevelUpFxFrames = 108;
@@ -199,7 +217,7 @@ namespace MiniPandoras.Combat
             switch (skill.Shape.Kind)
             {
                 case ShapeKind.Melee:
-                    CastMelee(source, skill, power, d, lethal);
+                    CastMelee(source, skill, power, target, d, lethal);
                     break;
                 case ShapeKind.Burst:
                     CastBurst(source, skill, power, target, d, lethal);
@@ -235,7 +253,7 @@ namespace MiniPandoras.Combat
                     combat.DimensionSkills.EnterGate(source.Player, skill);
                     break;
                 case ShapeKind.Dash:
-                    CastDash(source, skill, power, d);
+                    CastDash(source, skill, power, target, d);
                     break;
                 case ShapeKind.Phase:
                     CastPhase(source, skill);
@@ -252,12 +270,21 @@ namespace MiniPandoras.Combat
             }
         }
 
-        private void CastMelee(FieldCombat.CastSource source, SkillDefinition skill, float power, Vector2 d, bool lethal)
+        private void CastMelee(FieldCombat.CastSource source, SkillDefinition skill, float power, EnemyFighter target, Vector2 d, bool lethal)
         {
             SkillShape shape = skill.Shape;
             Vector2 center = source.Feet + new Vector2(d.x * Pixels(shape.Reach), Pixels(PlayerFighter.ChestPixels) + d.y * Pixels(shape.Reach) * 0.8f);
-            combat.Effects.AddArc(new Raised(source.Feet + new Vector2(d.x * Pixels(shape.Reach), d.y * Pixels(shape.Reach) * 0.8f), Pixels(PlayerFighter.ChestPixels)), d, Pixels(15f), skill.MainColor);
-            BurstFx(center, skill.Palette, 14);
+            if (skill.Look == SkillLook.Snake)
+            {
+                Vector2 bitten = target != null && Vector2.Distance(target.Chest, center) <= Pixels(shape.Size) + target.Radius ? target.Position : source.Feet + d * Pixels(shape.Reach + shape.Size);
+                combat.Effects.AddSpriteFx(FxSheet.VenomFang, bitten, FangFxFrames, 1f, IsLeftOf(source, bitten));
+            }
+            else
+            {
+                combat.Effects.AddArc(new Raised(source.Feet + new Vector2(d.x * Pixels(shape.Reach), d.y * Pixels(shape.Reach) * 0.8f), Pixels(PlayerFighter.ChestPixels)), d, Pixels(15f), skill.MainColor);
+                BurstFx(center, skill.Palette, 14);
+            }
+
             HitAround(center, Pixels(shape.Size), source.Attack, skill, power, shape.Knock, d, lethal);
         }
 
@@ -272,7 +299,8 @@ namespace MiniPandoras.Combat
 
             if (skill.Look == SkillLook.Sand)
             {
-                combat.Effects.AddSpriteFx(FxSheet.SandGrasp, target != null ? target.Position : center, FieldCombat.SandGraspFxFrames, 1f);
+                Vector2 feet = target != null ? target.Position : FieldCombat.Up(center, -PlayerFighter.ChestPixels);
+                combat.Effects.AddSpriteFx(FxSheet.SandGrasp, feet, FieldCombat.SandGraspFxFrames, 1f, feet.x < source.Feet.x);
             }
             else
             {
@@ -317,6 +345,10 @@ namespace MiniPandoras.Combat
             shot.Knock = shape.Knock;
             shot.Skill = skill;
             shot.Lethal = lethal;
+            if (skill.Look == SkillLook.Flame)
+            {
+                combat.Effects.AddSpriteFx(FxSheet.FlameFlare, new Raised(source.Feet + d * FlareAhead, SkillShapes.HandHeight), FlareFxFrames, 1f);
+            }
         }
 
         private void CastWave(FieldCombat.CastSource source, SkillDefinition skill, float power, Vector2 d, bool lethal)
@@ -334,6 +366,10 @@ namespace MiniPandoras.Combat
             wave.Knock = shape.Knock;
             wave.Skill = skill;
             wave.Lethal = lethal;
+            if (skill.Look == SkillLook.Snake)
+            {
+                combat.Effects.AddSpriteFx(FxSheet.SnakePool, source.Feet, PoolFxFrames, 1f);
+            }
         }
 
         private void CastZone(FieldCombat.CastSource source, SkillDefinition skill, float power, EnemyFighter target, Vector2 d)
@@ -348,6 +384,15 @@ namespace MiniPandoras.Combat
             }
 
             combat.SkillShapes.StartZone(center, d, skill, power, source.Attack, shape.Follow ? source.Player : null);
+            if (shape.Follow && skill.Look == SkillLook.Demon)
+            {
+                combat.Effects.AddSpriteFx(FxSheet.DemonAwaken, source.Feet, AwakenFxFrames, 1f);
+            }
+            else if (skill.Look == SkillLook.Flame)
+            {
+                // 몸에서 퍼지는 불꽃 고리는 발밑에서 낮게 튀고, 불바다는 한가운데서 치솟는다.
+                combat.Effects.AddSpriteFx(onBody ? FxSheet.FlameKick : FxSheet.FlameErupt, FieldCombat.Up(center, -4f), onBody ? KickFxFrames : EruptFxFrames, 1f);
+            }
         }
 
         private void CastTrap(FieldCombat.CastSource source, SkillDefinition skill, float power, EnemyFighter target, Vector2 d, bool lethal)
@@ -358,13 +403,14 @@ namespace MiniPandoras.Combat
             Vector2 center = onBody ? source.Feet : target != null ? target.Position : source.Feet + d * Pixels(shape.Distance);
             if (onBody)
             {
+                combat.Effects.AddSpriteFx(FxSheet.SunSeal, center, SunSealFxFrames, 1f);
                 combat.SkillShapes.BindAround(center, Pixels(shape.Radius), skill.Status.Freeze);
             }
 
-            combat.SkillShapes.PlaceTrap(center, Pixels(shape.Radius), shape.Frames, source, skill, power, lethal, 1.5f, 2f);
+            combat.SkillShapes.PlaceTrap(center, Pixels(shape.Radius), shape.Frames, source, skill, power, lethal, 2f);
         }
 
-        private void CastDash(FieldCombat.CastSource source, SkillDefinition skill, float power, Vector2 d)
+        private void CastDash(FieldCombat.CastSource source, SkillDefinition skill, float power, EnemyFighter target, Vector2 d)
         {
             PlayerFighter p = source.Player;
             if (p == null)
@@ -381,14 +427,40 @@ namespace MiniPandoras.Combat
                 combat.DimensionSkills.BeginSlice(p);
             }
 
-            p.Body.Face(FacingRules.From(move));
+            p.Body.FaceToward(move);
             if (!shape.Strike)
             {
                 p.Invulnerable = Mathf.Max(p.Invulnerable, DashFrames + 6);
                 p.PhaseFrames = Mathf.Max(p.PhaseFrames, DashFrames + 4);
             }
 
-            BurstFx(FieldCombat.Up(p.Body.Position, 10f), skill.Palette, 12);
+            if (skill.Look == SkillLook.Snake)
+            {
+                CallSerpent(source, target, d, shape.Distance);
+            }
+            else if (!shape.Pierce)
+            {
+                // 공간도약은 찢긴 틈 그림이 대신한다(DimensionSkills).
+                BurstFx(FieldCombat.Up(p.Body.Position, 10f), skill.Palette, 12);
+            }
+        }
+
+        /// <summary>돌진이 닿을 적의(없으면 돌진이 끝나는 앞의) 등 뒤 그림자에서 큰 뱀이 솟아 마주 문다. 몸 쪽에서 솟으면 뱀이 얼굴을 가린다.</summary>
+        private void CallSerpent(FieldCombat.CastSource source, EnemyFighter target, Vector2 d, float distance)
+        {
+            Vector2 landing = source.Feet + d * Pixels(distance);
+            Vector2 bitten = target != null && Vector2.Distance(target.Position, landing) <= Pixels(SerpentBite) ? target.Position : landing + d * Pixels(12f);
+            bool flipped = !IsLeftOf(source, bitten);
+            bitten.x += Pixels(flipped ? SerpentStandOff : -SerpentStandOff);
+            combat.Effects.AddSpriteFx(FxSheet.SnakePool, bitten + new Vector2(flipped ? SerpentRootBehind : -SerpentRootBehind, 0f), PoolFxFrames, 1f);
+            combat.Effects.AddSpriteFx(FxSheet.SnakeStrike, bitten, SerpentFxFrames, 1f, flipped);
+        }
+
+        /// <summary>물릴 자리가 쓰는 사람의 왼쪽인가. 바로 위아래면 보는 쪽을 따른다.</summary>
+        private static bool IsLeftOf(FieldCombat.CastSource source, Vector2 spot)
+        {
+            float side = spot.x - source.Feet.x;
+            return Mathf.Abs(side) > 0.1f ? side < 0f : source.Facing.x < 0f;
         }
 
         private void CastPhase(FieldCombat.CastSource source, SkillDefinition skill)
@@ -398,9 +470,7 @@ namespace MiniPandoras.Combat
                 return;
             }
 
-            source.Player.PhaseFrames = skill.Shape.Frames;
-            source.Player.PhaseSkill = skill;
-            BurstFx(FieldCombat.Up(source.Player.Body.Position, 12f), skill.Palette, 22);
+            combat.DimensionSkills.BeginPhase(source.Player, skill);
         }
 
         private void CastBlink(FieldCombat.CastSource source, SkillDefinition skill, float power, EnemyFighter target, Vector2 d, bool lethal)
@@ -445,9 +515,10 @@ namespace MiniPandoras.Combat
             SkillShape shape = skill.Shape;
             Vector2 landing = target != null ? target.Position : source.Feet + direction * Pixels(shape.Distance);
             p.Dash = new Dash { Velocity = (landing - source.Feet) / shape.Frames, FramesLeft = shape.Frames, Frames = shape.Frames, Skill = skill, Power = power, Leap = true };
-            p.Body.Face(FacingRules.From(direction));
+            p.Body.FaceToward(direction);
             p.Invulnerable = Mathf.Max(p.Invulnerable, shape.Frames + 6);
-            BurstFx(FieldCombat.Up(source.Feet, 4f), skill.Palette, 12);
+            combat.Effects.AddSpriteFx(FxSheet.FlameKick, source.Feet, KickFxFrames, 1f);
+            combat.Effects.AddSpriteFx(FxSheet.FlamePlunge, source.Feet, shape.Frames, 1f, false, p.Body);
         }
 
         /// <summary>내리꽂는다: 둘레를 치고 그 자리에 불 장판을 남긴다.</summary>
@@ -456,7 +527,7 @@ namespace MiniPandoras.Combat
             SkillDefinition skill = dash.Skill;
             Vector2 feet = p.Body.Position;
             p.Body.OffsetY = 0f;
-            combat.Effects.AddSpriteFx(FxSheet.DiveHit, feet, DiveFxFrames, 1f);
+            combat.Effects.AddSpriteFx(FxSheet.FlameLand, feet, LandFxFrames, 1f);
             combat.FollowCamera.Shake(3f, 10f);
             combat.RaiseScreenFlashed(skill.MainColor, 0.15f);
             HitAround(FieldCombat.Up(feet, 8f), Pixels(skill.Shape.Size), p.Attack, skill, dash.Power, skill.Shape.Knock, null, false);
@@ -666,7 +737,7 @@ namespace MiniPandoras.Combat
 
                 if (s.Frame == SummonAimFrame && s.Target != null && !s.Target.Dead)
                 {
-                    body.Face(FacingRules.From(s.Target.Position - body.Position));
+                    body.FaceToward(s.Target.Position - body.Position);
                     Vector2 f = FacingRules.Step(body.Facing);
                     body.OffsetX = f.x * 3f;
                     body.OffsetY = -f.y * 3f;
@@ -685,7 +756,7 @@ namespace MiniPandoras.Combat
                     else
                     {
                         Execute(new FieldCombat.CastSource(body.Position, FacingRules.Step(body.Facing), s.Attack, null), s.Skill, power, target, false);
-                        combat.Effects.AddPopup(FieldCombat.Raise(body.Position, body.Sheet.Size.y + 4f), s.Skill.DisplayName, s.Skill.AccentColor, 7f);
+                        combat.Effects.AddPopup(FieldCombat.Raise(body.Position, body.ShownHeight + 4f), s.Skill.DisplayName, s.Skill.AccentColor, 7f);
                     }
                 }
 
@@ -761,7 +832,7 @@ namespace MiniPandoras.Combat
             HitAround(FieldCombat.Up(feet, 8f), Pixels(s.Skill.Shape.Radius), s.Attack, s.Skill, power, s.Skill.Shape.Knock, null, false);
             if (index == 0)
             {
-                combat.Effects.AddPopup(FieldCombat.Raise(feet, body.Sheet.Size.y + 4f), look.Call?.Invoke() ?? s.Skill.DisplayName, s.Skill.AccentColor, 7f);
+                combat.Effects.AddPopup(FieldCombat.Raise(feet, body.ShownHeight + 4f), look.Call?.Invoke() ?? s.Skill.DisplayName, s.Skill.AccentColor, 7f);
             }
         }
 

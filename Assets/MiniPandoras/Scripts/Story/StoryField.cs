@@ -230,9 +230,14 @@ namespace MiniPandoras.Story
         /// </summary>
         public void Chest(string id, string point, string item, int count = 1)
         {
+            Chest(id, Point(point), item, count);
+        }
+
+        public void Chest(string id, Vector2Int cell, string item, int count = 1)
+        {
             string key = "chest:" + id;
             bool opened = director.Progress.HasFlag(key);
-            director.Exploration.Objects.AddObject(key, Image(opened ? "chestOpen" : "chestClosed"), Point(point), true, () => OpenChest(key, item, count));
+            director.Exploration.Objects.AddObject(key, Image(opened ? "chestOpen" : "chestClosed"), cell, true, () => OpenChest(key, item, count));
         }
 
         /// <summary>

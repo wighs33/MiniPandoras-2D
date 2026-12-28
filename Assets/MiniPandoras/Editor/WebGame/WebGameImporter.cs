@@ -40,8 +40,8 @@ namespace MiniPandoras.Editor.WebGame
             }
 
             ImportSpeakers(sheets);
-            ExtraFrames.ImportSwing();
             ExtraFrames.ImportBreathing();
+            ExtraFrames.ImportOneLook();
             PosePicturesImporter.Import();
             MonsterImporter.Import();
             ImportFolder(Root + "/Emotes", new Vector2(0.5f, 0f), FilterMode.Point);
@@ -122,12 +122,12 @@ namespace MiniPandoras.Editor.WebGame
             return sheet;
         }
 
-        internal static void FillFrames(SerializedProperty frames, string folder, string direction, int count, Vector2 feet)
+        internal static void FillFrames(SerializedProperty frames, string folder, string direction, int count, Vector2 feet, float pixelsPerUnit = PixelsPerUnit)
         {
             frames.arraySize = count;
             for (int i = 0; i < count; i++)
             {
-                frames.GetArrayElementAtIndex(i).objectReferenceValue = ImportSprite($"{folder}/{direction}_{i}.png", feet, 512, FilterMode.Bilinear);
+                frames.GetArrayElementAtIndex(i).objectReferenceValue = ImportSprite($"{folder}/{direction}_{i}.png", feet, 512, FilterMode.Bilinear, pixelsPerUnit);
             }
         }
 

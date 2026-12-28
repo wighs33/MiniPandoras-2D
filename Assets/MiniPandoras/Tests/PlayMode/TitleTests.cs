@@ -33,7 +33,7 @@ namespace MiniPandoras.Tests
             StoryRunner.PlayStory = true;
             TestSaves.Backup();
             yield return SceneManager.LoadSceneAsync("Field");
-            title = Object.FindFirstObjectByType<TitleView>();
+            title = Object.FindAnyObjectByType<TitleView>();
             yield return null;
         }
 
@@ -112,7 +112,7 @@ namespace MiniPandoras.Tests
         {
             TestSaves.StartAt(3, "시험");
             yield return SceneManager.LoadSceneAsync("Field");
-            title = Object.FindFirstObjectByType<TitleView>();
+            title = Object.FindAnyObjectByType<TitleView>();
             yield return null;
             int picked = -1;
             title.ChapterPicked += chapter => picked = chapter;
@@ -173,7 +173,7 @@ namespace MiniPandoras.Tests
             Assert.That(StoryDriver.PressedAt(front as RectTransform), Is.EqualTo(front.gameObject), "가운데 카드는 다른 카드에 가리지 않는다");
 
             // 오른쪽 화살표: CHAPTER 1이 가운데로 와서 커지고, 뒤 무대가 1부(동틀 녘의 뱀성)로 바뀐다.
-            var stages = Object.FindFirstObjectByType<TitleStages>();
+            var stages = Object.FindAnyObjectByType<TitleStages>();
             Assert.That(stages.Shown, Is.EqualTo(0), "프롤로그의 무대가 서 있다");
             window.Find("Turn Right").GetComponent<Button>().onClick.Invoke();
             yield return new WaitForSecondsRealtime(0.5f);
@@ -182,7 +182,7 @@ namespace MiniPandoras.Tests
             Assert.That(cards.Find("Part 2 Card").GetSiblingIndex(), Is.EqualTo(cards.childCount - 1), "가운데 카드가 맨 위에 그려진다");
             Assert.That(info.text, Does.Contain("1장"), "CHAPTER 1은 1장부터 시작한다");
             Assert.That(stages.Shown, Is.EqualTo(1), "CHAPTER 1이 가운데 오면 1부 무대다");
-            Assert.That(Object.FindObjectsByType<TitleStage>(FindObjectsSortMode.None).Length, Is.EqualTo(1), "앞 무대는 치워진다");
+            Assert.That(Object.FindObjectsByType<TitleStage>().Length, Is.EqualTo(1), "앞 무대는 치워진다");
             Assert.That(window.Find("Turn Left").gameObject.activeSelf, Is.True, "가운데가 아니면 양쪽으로 넘길 수 있다");
 
             // 두 번 더: CHAPTER 2를 지나, 아직 나오지 않은 CHAPTER 3은 COMING SOON이고 시작할 수 없다. 무대는 2부 그대로다.
@@ -225,7 +225,7 @@ namespace MiniPandoras.Tests
         {
             TestSaves.StartAt(3, "시험");
             yield return SceneManager.LoadSceneAsync("Field");
-            title = Object.FindFirstObjectByType<TitleView>();
+            title = Object.FindAnyObjectByType<TitleView>();
             yield return null;
             int picked = -1;
             title.ChapterPicked += chapter => picked = chapter;
@@ -262,18 +262,18 @@ namespace MiniPandoras.Tests
         {
             // 저장이 없으면 프롤로그의 무대다. 필드의 카메라와 HUD는 꺼져 있다.
             Transform partName = title.transform.Find("Screen/Safe Area/Logo/Part");
-            Assert.That(Object.FindFirstObjectByType<TitleStages>().Shown, Is.EqualTo(0), "저장이 없으면 프롤로그 무대다");
+            Assert.That(Object.FindAnyObjectByType<TitleStages>().Shown, Is.EqualTo(0), "저장이 없으면 프롤로그 무대다");
             Assert.That(partName.GetComponent<TMPro.TMP_Text>().text, Is.EqualTo("PROLOGUE"));
-            Assert.That(Object.FindFirstObjectByType<FollowCamera>().GetComponent<Camera>().enabled, Is.False, "무대가 서 있는 동안 필드 카메라는 꺼진다");
-            Assert.That(Object.FindFirstObjectByType<MenuView>().GetComponent<Canvas>().enabled, Is.False, "필드의 메뉴 버튼이 무대 위에 비치지 않는다");
+            Assert.That(Object.FindAnyObjectByType<FollowCamera>().GetComponent<Camera>().enabled, Is.False, "무대가 서 있는 동안 필드 카메라는 꺼진다");
+            Assert.That(Object.FindAnyObjectByType<MenuView>().GetComponent<Canvas>().enabled, Is.False, "필드의 메뉴 버튼이 무대 위에 비치지 않는다");
 
             foreach ((int chapter, int part, string label) in new[] { (3, 1, "CHAPTER 1"), (7, 2, "CHAPTER 2") })
             {
                 TestSaves.StartAt(chapter, "시험");
                 yield return SceneManager.LoadSceneAsync("Field");
-                title = Object.FindFirstObjectByType<TitleView>();
+                title = Object.FindAnyObjectByType<TitleView>();
                 yield return null;
-                Assert.That(Object.FindFirstObjectByType<TitleStages>().Shown, Is.EqualTo(part), $"{chapter}장이 저장되어 있으면 {label} 무대다");
+                Assert.That(Object.FindAnyObjectByType<TitleStages>().Shown, Is.EqualTo(part), $"{chapter}장이 저장되어 있으면 {label} 무대다");
                 Assert.That(title.transform.Find("Screen/Safe Area/Logo/Part").GetComponent<TMPro.TMP_Text>().text, Is.EqualTo(label));
                 Assert.That(title.transform.Find("Screen/Safe Area/Logo/Cleared").gameObject.activeSelf, Is.False, "아직 끝까지 보지 않았다");
             }
@@ -285,7 +285,7 @@ namespace MiniPandoras.Tests
             // 끝까지 본 판이면 「CHAPTER 2」 자리에 「CHAPTER 2 클리어」만 뜬다(둘이 겹쳐 보이지 않는다).
             TestSaves.StartAt(11, "시험", cleared: true);
             yield return SceneManager.LoadSceneAsync("Field");
-            title = Object.FindFirstObjectByType<TitleView>();
+            title = Object.FindAnyObjectByType<TitleView>();
             yield return null;
             Transform logo = title.transform.Find("Screen/Safe Area/Logo");
             Assert.That(logo.Find("Cleared").gameObject.activeSelf, Is.True, "끝까지 본 판이면 클리어 표시가 뜬다");
@@ -297,17 +297,17 @@ namespace MiniPandoras.Tests
         {
             TestSaves.StartAt(2, "시험");
             yield return SceneManager.LoadSceneAsync("Field");
-            title = Object.FindFirstObjectByType<TitleView>();
+            title = Object.FindAnyObjectByType<TitleView>();
             yield return null;
-            var stages = Object.FindFirstObjectByType<TitleStages>();
-            Transform view = Object.FindFirstObjectByType<TitleStage>().transform.Find("View");
+            var stages = Object.FindAnyObjectByType<TitleStages>();
+            Transform view = Object.FindAnyObjectByType<TitleStage>().transform.Find("View");
             yield return OpenMenu();
             Vector3 before = view.position;
             title.transform.Find("Screen/Safe Area/Menu/Continue").GetComponent<Button>().onClick.Invoke();
             yield return Waits.UntilReal(() => view == null || view.position.y > before.y + 20f, "카메라가 무대 안쪽으로 뛰어든다", 15f);
             yield return Waits.UntilReal(() => !title.IsOpen, "빛에 덮인 뒤 타이틀이 닫힌다", 15f);
             Assert.That(stages.Shown, Is.EqualTo(-1), "무대는 치워진다");
-            Camera field = Object.FindFirstObjectByType<FollowCamera>().GetComponent<Camera>();
+            Camera field = Object.FindAnyObjectByType<FollowCamera>().GetComponent<Camera>();
             Assert.That(field.enabled, Is.True, "필드 카메라가 다시 켜진다");
 
             // 2장은 힐리아에서 밝아진다. 카메라가 하늘 높은 곳에서 내려와 늘 서는 높이에 선다(무대의 위는 -Z).
@@ -326,7 +326,7 @@ namespace MiniPandoras.Tests
             // 타이틀에서 1장을 고른 뒤, 게임 화면 오른쪽 위 「메뉴」를 누른다.
             title.Pick(1);
             yield return new WaitUntil(() => !title.IsOpen);
-            var menu = Object.FindFirstObjectByType<MenuView>();
+            var menu = Object.FindAnyObjectByType<MenuView>();
             var open = menu.transform.Find("Safe Area/Open").GetComponent<Button>();
             Assert.That(StoryDriver.PressedAt(open.transform as RectTransform), Is.EqualTo(open.gameObject), "게임 중에는 메뉴 버튼이 눌린다");
             open.onClick.Invoke();
@@ -348,11 +348,11 @@ namespace MiniPandoras.Tests
             toTitle.onClick.Invoke();
             yield return new WaitUntil(() =>
             {
-                title = Object.FindFirstObjectByType<TitleView>();
+                title = Object.FindAnyObjectByType<TitleView>();
                 return title != null && title != before && title.IsOpen;
             });
             Assert.That(Time.timeScale, Is.EqualTo(1f), "타이틀로 돌아오면 멈춤이 풀린다");
-            Assert.That(Object.FindFirstObjectByType<StoryRunner>().Chapter, Is.EqualTo(0), "이야기가 처음부터 다시 돈다(아직 장을 고르지 않았다)");
+            Assert.That(Object.FindAnyObjectByType<StoryRunner>().Chapter, Is.EqualTo(0), "이야기가 처음부터 다시 돈다(아직 장을 고르지 않았다)");
         }
     }
 }

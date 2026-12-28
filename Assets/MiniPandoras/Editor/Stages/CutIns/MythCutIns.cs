@@ -308,7 +308,7 @@ namespace MiniPandoras.Editor.Stages.CutIns
             }
 
             kit.Shape("Grass", kit.SaveMesh(batch.ToMesh("Grass"), "grass"), kit.Material("grass", "MiniPandoras/Stage/Model",
-                ("_MainTex", Picture("Assets/MiniPandoras/Art/Foliage/Lawn/tufts.png", FilterMode.Point)), ("_Ambient", ambient * 0.75f), ("_SunDir", At(0.2f, 1f, 1f)), ("_Rim", sun * 0.5f), ("_SwayAmount", 0.16f),
+                ("_MainTex", FoliagePicture("Lawn/tufts.png")), ("_Ambient", ambient * 0.75f), ("_SunDir", At(0.2f, 1f, 1f)), ("_Rim", sun * 0.5f), ("_SwayAmount", 0.16f),
                 ("_Card", 1f), ("_Sway", 1f), ("_CARD", true), ("_SWAY", true)));
         }
 

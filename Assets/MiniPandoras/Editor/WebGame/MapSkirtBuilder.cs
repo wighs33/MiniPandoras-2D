@@ -26,7 +26,7 @@ namespace MiniPandoras.Editor.WebGame
         private static readonly Color Tint = new Color(0.9f, 0.91f, 0.9f);
 
         /// <param name="ground">맵에 이미 깔린 바닥. 그 그림을 함께 쓴다(같은 그림을 두 번 올리지 않는다).</param>
-        internal static void Add(Transform root, MapData data, MapRelief relief, Renderer ground)
+        internal static void Add(Transform root, MapData data, MapRelief relief, Renderer ground, MapNormalMaps normalMaps)
         {
             var material = new Material(FieldSprites.LitMaterial.shader) { name = data.id };
             material.EnableKeyword("_CARD_MESH");
@@ -39,6 +39,8 @@ namespace MiniPandoras.Editor.WebGame
                 material.renderQueue++;
             }
 
+            // 바닥 그림을 함께 쓰므로 바닥의 노멀맵도 함께 쓴다.
+            bool withTangents = normalMaps.ReadInto(material);
             material = AssetFiles.Save(material, $"{Folder}/{data.id}.mat");
 
             (float edge, bool level) = EdgeHeight(relief);
@@ -46,7 +48,7 @@ namespace MiniPandoras.Editor.WebGame
             float band = level && edge >= 0f ? WideBand : NarrowBand;
             List<(float from, float to, float textureFrom, float textureTo)> columns = Stretch(data.width, band);
             List<(float from, float to, float textureFrom, float textureTo)> rows = Stretch(data.height, band);
-            var batch = new CardBatch();
+            var batch = new CardBatch(withTangents);
             foreach (var column in columns)
             {
                 foreach (var row in rows)

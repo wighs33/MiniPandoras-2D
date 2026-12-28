@@ -68,7 +68,6 @@ Shader "MiniPandoras/Sprite Soft Shadow"
             Varyings UnlitVertex(Attributes input)
             {
                 UNITY_SKINNED_VERTEX_COMPUTE(input);
-                SetUpSpriteInstanceProperties();
                 input.positionOS = UnityFlipSprite(input.positionOS, unity_SpriteProps.xy);
 
                 Varyings o = CommonUnlitVertex(input);

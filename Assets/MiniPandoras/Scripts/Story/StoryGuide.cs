@@ -146,7 +146,7 @@ namespace MiniPandoras.Story
             }
 
             CharacterBody body = director.Hero.Character;
-            body.Face(FacingRules.From(enemy.Position - body.Position));
+            body.FaceToward(enemy.Position - body.Position);
             using (Freeze())
             {
                 director.Guide.Point(director.Touch.ActionButton, T("storyDirector.guide.attackTutorial.1"));

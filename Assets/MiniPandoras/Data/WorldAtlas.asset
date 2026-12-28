@@ -28,9 +28,13 @@ MonoBehaviour:
     area: hilliaEast
     position: {x: 92, y: 185.6}
     insideMaps: []
-  - mapId: castle
+  - mapId: castleRoad
     area: hilliaEast
-    position: {x: 97.6, y: 179.2}
+    position: {x: 95.8, y: 181.6}
+    insideMaps: []
+  - mapId: castleYard
+    area: hilliaEast
+    position: {x: 97.6, y: 178.3}
     insideMaps: []
   - mapId: castleHall
     area: hilliaEast

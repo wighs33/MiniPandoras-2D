@@ -15,13 +15,14 @@ namespace MiniPandoras.Controls
     /// - 판도라 스킬·판도라 칸·동료 부르기·퀵슬롯: 전투로 넘긴다. 교체 버튼을 누르면 스킬 칸이 판도라 칸으로 바뀌고, 하나를 고르면 돌아온다.
     /// - 차원이동으로 숨은 동안: 버튼을 모두 치우고, 화면에서 누른 자리를 나갈 곳으로 전투에 넘긴다.
     /// - 조작 상태(<see cref="ControlMode"/>)와 탐험의 바쁨(말 걸기·트리거가 도는 중)에 따라 주인공을 멈추고,
-    ///   화면 조작을 보이고 숨기며, 행동 버튼 글자(대화·조사·공격)를 정한다.
+    ///   화면 조작과 머리 위의 플레이어 표시를 보이고 숨기며, 행동 버튼 글자(대화·조사·공격)를 정한다.
     /// 이야기는 <see cref="SetMode"/>로 상태만 알린다. 조이스틱으로 걷기는 TopDownMover, 대사 넘기기는 대화 UI가 입력을 직접 읽는다.
     /// </summary>
     public sealed class PlayerControls : MonoBehaviour
     {
         [SerializeField] private PlayerInputReader input;
         [SerializeField] private TopDownMover hero;
+        [SerializeField] private PlayerMarker marker;
         [SerializeField] private FieldCombat combat;
         [SerializeField] private Exploration exploration;
         [SerializeField] private TouchControlsView touch;
@@ -39,6 +40,9 @@ namespace MiniPandoras.Controls
 
         /// <summary>버튼이 게임에 닿는지. 연출 중이거나 주인공이 멈춘 동안(말 걸기, 맵 이동)은 닿지 않는다.</summary>
         private bool CanAct => Mode == ControlMode.Field && !hero.IsFrozen && !combat.DimensionSkills.InGate;
+
+        /// <summary>맵 위의 몸을 직접 움직이는 중인지. 쓰러졌거나 차원이동으로 숨은 동안은 아니다.</summary>
+        private bool MovesBody => Mode == ControlMode.Field && HasControl && !combat.IsDowned && !combat.DimensionSkills.InGate;
 
         public void SetMode(ControlMode mode)
         {
@@ -80,6 +84,7 @@ namespace MiniPandoras.Controls
         private void LateUpdate()
         {
             touch.Show(UpdateLayout());
+            marker.Show(MovesBody);
         }
 
         private void OnAction()
@@ -180,7 +185,7 @@ namespace MiniPandoras.Controls
                 return new TouchLayout(true, ActionCaption.Hidden, false, false);
             }
 
-            if (!HasControl || combat.IsDowned || combat.DimensionSkills.InGate)
+            if (!MovesBody)
             {
                 return TouchLayout.Hidden;
             }

@@ -26,10 +26,10 @@ namespace MiniPandoras.Tests
         public IEnumerator LoadField()
         {
             yield return StoryDriver.OpenBareField();
-            director = UnityEngine.Object.FindFirstObjectByType<StoryDirector>();
-            travel = UnityEngine.Object.FindFirstObjectByType<MapTravel>();
-            combat = UnityEngine.Object.FindFirstObjectByType<FieldCombat>();
-            hero = UnityEngine.Object.FindFirstObjectByType<TopDownMover>().Character;
+            director = UnityEngine.Object.FindAnyObjectByType<StoryDirector>();
+            travel = UnityEngine.Object.FindAnyObjectByType<MapTravel>();
+            combat = UnityEngine.Object.FindAnyObjectByType<FieldCombat>();
+            hero = UnityEngine.Object.FindAnyObjectByType<TopDownMover>().Character;
             director.Party.SetParty(new[] { "hero" }, 4);
         }
 
@@ -67,7 +67,7 @@ namespace MiniPandoras.Tests
         [UnityTest]
         public IEnumerator LeviathanDenStaysShutUntilTheHeroIsStrongEnough()
         {
-            GameState state = UnityEngine.Object.FindFirstObjectByType<GameSession>().State;
+            GameState state = UnityEngine.Object.FindAnyObjectByType<GameSession>().State;
             SideRoads.TheSea(director);
             director.Party.PlaceParty("leviathanCoast", "pierArrive", Facing.Down);
             director.Field.RunMapSetup();
@@ -108,8 +108,8 @@ namespace MiniPandoras.Tests
         [UnityTest]
         public IEnumerator DefeatingMinoLeavesAChestWithHisHorn()
         {
-            GameState state = UnityEngine.Object.FindFirstObjectByType<GameSession>().State;
-            var exploration = UnityEngine.Object.FindFirstObjectByType<Exploration>();
+            GameState state = UnityEngine.Object.FindAnyObjectByType<GameSession>().State;
+            var exploration = UnityEngine.Object.FindAnyObjectByType<Exploration>();
             SideRoads.TowardTheDragonPlateau(director);
             director.Party.PlaceParty("dragonPlateau", "southArrive", Facing.Up);
             director.Field.RunMapSetup();

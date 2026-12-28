@@ -3,7 +3,6 @@ using MiniPandoras.Characters;
 using MiniPandoras.Combat;
 using MiniPandoras.Progress;
 using MiniPandoras.UI;
-using MiniPandoras.World;
 using UnityEngine;
 
 namespace MiniPandoras.App
@@ -26,7 +25,7 @@ namespace MiniPandoras.App
             entries.Clear();
             foreach (EnemyDefinition monster in catalog.Bestiary)
             {
-                Sprite picture = actors.Sheet(monster.SheetId).FramesFor(Facing.Down)[0];
+                Sprite picture = actors.Sheet(monster.SheetId).Standing;
                 entries.Add(new MonsterBookEntry(monster.DisplayName, picture, state.HasDefeated(monster.Id)));
             }
 

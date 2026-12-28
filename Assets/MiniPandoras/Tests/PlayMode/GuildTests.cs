@@ -82,8 +82,8 @@ namespace MiniPandoras.Tests
         [UnityTest]
         public IEnumerator MenuShowsTheBookOnceItIsGivenAndUnknownMonstersStayHidden()
         {
-            var menu = Object.FindFirstObjectByType<MenuView>();
-            var book = Object.FindFirstObjectByType<MonsterBookView>(FindObjectsInactive.Include);
+            var menu = Object.FindAnyObjectByType<MenuView>();
+            var book = Object.FindAnyObjectByType<MonsterBookView>(FindObjectsInactive.Include);
             menu.Open();
             Button button = menu.transform.Find("Window/Box/MonsterBook").GetComponent<Button>();
             Assert.That(button.gameObject.activeSelf, Is.False, "받기 전에는 메뉴에 없다");

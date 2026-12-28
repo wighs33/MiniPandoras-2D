@@ -26,7 +26,7 @@ namespace MiniPandoras.World
             foreach (Flame flame in flames)
             {
                 // 웹게임은 불꽃의 화면 x를 더해 이웃 불꽃끼리 모양이 어긋나게 한다. 여기서는 맵 위 x를 쓴다.
-                int shape = Mathf.FloorToInt(frame / 5f + flame.ShapeOffset) % 3;
+                int shape = Mathf.FloorToInt(frame / 5f + flame.ShapeOffset) % flame.Shapes.Length;
                 flame.Renderer.sprite = flame.Shapes[shape];
             }
 

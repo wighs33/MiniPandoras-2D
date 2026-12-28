@@ -1,0 +1,204 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6bb596b6fef79e04eab5370b605bc066, type: 3}
+  m_Name: SkyMoods
+  m_EditorClassIdentifier: MiniPandoras::MiniPandoras.World.SkyMoods
+  moods:
+  - name: "\uB9D1\uC740 \uB0AE"
+    maps: []
+    sunHeight: 40
+    sunBearing: 142
+    day:
+      SunIntensity: 1.48
+      SunColor: {r: 1, g: 0.93, b: 0.8, a: 1}
+      Sky: {r: 0.46, g: 0.51, b: 0.6, a: 1}
+      FogDensity: 0.004
+    haze: {r: 0.74, g: 0.8, b: 0.78, a: 1}
+    formLight: 1
+    bounce: 0.45
+    sideSky: 0.9
+    lampsByDay: 0
+    lampTint: {r: 1, g: 1, b: 1, a: 1}
+    shade: {fileID: 2800000, guid: 80f42d3e98ff4154991c496253b65a7d, type: 3}
+    shadeDepth: 0.5
+    shadeSize: 64
+    drift: {x: 0.55, y: -0.12}
+    sway: 0
+    glare: 0.85
+    flicker: 0.2
+    motes: 3
+  - name: "\uC544\uCE68 \uC232"
+    maps:
+    - hillia
+    - forest
+    - hideoutPath
+    - trainingGround
+    - jamieYard
+    - caveRoad
+    - hobbitTrail
+    sunHeight: 33
+    sunBearing: 156
+    day:
+      SunIntensity: 2.05
+      SunColor: {r: 1, g: 0.9, b: 0.7, a: 1}
+      Sky: {r: 0.43, g: 0.5, b: 0.56, a: 1}
+      FogDensity: 0.004
+    haze: {r: 0.74, g: 0.8, b: 0.72, a: 1}
+    formLight: 1
+    bounce: 0.42
+    sideSky: 0.9
+    lampsByDay: 0
+    lampTint: {r: 1, g: 1, b: 1, a: 1}
+    shade: {fileID: 2800000, guid: 4d4ad606332f5f8479413f4d11d5f453, type: 3}
+    shadeDepth: 0.62
+    shadeSize: 17
+    drift: {x: 0, y: 0}
+    sway: 0.12
+    glare: 1
+    flicker: 0.45
+    motes: 9
+  - name: "\uC0AC\uB9C9 \uD55C\uB0AE"
+    maps:
+    - westSands
+    - dragonRoad
+    - duneField
+    - dragonPlateau
+    sunHeight: 56
+    sunBearing: 134
+    day:
+      SunIntensity: 1.18
+      SunColor: {r: 1, g: 0.96, b: 0.86, a: 1}
+      Sky: {r: 0.54, g: 0.53, b: 0.53, a: 1}
+      FogDensity: 0.006
+    haze: {r: 0.86, g: 0.78, b: 0.62, a: 1}
+    formLight: 1
+    bounce: 0.75
+    sideSky: 0.95
+    lampsByDay: 0
+    lampTint: {r: 1, g: 1, b: 1, a: 1}
+    shade: {fileID: 2800000, guid: 80f42d3e98ff4154991c496253b65a7d, type: 3}
+    shadeDepth: 0.3
+    shadeSize: 90
+    drift: {x: 1.1, y: 0.1}
+    sway: 0
+    glare: 0.7
+    flicker: 0.1
+    motes: 0
+  - name: "\uBC14\uB2F7\uAC00"
+    maps:
+    - port
+    - eastPort
+    - coastRoad
+    - coastFork
+    - leviathanCoast
+    - leviathanDen
+    - ship
+    sunHeight: 44
+    sunBearing: 146
+    day:
+      SunIntensity: 1.38
+      SunColor: {r: 1, g: 0.95, b: 0.85, a: 1}
+      Sky: {r: 0.45, g: 0.54, b: 0.65, a: 1}
+      FogDensity: 0.004
+    haze: {r: 0.7, g: 0.8, b: 0.86, a: 1}
+    formLight: 1
+    bounce: 0.58
+    sideSky: 0.95
+    lampsByDay: 0
+    lampTint: {r: 1, g: 1, b: 1, a: 1}
+    shade: {fileID: 2800000, guid: 80f42d3e98ff4154991c496253b65a7d, type: 3}
+    shadeDepth: 0.45
+    shadeSize: 60
+    drift: {x: 0.95, y: 0.2}
+    sway: 0
+    glare: 0.85
+    flicker: 0.2
+    motes: 0
+  - name: "\uBC40\uC131\uC758 \uD574 \uC9C8 \uB158"
+    maps:
+    - castleRoad
+    - castleYard
+    - castle
+    - castleRoof
+    sunHeight: 27
+    sunBearing: 152
+    day:
+      SunIntensity: 2.05
+      SunColor: {r: 1, g: 0.78, b: 0.53, a: 1}
+      Sky: {r: 0.45, g: 0.45, b: 0.54, a: 1}
+      FogDensity: 0.005
+    haze: {r: 0.8, g: 0.66, b: 0.56, a: 1}
+    formLight: 1
+    bounce: 0.3
+    sideSky: 0.75
+    lampsByDay: 0.5
+    lampTint: {r: 1, g: 0.8, b: 0.55, a: 1}
+    shade: {fileID: 2800000, guid: 80f42d3e98ff4154991c496253b65a7d, type: 3}
+    shadeDepth: 0.6
+    shadeSize: 70
+    drift: {x: 0.35, y: -0.08}
+    sway: 0
+    glare: 1
+    flicker: 0.3
+    motes: 2
+  - name: "\uC694\uC815 \uC232"
+    maps:
+    - fairyRoad
+    - petalMeadow
+    - fireflyBrook
+    - glowWood
+    - fairyGarden
+    - fairySpring
+    - airosRoad
+    - giantTree
+    - treeCrown
+    - hiddenGarden
+    sunHeight: 38
+    sunBearing: 140
+    day:
+      SunIntensity: 1.8
+      SunColor: {r: 1, g: 0.92, b: 0.79, a: 1}
+      Sky: {r: 0.48, g: 0.5, b: 0.62, a: 1}
+      FogDensity: 0.004
+    haze: {r: 0.76, g: 0.78, b: 0.84, a: 1}
+    formLight: 1
+    bounce: 0.5
+    sideSky: 0.95
+    lampsByDay: 0.35
+    lampTint: {r: 1, g: 1, b: 1, a: 1}
+    shade: {fileID: 2800000, guid: 4d4ad606332f5f8479413f4d11d5f453, type: 3}
+    shadeDepth: 0.55
+    shadeSize: 20
+    drift: {x: 0, y: 0}
+    sway: 0.15
+    glare: 1
+    flicker: 0.45
+    motes: 8
+  indoors:
+    name: "\uC2E4\uB0B4"
+    maps: []
+    sunHeight: 60
+    sunBearing: 90
+    day:
+      SunIntensity: 1.62
+      SunColor: {r: 1, g: 0.88, b: 0.68, a: 1}
+      Sky: {r: 0.45, g: 0.49, b: 0.56, a: 1}
+      FogDensity: 0.004
+    haze: {r: 0.74, g: 0.8, b: 0.72, a: 1}
+    shade: {fileID: 2800000, guid: 80f42d3e98ff4154991c496253b65a7d, type: 3}
+    shadeDepth: 0
+    shadeSize: 40
+    drift: {x: 0, y: 0}
+    sway: 0
+    glare: 0
+    flicker: 0
+    motes: 0

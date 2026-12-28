@@ -20,6 +20,8 @@ namespace MiniPandoras.Editor.WebGame
 
         private readonly float[] top;
         private readonly float[] drop;
+        // 땅이 진짜로 높은 맵(MapTerrain)의 땅. 이 맵은 그림을 일으키지 않고, 세우는 것만 땅 위로 올린다.
+        private readonly MapTerrain terrain;
 
         private MapRelief(int width, int height, float[] top, float[] drop)
         {
@@ -27,6 +29,17 @@ namespace MiniPandoras.Editor.WebGame
             Height = height;
             this.top = top;
             this.drop = drop;
+        }
+
+        private MapRelief(MapTerrain terrain)
+        {
+            this.terrain = terrain;
+        }
+
+        /// <summary>입체 땅 위에 세우는 맵.</summary>
+        public static MapRelief On(MapTerrain terrain)
+        {
+            return new MapRelief(terrain);
         }
 
         /// <summary>높이 없는 맵.</summary>
@@ -105,6 +118,11 @@ namespace MiniPandoras.Editor.WebGame
         /// </summary>
         public Vector3 Lift(Vector2 mapPoint)
         {
+            if (terrain != null)
+            {
+                return (Vector3)mapPoint + Upright.Up * terrain.HeightAt(mapPoint);
+            }
+
             if (IsFlat)
             {
                 return mapPoint;

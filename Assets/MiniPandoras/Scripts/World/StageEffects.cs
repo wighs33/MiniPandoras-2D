@@ -139,7 +139,7 @@ namespace MiniPandoras.World
         internal GameObject NewFlat(string name, Transform map, Vector2 at)
         {
             GameObject root = NewRoot(name, map);
-            root.transform.localPosition = LocalPixel(at) + Upright.Up * FlatLift;
+            root.transform.localPosition = LocalPixel(at) + Upright.Up * FlatLift + GroundUnder(map, at);
             return root;
         }
 
@@ -147,9 +147,14 @@ namespace MiniPandoras.World
         internal GameObject NewStanding(string name, Transform map, Vector2 foot, float height = 0f)
         {
             GameObject root = NewRoot(name, map);
-            root.transform.localPosition = Above(foot, height) + Upright.TowardCamera * InFront;
+            root.transform.localPosition = Above(foot, height) + Upright.TowardCamera * InFront + GroundUnder(map, foot);
             root.transform.localRotation = Upright.Stand;
             return root;
+        }
+
+        private static Vector3 GroundUnder(Transform map, Vector2 foot)
+        {
+            return Ground.LiftAt(map.TransformPoint(LocalPixel(foot)));
         }
 
         internal GameObject NewRoot(string name, Transform map)

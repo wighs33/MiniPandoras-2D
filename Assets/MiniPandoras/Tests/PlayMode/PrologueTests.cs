@@ -34,14 +34,14 @@ namespace MiniPandoras.Tests
         [UnityTest]
         public IEnumerator WakesInTheDimensionAndIsKickedThroughThePortal()
         {
-            var backdrop = Object.FindFirstObjectByType<MapBackdrop>(FindObjectsInactive.Include);
+            var backdrop = Object.FindAnyObjectByType<MapBackdrop>(FindObjectsInactive.Include);
             bool sawAwakening = false;
             bool sawPortal = false;
             bool godsFloated = false;
             bool backdropShown = false;
             yield return story.Until(() =>
             {
-                sawAwakening |= Object.FindFirstObjectByType<AwakenView>() != null;
+                sawAwakening |= Object.FindAnyObjectByType<AwakenView>() != null;
                 sawPortal |= GameObject.Find("Portal") != null;
                 if (story.Director.Actors.HasActor("divE"))
                 {

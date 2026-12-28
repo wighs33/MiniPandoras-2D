@@ -10,25 +10,30 @@ namespace MiniPandoras.World
     {
         // 셰이더의 4×4 격자에서 네 점만 남긴다. 남는 점이 고르게 놓여 무늬가 덜 보인다.
         private const float SeeThroughAlpha = 0.25f;
-        private const float FadePerSecond = 4f;
-        // 나무 사이를 지나갈 때 깜빡이지 않게, 더 가리지 않아도 잠깐은 비친 채 둔다.
-        private const float LingerSeconds = 0.25f;
 
         private static readonly int ColorId = Shader.PropertyToID("_Color");
 
         private static MaterialPropertyBlock properties;
 
         [SerializeField] private Renderer[] pictures;
+        [Tooltip("한 덩어리가 여러 부분으로 나뉘었을 때의 대표. 어느 부분이 가리든 대표가 전체를 함께 비춘다. 비어 있으면 자신이다")]
+        [SerializeField] private Occluder lead;
 
-        private float lastHiding = float.NegativeInfinity;
+        private readonly SeeThrough fade = new SeeThrough(SeeThroughAlpha);
 
         /// <summary>지금 보이는 정도(1이면 그대로, 작을수록 비친다).</summary>
-        public float Alpha { get; private set; } = 1f;
+        public float Alpha => lead != null ? lead.Alpha : fade.Alpha;
 
         /// <summary>지금 인물을 가리고 있다고 알린다. 가리는 동안 계속 부른다.</summary>
         public void MakeWay()
         {
-            lastHiding = Time.time;
+            if (lead != null)
+            {
+                lead.MakeWay();
+                return;
+            }
+
+            fade.MakeWay();
             enabled = true;
         }
 
@@ -40,14 +45,13 @@ namespace MiniPandoras.World
 
         private void LateUpdate()
         {
-            bool hiding = Time.time - lastHiding < LingerSeconds;
-            Alpha = Mathf.MoveTowards(Alpha, hiding ? SeeThroughAlpha : 1f, FadePerSecond * Time.deltaTime);
+            fade.Step();
             foreach (Renderer picture in pictures)
             {
                 Show(picture);
             }
 
-            if (Alpha >= 1f && !hiding)
+            if (fade.IsSettled)
             {
                 enabled = false;
             }

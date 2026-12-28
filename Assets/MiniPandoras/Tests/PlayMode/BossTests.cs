@@ -26,9 +26,9 @@ namespace MiniPandoras.Tests
         public IEnumerator LoadField()
         {
             yield return StoryDriver.OpenBareField();
-            combat = UnityEngine.Object.FindFirstObjectByType<FieldCombat>();
-            director = UnityEngine.Object.FindFirstObjectByType<StoryDirector>();
-            hero = UnityEngine.Object.FindFirstObjectByType<TopDownMover>().Character;
+            combat = UnityEngine.Object.FindAnyObjectByType<FieldCombat>();
+            director = UnityEngine.Object.FindAnyObjectByType<StoryDirector>();
+            hero = UnityEngine.Object.FindAnyObjectByType<TopDownMover>().Character;
             director.Party.SetParty(new[] { "hero" }, 7);
         }
 
@@ -83,7 +83,7 @@ namespace MiniPandoras.Tests
         [UnityTest]
         public IEnumerator EndingABossFightFreesTheSwingAndKeepsTheHud()
         {
-            GameState state = UnityEngine.Object.FindFirstObjectByType<GameSession>().State;
+            GameState state = UnityEngine.Object.FindAnyObjectByType<GameSession>().State;
             state.SetItemCount(Items.Bat, 1);
             state.Equip(Items.Bat);
             BattleApi api = null;
@@ -99,7 +99,7 @@ namespace MiniPandoras.Tests
             api.End(BattleOutcome.Scripted);
             yield return Waits.Until(() => { combat.PressAttack(); return over; }, 5f, "공격을 누르고 있어도 싸움이 끝난다");
 
-            Assert.That(hero.SwingFrame, Is.Null, "휘두르던 그림이 풀린다");
+            Assert.That(hero.Move, Is.Null, "휘두르던 그림이 풀린다");
             director.SetPlayerControl(true);
             Assert.That(combat.ShowsHud, Is.True, "보스를 쓰러뜨린 맵에서는 전투 화면이 남는다");
         }

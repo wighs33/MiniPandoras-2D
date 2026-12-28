@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MiniPandoras.Characters;
 using MiniPandoras.Combat;
 using MiniPandoras.World;
 using TMPro;
@@ -18,24 +19,65 @@ namespace MiniPandoras.UI
     {
         // 바닥 그림(-100)과 인물(0) 사이, 그리고 인물 위.
         private const int GroundOrder = -40;
+        // 넓게 깔리는 땅(불바다, 검게 물든 자리)은 그 위에 선 불길보다 먼저 그린다. 같은 순서면 가운데보다 먼 불길을 덮는다.
+        private const int FloorOrder = GroundOrder - 1;
         private const int OverOrder = 60;
         private const int TextOrder = 70;
-        // 날개는 인물 뒤, 불길은 그보다 더 뒤의 바닥에 그린다.
-        private const int WingOrder = GroundOrder + 1;
+        // 인물 뒤에 그리는 것(날개, 잔상, 차원의 문). 불길은 그보다 더 뒤의 바닥에 그린다.
+        private const int BehindOrder = GroundOrder + 1;
+        // 검은 날개가 돋는 어깨 높이.
+        private const float WingRootHeight = 1.15f;
+        // 날개 그림의 앞쪽 장은 펴지는 모습이고 나머지는 되풀이하는 날갯짓이다(wings-rise.js). 사라질 때는 펴지는 장을 거꾸로 넘겨 접는다.
+        private const int WingRiseSteps = 6;
+        private const int WingFoldFrames = 4;
+        private const int DarkFlames = 20;
+        // 검게 물든 자리와 불길이 몸에서 가장자리까지 번지는 프레임.
+        private const float DarkSpreadFrames = 16f;
         private const int EllipseSegments = 32;
         private const float GhostAlpha = 0.4f;
         private const int MaxFlames = 84;
         // 몸을 따라다니는 불길은 주인공이 묻히지 않게 가운데를 비우고 성기게 놓는다.
         private const float FollowHollow = 0.55f;
-        private const float FlameFramesPerSecond = 10f;
         private const float GoldenAngle = 2.39996f;
         private const float GroundSquash = 0.6f;
-        private static readonly float FlameSpacing = Pixels(13f);
-        private static readonly float LinkSpacing = Pixels(9f);
+        // 불길 하나가 맡는 넓이와 고리에서의 사이(칸), 불바다가 번지는 프레임, 꺼지는 데 걸리는 프레임.
+        private const float FlameArea = 0.75f;
+        private const float RingFlameSpacing = 0.62f;
+        private const float FlameSpreadFrames = 24f;
+        private const float FlameDieFrames = 24f;
+        // 세로를 누른 고리의 둘레는 같은 반지름의 원보다 이만큼 짧다.
+        private const float RingSquash = 0.82f;
+        // 화염 낙하가 달군 땅 그림의 반지름(blaze-scorch.js).
+        private const float ScorchRadius = 132f / 64f;
+        // 내리꽂힌 자세가 보이도록 장판 가운데는 불길을 비운다.
+        private const float ScorchHollow = 0.4f;
+        // 불씨탄은 손을 떠난 뒤부터 보인다. 그 전에는 꼬리가 던지는 몸을 가린다.
+        private const float BoltLeavesHand = 1.5f;
+        // 검은 손의 팔 한 토막의 길이와, 손바닥에서 첫 토막 가운데까지의 거리(손 그림의 꼬인 무늬와 이어지는 자리).
+        private const float ArmLength = 48f / 64f;
+        private const float ArmFromPalm = 96f / 64f;
+        // 손목에서 끊긴 손에 팔 한 토막을 잇는 자리.
+        private const float ArmFromStub = 54f / 64f;
+        // 손이 뻗어 나오는 소용돌이가 뜨는 자리(가슴 앞).
+        private const float PalmAhead = 0.95f;
         private static readonly float ThinLine = Pixels(1f);
         // 모래 효과 그림 속 소용돌이의 가로 반지름과 모래 벽의 높이.
-        private static readonly float QuicksandRadius = Pixels(40f);
-        private static readonly float SandWaveHeight = Pixels(36f);
+        private const float SandSpreadFrames = 16f;
+        private const float SandDieFrames = 24f;
+        // 물마루의 꼬리 길이.
+        private const float SandWaveTail = 2.5f;
+        private const float SandWaveRowSpacing = 0.8f;
+        // 뱀 그림자: 목에서 주둥이까지의 길이, 마디 수와 간격, 몸이 굽이치는 폭과 한 굽이의 길이.
+        private const float SnakeHeadLength = 0.95f;
+        private const int SnakeJoints = 30;
+        private const float SnakeJointSpacing = 0.14f;
+        private const float SnakeSway = 0.4f;
+        private const float SnakeSwayLength = 2.3f;
+        // 마디 그림은 앞 절반이 굵기 여덟 가지이고 뒤 절반은 같은 굵기의 어두운 무늬다(shadow-body.js).
+        private const int SnakeThicknesses = 8;
+        private const int SnakeBandJoints = 3;
+        // 끝에 다다르면 꼬리부터 땅으로 스며든다.
+        private const float SnakeSinkFrom = 0.78f;
         private static readonly float ThickLine = Pixels(2f);
         private static readonly Color TelegraphFill = new Color32(0xff, 0x3a, 0x2a, 0xff);
         private static readonly Color TelegraphEdge = new Color32(0xff, 0x8a, 0x6a, 0xff);
@@ -44,9 +86,14 @@ namespace MiniPandoras.UI
         private static readonly Color BarLow = new Color32(0xff, 0x9a, 0x4a, 0xff);
         // 땅에 붙는 효과는 바닥 그림에서 살짝 띄운다(같은 높이면 깜빡인다).
         private static readonly Vector3 GroundLift = Upright.Up * 0.03f;
+        // 무늬가 있는 바닥 그림은 풀잎 위로 띄운다(DrawOverGrass). 바닥에 붙이면 풀에 묻혀 무늬가 읽히지 않는다.
+        private static readonly Vector3 GrassLift = Upright.Up * 0.14f;
         // 몸 높이 효과는 세운 판에서 카메라 쪽으로 조금 내어, 그 효과가 붙은 몸 그림에 가리지 않게 한다.
         private static readonly Vector3 TowardCamera = Upright.Stand * Vector3.back * 0.25f;
-        // 움켜쥐는 불길은 몸에서 뻗는 높이(가슴)로 그린다. 자리는 2D 규칙대로 가슴 높이가 더해져 있다.
+        // 세운 것끼리는 그리는 순서가 아니라 깊이로 가려져서, 인물 뒤에 둘 것은 카메라에서 멀리 민다.
+        // 보는 방향으로 밀어야 화면 자리가 그대로라 몸 앞에 그린 층과 어긋나지 않는다.
+        private static readonly Vector3 BehindBody = TowardCamera + Quaternion.Euler(FollowCamera.PitchDegrees - 90f, 0f, 0f) * Vector3.forward * 0.36f;
+        // 뻗는 손의 자리에는 2D 규칙대로 이만큼(가슴 높이)이 더해져 있다.
         private static readonly float GrabHeight = Pixels(PlayerFighter.ChestPixels);
 
         [SerializeField] private FieldCombat combat;
@@ -56,6 +103,10 @@ namespace MiniPandoras.UI
         [SerializeField] private Material silhouette;
         [Tooltip("pixelfx의 빛 층을 더해 그리는 재질(MiniPandoras/Sprite Additive)")]
         [SerializeField] private Material additive;
+        [Tooltip("풀잎 위로 띄운 바닥 그림의 재질. 선 인물의 발을 덮지 않는다(MiniPandoras/Sprite On Ground)")]
+        [SerializeField] private Material onGround;
+        [Tooltip("그 바닥 그림의 빛 층을 더해 그리는 재질")]
+        [SerializeField] private Material onGroundLight;
         [SerializeField] private TMP_FontAsset font;
         [Tooltip("무기 타격 이펙트. 오른쪽으로 친 그림이고, 친 방향으로 돌리거나 뒤집어 그린다")]
         [SerializeField] private Sprite[] weaponHitFrames = new Sprite[0];
@@ -81,19 +132,70 @@ namespace MiniPandoras.UI
         [SerializeField] private EffectSheet sandPillar;
         [SerializeField] private EffectSheet sandWave;
         [SerializeField] private EffectSheet quicksand;
-        [Header("판도라 스킬 그림")]
-        [SerializeField] private Sprite[] handFrames = new Sprite[0];
-        [SerializeField] private Sprite[] linkFrames = new Sprite[0];
-        [SerializeField] private Sprite[] spikeFrames = new Sprite[0];
-        [SerializeField] private Sprite[] wingFrames = new Sprite[0];
-        [SerializeField] private Sprite[] darkFireFrames = new Sprite[0];
-        [SerializeField] private Sprite[] fireFrames = new Sprite[0];
-        [SerializeField] private Sprite[] emberBallFrames = new Sprite[0];
-        [SerializeField] private Sprite[] emberHitFrames = new Sprite[0];
-        [SerializeField] private Sprite[] diveHitFrames = new Sprite[0];
-        [SerializeField] private Sprite[] gateFrames = new Sprite[0];
-        [SerializeField] private Sprite[] spaceCutFrames = new Sprite[0];
-        [SerializeField] private Sprite[] shardFrames = new Sprite[0];
+        [SerializeField] private EffectSheet sunSeal;
+        [Header("뱀 판도라(pixelfx). Edge는 마디 뒤에 먼저 까는 테두리다")]
+        [SerializeField] private EffectSheet snakeStrike;
+        [SerializeField] private EffectSheet snakePool;
+        [SerializeField] private EffectSheet venomFang;
+        [SerializeField] private EffectSheet venomFangBack;
+        [SerializeField] private EffectSheet snakeNip;
+        [SerializeField] private EffectSheet snakeBody;
+        [SerializeField] private EffectSheet snakeBodyEdge;
+        [SerializeField] private EffectSheet snakeHead;
+        [SerializeField] private EffectSheet snakeHeadFront;
+        [SerializeField] private EffectSheet snakeHeadBack;
+        [Header("차원 판도라(pixelfx). Back은 몸 뒤에 그리는 층이다")]
+        [SerializeField] private EffectSheet phaseShift;
+        [SerializeField] private EffectSheet phaseShiftBack;
+        [SerializeField] private EffectSheet phaseReturn;
+        [SerializeField] private EffectSheet phaseReturnBack;
+        [SerializeField] private EffectSheet phaseSlip;
+        [SerializeField] private EffectSheet dimensionTearIn;
+        [SerializeField] private EffectSheet dimensionTearOut;
+        [SerializeField] private EffectSheet dimensionSlit;
+        [SerializeField] private EffectSheet dimensionSlitUp;
+        [SerializeField] private EffectSheet dimensionSlice;
+        [SerializeField] private EffectSheet dimensionCut;
+        [SerializeField] private EffectSheet gateEnter;
+        [SerializeField] private EffectSheet gateEnterBack;
+        [SerializeField] private EffectSheet gateExit;
+        [SerializeField] private EffectSheet gateExitBack;
+        [Header("악마 판도라(pixelfx). Back은 몸 뒤에 그리는 층이다")]
+        [SerializeField] private EffectSheet demonHand;
+        [SerializeField] private EffectSheet demonGrip;
+        [SerializeField] private EffectSheet demonHandStub;
+        [SerializeField] private EffectSheet demonGripStub;
+        [SerializeField] private EffectSheet demonArm;
+        [SerializeField] private EffectSheet demonPalm;
+        [SerializeField] private EffectSheet demonGrasp;
+        [SerializeField] private EffectSheet demonSigil;
+        [SerializeField] private EffectSheet demonThorns;
+        [SerializeField] private EffectSheet demonThornsBack;
+        [SerializeField] private EffectSheet demonThorn;
+        [SerializeField] private EffectSheet demonThornB;
+        [SerializeField] private EffectSheet demonCrack;
+        [SerializeField] private EffectSheet demonFlame;
+        [SerializeField] private EffectSheet demonFlameLow;
+        [SerializeField] private EffectSheet demonGround;
+        [SerializeField] private EffectSheet demonAwaken;
+        [SerializeField] private EffectSheet demonAwakenBack;
+        [SerializeField] private EffectSheet demonWings;
+        [Header("불꽃 판도라(pixelfx). Back은 몸 뒤에 그리는 층이다")]
+        [SerializeField] private EffectSheet flameBolt;
+        [SerializeField] private EffectSheet flameFlare;
+        [SerializeField] private EffectSheet flameBurst;
+        [SerializeField] private EffectSheet flameKick;
+        [SerializeField] private EffectSheet flamePlunge;
+        [SerializeField] private EffectSheet flameLand;
+        [SerializeField] private EffectSheet flameLandBack;
+        [SerializeField] private EffectSheet flameErupt;
+        [SerializeField] private EffectSheet flameEruptBack;
+        [SerializeField] private EffectSheet flameTongue;
+        [SerializeField] private EffectSheet flameTongueLow;
+        [SerializeField] private EffectSheet flamePatch;
+        [SerializeField] private EffectSheet flameScorch;
+        [SerializeField] private EffectSheet flameSeaLeft;
+        [SerializeField] private EffectSheet flameSeaRight;
 
         private readonly List<SpriteRenderer> sprites = new List<SpriteRenderer>();
         private readonly List<LineRenderer> lines = new List<LineRenderer>();
@@ -178,13 +280,21 @@ namespace MiniPandoras.UI
             {
                 if (z.Skill.Look == SkillLook.Sand)
                 {
-                    DrawLooped(quicksand, z.Center, z.Radius / QuicksandRadius, false, GroundOrder, false);
+                    float left = z.Ticks * z.Interval - z.Timer % z.Interval;
+                    float alpha = Mathf.Clamp01(Mathf.Min(z.Timer / SandSpreadFrames, left / SandDieFrames));
+                    DrawLayers(quicksand, LoopIndex(quicksand), z.Center, Vector2.one, 0f, FloorOrder, false, alpha);
                     continue;
                 }
 
-                if (z.Skill.Look != SkillLook.Plain)
+                if (z.Skill.Look == SkillLook.Demon)
                 {
-                    DrawFlames(z, z.Skill.Look == SkillLook.Demon ? darkFireFrames : fireFrames);
+                    DrawBlackWings(z);
+                    continue;
+                }
+
+                if (z.Skill.Look == SkillLook.Flame)
+                {
+                    DrawFlames(z);
                     continue;
                 }
 
@@ -195,70 +305,161 @@ namespace MiniPandoras.UI
             }
         }
 
-        /// <summary>자리를 불길로 채운다. 원이면 해바라기씨처럼 고르게, 고리면 둘레를 따라 놓는다.</summary>
-        private void DrawFlames(Zone z, Sprite[] frames)
+        /// <summary>
+        /// 불타는 자리: 화염 낙하의 장판, 불꽃 고리, 불바다. 땅을 달구고 불길을 채운다. 점 크기를 지키려고 그림은 늘리지 않고 수로 넓이를 맞춘다.
+        /// 고리면 둘레를 따라, 아니면 해바라기씨처럼 고르게 놓는다. 불바다는 가운데서 번지고, 끝날 때는 하나씩 꺼진다.
+        /// </summary>
+        private void DrawFlames(Zone z)
         {
-            if (z.Band <= 0f)
+            bool isRing = z.Band > 0f;
+            bool isScorch = !isRing && z.Radius <= ScorchRadius;
+            float life = Mathf.Clamp01((z.Ticks * z.Interval - z.Timer % z.Interval) / FlameDieFrames);
+            float spread = isScorch || isRing ? 1f : Mathf.Clamp01(z.Timer / FlameSpreadFrames);
+            if (isScorch)
             {
-                DrawFlat(disc, z.Center, new Vector2(z.Radius * 2f, z.Radius * 2f * GroundSquash), 0f, Faded(z.Skill.MainColor, 0.16f), GroundOrder);
+                DrawLayers(flameScorch, LoopIndex(flameScorch), z.Center, Vector2.one, 0f, FloorOrder, false, life);
+            }
+            else if (!isRing)
+            {
+                Sprite left = flameSeaLeft.ColorFrames[LoopIndex(flameSeaLeft)];
+                Sprite right = flameSeaRight.ColorFrames[LoopIndex(flameSeaRight)];
+                Color tint = Faded(Color.white, Mathf.Min(spread, life));
+                DrawOverGrass(left, z.Center, left.bounds.size, 0f, tint, FloorOrder, onGround);
+                DrawOverGrass(right, z.Center, right.bounds.size, 0f, tint, FloorOrder, onGround);
             }
 
-            float area = z.Band > 0f ? Mathf.PI * 2f * z.Radius * FlameSpacing : Mathf.PI * z.Radius * z.Radius;
-            int count = Mathf.Clamp(Mathf.CeilToInt(area / (FlameSpacing * FlameSpacing)), 3, MaxFlames);
-            float hollow = 0f;
-            if (z.Follow != null)
-            {
-                count /= 2;
-                hollow = FollowHollow;
-            }
-
-            int tick = Mathf.FloorToInt(Time.time * FlameFramesPerSecond);
+            float room = isRing ? Mathf.PI * 2f * z.Radius * RingSquash / RingFlameSpacing : Mathf.PI * z.Radius * z.Radius * GroundSquash / FlameArea;
+            int count = Mathf.Clamp(Mathf.CeilToInt(room), 3, MaxFlames);
             for (int i = 0; i < count; i++)
             {
-                float spot = z.Band > 0f ? 1f : Mathf.Lerp(hollow, 1f, Mathf.Sqrt((i + 0.5f) / count));
-                float angle = z.Band > 0f ? i * Mathf.PI * 2f / count : i * GoldenAngle;
+                float spot = isRing ? 1f : Mathf.Lerp(isScorch ? ScorchHollow : 0f, 1f, Mathf.Sqrt((i + 0.5f) / count));
+                if (spot > spread || Scatter(i) > life)
+                {
+                    continue;
+                }
+
+                float angle = isRing ? EvenOnRing(i * Mathf.PI * 2f / count) : i * GoldenAngle;
                 Vector2 at = z.Center + new Vector2(Mathf.Cos(angle) * z.Radius * spot, Mathf.Sin(angle) * z.Radius * spot * GroundSquash);
-                Sprite sprite = frames[(tick + i * 2) % frames.Length];
-                DrawStanding(sprite, at, sprite.bounds.size * (0.7f + i % 3 * 0.15f), 0f, Color.white, GroundOrder);
+                var mirror = new Vector2(i % 2 == 0 ? 1f : -1f, 1f);
+                if (isRing && i % 2 == 0)
+                {
+                    DrawLayers(flamePatch, LoopIndex(flamePatch), at, mirror, 0f, FloorOrder, false);
+                }
+
+                EffectSheet flame = i % 5 < 2 ? flameTongue : flameTongueLow;
+                int index = (LoopIndex(flame) + i * 3) % flame.FrameCount;
+                DrawLayers(flame, index, at, mirror, 0f, GroundOrder, true);
+            }
+        }
+
+        /// <summary>세로를 누른 고리에서 불길 사이가 고르게 되는 각도. 같은 각도로 나누면 양옆에 몰린다.</summary>
+        private static float EvenOnRing(float angle)
+        {
+            return angle + Mathf.Sin(angle * 2f) * 0.125f;
+        }
+
+        /// <summary>번호마다 정해진 0~1의 흩어진 값. 불길이 한 줄로 꺼지지 않게 한다.</summary>
+        private static float Scatter(int i)
+        {
+            return Mathf.Repeat(i * 0.618034f, 1f);
+        }
+
+        /// <summary>검게 물든 땅과 그 둘레의 불길, 등에서 펴지는 날개. 점 크기를 지키려고 늘리지 않으므로 자리의 넓이는 그림에 맞춘 값이다.</summary>
+        private void DrawBlackWings(Zone z)
+        {
+            float spread = z.Timer / DarkSpreadFrames;
+            if (spread >= 1f)
+            {
+                DrawLooped(demonGround, z.Center, 1f, false, FloorOrder, false);
             }
 
-            if (z.Follow != null && z.Skill.Look == SkillLook.Demon)
+            for (int i = 0; i < DarkFlames; i++)
             {
-                Sprite wing = wingFrames[tick % wingFrames.Length];
-                DrawStanding(wing, new Raised(z.Center, Pixels(10f)), wing.bounds.size, 0f, Color.white, WingOrder);
+                // 주인공이 묻히지 않게 가운데를 비우고, 큰 불길과 작은 불길을 섞는다.
+                float spot = Mathf.Lerp(FollowHollow, 0.96f, Mathf.Sqrt((i + 0.5f) / DarkFlames));
+                if (spot > spread)
+                {
+                    continue;
+                }
+
+                float angle = i * GoldenAngle;
+                Vector2 at = z.Center + new Vector2(Mathf.Cos(angle) * z.Radius * spot, Mathf.Sin(angle) * z.Radius * spot * GroundSquash);
+                EffectSheet flame = i % 5 < 2 ? demonFlame : demonFlameLow;
+                int index = (Mathf.FloorToInt(Time.time * flame.FramesPerSecond) + i * 3) % flame.FrameCount;
+                DrawLayers(flame, index, at, new Vector2(i % 2 == 0 ? 1f : -1f, 1f), 0f, GroundOrder, true);
             }
+
+            if (z.Follow == null)
+            {
+                return;
+            }
+
+            Sprite wing = demonWings.ColorFrames[WingStep(z)];
+            DrawStanding(wing, new Raised(z.Center, WingRootHeight), wing.bounds.size, 0f, Color.white, BehindOrder);
+        }
+
+        private int WingStep(Zone z)
+        {
+            int left = z.Ticks * z.Interval - z.Timer % z.Interval;
+            if (left < WingRiseSteps * WingFoldFrames)
+            {
+                return left / WingFoldFrames;
+            }
+
+            int step = Mathf.FloorToInt(z.Timer / 60f * demonWings.FramesPerSecond);
+            return step < WingRiseSteps ? step : WingRiseSteps + (step - WingRiseSteps) % (demonWings.FrameCount - WingRiseSteps);
         }
 
         private void DrawTraps(List<Trap> traps)
         {
             foreach (Trap t in traps)
             {
+                // 라의 심판은 땅에 그려지는 해가 예고를 대신한다.
+                if (t.Skill.Look == SkillLook.Sand)
+                {
+                    continue;
+                }
+
                 float progress = t.Frame / (float)t.Delay;
+                if (t.Skill.Look == SkillLook.Demon)
+                {
+                    // 번지는 작은 가시는 땅의 금이 예고를 대신한다.
+                    if (t.Large)
+                    {
+                        int index = Mathf.Min(demonSigil.FrameCount - 1, Mathf.FloorToInt(progress * demonSigil.FrameCount));
+                        DrawLayers(demonSigil, index, t.Center, Vector2.one, 0f, GroundOrder, false);
+                    }
+
+                    continue;
+                }
+
                 Vector2 full = new Vector2(t.Radius * 2f, t.Radius * 2f * GroundSquash);
                 DrawFlat(disc, t.Center, full * progress, 0f, Faded(t.Skill.MainColor, 0.4f), GroundOrder);
                 DrawGroundEllipse(t.Center, t.Radius, t.Radius * GroundSquash, 0f, Mathf.PI * 2f, Faded(t.Skill.AccentColor, 0.85f), ThinLine, GroundOrder);
             }
         }
 
-        /// <summary>몸에서 나온 검은 불길 마디와 그 끝의 손.</summary>
+        /// <summary>가슴 앞의 소용돌이에서 나온 팔과 그 끝의 손. 팔은 손목 쪽부터 이어 붙이고, 남는 틈은 소용돌이가 가린다.</summary>
         private void DrawGrabs(List<Grab> grabs)
         {
-            int tick = Mathf.FloorToInt(Time.time * FlameFramesPerSecond);
             foreach (Grab g in grabs)
             {
                 float degrees = Mathf.Atan2(g.Direction.y, g.Direction.x) * Mathf.Rad2Deg;
-                Sprite link = linkFrames[tick % linkFrames.Length];
-                int links = Mathf.FloorToInt(g.Reach / LinkSpacing);
+                // 왼쪽으로 뻗어도 엄지가 아래에 오도록 위아래를 뒤집는다.
+                var mirror = new Vector2(1f, g.Direction.x < 0f ? -1f : 1f);
+                float room = g.Reach - PalmAhead;
+                // 팔이 들어갈 자리가 없을 만큼 가까우면 손목에서 끊긴 손을 그린다. 긴 팔은 소용돌이 뒤로 튀어나온다.
+                bool isNear = room < ArmFromPalm;
+                float firstLink = isNear ? ArmFromStub : ArmFromPalm;
+                int links = isNear ? (room > ArmFromStub ? 1 : 0) : Mathf.RoundToInt((room - ArmFromPalm) / ArmLength + 0.5f);
                 for (int k = 0; k < links; k++)
                 {
-                    DrawStanding(link, AtGrabHeight(g.Origin + g.Direction * ((k + 0.5f) * LinkSpacing)), link.bounds.size, degrees, Color.white, OverOrder);
+                    DrawLayers(demonArm, LoopIndex(demonArm), AtGrabHeight(g.Tip - g.Direction * (firstLink + k * ArmLength)), mirror, degrees, OverOrder, true);
                 }
 
-                // 마지막 그림이 움켜쥔 손이다.
-                Sprite hand = g.Holds ? handFrames[handFrames.Length - 1] : handFrames[tick % (handFrames.Length - 1)];
-                Vector2 size = hand.bounds.size;
-                // 왼쪽으로 뻗어도 엄지가 아래에 오도록 위아래를 뒤집는다.
-                DrawStanding(hand, AtGrabHeight(g.Tip), new Vector2(size.x, g.Direction.x < 0f ? -size.y : size.y), degrees, Color.white, OverOrder);
+                EffectSheet hand = g.Holds ? (isNear ? demonGripStub : demonGrip) : (isNear ? demonHandStub : demonHand);
+                DrawLayers(hand, LoopIndex(hand), AtGrabHeight(g.Origin + g.Direction * Mathf.Max(g.Reach, PalmAhead)), mirror, degrees, OverOrder, true);
+                DrawLayers(demonPalm, LoopIndex(demonPalm), AtGrabHeight(g.Origin + g.Direction * PalmAhead), mirror, degrees, OverOrder, true);
             }
         }
 
@@ -266,16 +467,7 @@ namespace MiniPandoras.UI
         {
             foreach (SpriteFx fx in list)
             {
-                EffectSheet sheet = PixelFxOf(fx.Sheet);
-                if (sheet != null)
-                {
-                    DrawPixelFx(sheet, fx);
-                    continue;
-                }
-
-                Sprite[] frames = FramesOf(fx.Sheet);
-                Sprite sprite = frames[Mathf.Min(frames.Length - 1, fx.Frame * frames.Length / fx.Duration)];
-                DrawStanding(sprite, fx.Position, sprite.bounds.size * fx.Scale, 0f, Color.white, OverOrder);
+                DrawPixelFx(fx.Sheet == FxSheet.WeaponTrail ? fx.Trail : PixelFxOf(fx.Sheet), fx);
             }
         }
 
@@ -283,31 +475,85 @@ namespace MiniPandoras.UI
         private void DrawPixelFx(EffectSheet sheet, SpriteFx fx)
         {
             int index = Mathf.Min(sheet.FrameCount - 1, fx.Frame * sheet.FrameCount / fx.Duration);
-            DrawLayers(sheet, index, fx.Position, fx.Scale, fx.Flipped, OverOrder, true);
+            var mirror = new Vector2(fx.Flipped ? -fx.Scale : fx.Scale, fx.Scale);
+            if (fx.Sheet == FxSheet.DemonCrack || fx.Sheet == FxSheet.SnakePool)
+            {
+                DrawLayers(sheet, index, fx.Position, mirror, 0f, GroundOrder, false);
+                return;
+            }
+
+            if (fx.Sheet == FxSheet.SunSeal)
+            {
+                DrawLayers(sheet, index, fx.Position, mirror, 0f, FloorOrder, false);
+                DrawLayers(sheet, index, fx.Position, new Vector2(-mirror.x, mirror.y), 0f, FloorOrder, false);
+                return;
+            }
+
+            EffectSheet back = BackLayerOf(fx.Sheet);
+            if (back != null)
+            {
+                DrawLayers(back, index, fx.Position, mirror, 0f, BehindOrder, true);
+            }
+
+            // 공간도약의 출구와 화염 낙하의 불은 통째로 몸 뒤에 둔다. 앞에 두면 미끄러져 서거나 내리꽂히는 자세를 가린다.
+            bool isBehind = fx.Sheet == FxSheet.DimensionTearOut || fx.Sheet == FxSheet.FlamePlunge;
+            DrawLayers(sheet, index, fx.Position, mirror, 0f, isBehind ? BehindOrder : OverOrder, true);
         }
 
-        /// <summary>되풀이하는 pixelfx 효과를 시간에 맞춰 그린다. standing이 아니면 땅에 눕힌다(모래 늪).</summary>
+        /// <summary>몸을 감싸는 효과의 몸 뒤쪽 층. 앞쪽과 장수가 같다. 몸 앞에만 그리는 효과면 null.</summary>
+        private EffectSheet BackLayerOf(FxSheet sheet)
+        {
+            switch (sheet)
+            {
+                case FxSheet.PhaseShift:
+                    return phaseShiftBack;
+                case FxSheet.PhaseReturn:
+                    return phaseReturnBack;
+                case FxSheet.GateEnter:
+                    return gateEnterBack;
+                case FxSheet.GateExit:
+                    return gateExitBack;
+                case FxSheet.DemonThorns:
+                    return demonThornsBack;
+                case FxSheet.DemonAwaken:
+                    return demonAwakenBack;
+                case FxSheet.FlameLand:
+                    return flameLandBack;
+                case FxSheet.FlameErupt:
+                    return flameEruptBack;
+                case FxSheet.VenomFang:
+                    return venomFangBack;
+                default:
+                    return null;
+            }
+        }
+
+        /// <summary>되풀이하는 pixelfx 효과를 시간에 맞춰 그린다. standing이 아니면 땅에 눕힌다.</summary>
         private void DrawLooped(EffectSheet sheet, Vector2 at, float scale, bool flipped, int order, bool standing)
         {
-            int index = Mathf.FloorToInt(Time.time * sheet.FramesPerSecond) % sheet.FrameCount;
-            DrawLayers(sheet, index, at, scale, flipped, order, standing);
+            DrawLayers(sheet, LoopIndex(sheet), at, new Vector2(flipped ? -scale : scale, scale), 0f, order, standing);
         }
 
-        /// <summary>pixelfx 한 장면: 색 층은 보통으로, 빛 층은 더해서 같은 자리에 겹친다.</summary>
-        private void DrawLayers(EffectSheet sheet, int index, Raised at, float scale, bool flipped, int order, bool standing)
+        private static int LoopIndex(EffectSheet sheet)
         {
-            var mirror = new Vector2(flipped ? -scale : scale, scale);
+            return Mathf.FloorToInt(Time.time * sheet.FramesPerSecond) % sheet.FrameCount;
+        }
+
+        /// <summary>pixelfx 한 장면: 색 층은 보통으로, 빛 층은 더해서 같은 자리에 겹친다. mirror는 배율이고 음수면 뒤집는다.</summary>
+        private void DrawLayers(EffectSheet sheet, int index, Raised at, Vector2 mirror, float degrees, int order, bool standing, float alpha = 1f)
+        {
             Sprite color = sheet.ColorFrames[index];
             Sprite light = sheet.LightFrames[index];
+            Color tint = Faded(Color.white, alpha);
             if (standing)
             {
-                DrawStanding(color, at, Vector2.Scale(color.bounds.size, mirror), 0f, Color.white, order);
-                DrawStanding(light, at, Vector2.Scale(light.bounds.size, mirror), 0f, Color.white, order, additive);
+                DrawStanding(color, at, Vector2.Scale(color.bounds.size, mirror), degrees, tint, order);
+                DrawStanding(light, at, Vector2.Scale(light.bounds.size, mirror), degrees, tint, order, additive);
             }
             else
             {
-                DrawFlat(color, at.Ground, Vector2.Scale(color.bounds.size, mirror), 0f, Color.white, order);
-                DrawFlat(light, at.Ground, Vector2.Scale(light.bounds.size, mirror), 0f, Color.white, order, additive);
+                DrawOverGrass(color, at.Ground, Vector2.Scale(color.bounds.size, mirror), degrees, tint, order, onGround);
+                DrawOverGrass(light, at.Ground, Vector2.Scale(light.bounds.size, mirror), degrees, tint, order, onGroundLight);
             }
         }
 
@@ -345,35 +591,62 @@ namespace MiniPandoras.UI
                     return sandGrasp;
                 case FxSheet.SandPillar:
                     return sandPillar;
-                case FxSheet.Spike:
-                case FxSheet.EmberHit:
-                case FxSheet.DiveHit:
-                case FxSheet.Shard:
-                case FxSheet.SpaceCut:
-                case FxSheet.Gate:
-                    // 낱장 그림 효과다(FramesOf).
-                    return null;
-                default:
-                    throw new System.ArgumentOutOfRangeException(nameof(sheet), sheet, "그리는 법이 없는 효과다");
-            }
-        }
-
-        private Sprite[] FramesOf(FxSheet sheet)
-        {
-            switch (sheet)
-            {
-                case FxSheet.Spike:
-                    return spikeFrames;
-                case FxSheet.EmberHit:
-                    return emberHitFrames;
-                case FxSheet.DiveHit:
-                    return diveHitFrames;
-                case FxSheet.Shard:
-                    return shardFrames;
-                case FxSheet.SpaceCut:
-                    return spaceCutFrames;
-                case FxSheet.Gate:
-                    return gateFrames;
+                case FxSheet.SunSeal:
+                    return sunSeal;
+                case FxSheet.PhaseShift:
+                    return phaseShift;
+                case FxSheet.PhaseReturn:
+                    return phaseReturn;
+                case FxSheet.PhaseSlip:
+                    return phaseSlip;
+                case FxSheet.DimensionTearIn:
+                    return dimensionTearIn;
+                case FxSheet.DimensionTearOut:
+                    return dimensionTearOut;
+                case FxSheet.DimensionSlit:
+                    return dimensionSlit;
+                case FxSheet.DimensionSlitUp:
+                    return dimensionSlitUp;
+                case FxSheet.DimensionSlice:
+                    return dimensionSlice;
+                case FxSheet.DimensionCut:
+                    return dimensionCut;
+                case FxSheet.GateEnter:
+                    return gateEnter;
+                case FxSheet.GateExit:
+                    return gateExit;
+                case FxSheet.SnakeStrike:
+                    return snakeStrike;
+                case FxSheet.SnakePool:
+                    return snakePool;
+                case FxSheet.VenomFang:
+                    return venomFang;
+                case FxSheet.SnakeNip:
+                    return snakeNip;
+                case FxSheet.DemonThorns:
+                    return demonThorns;
+                case FxSheet.DemonThorn:
+                    return demonThorn;
+                case FxSheet.DemonThornB:
+                    return demonThornB;
+                case FxSheet.DemonCrack:
+                    return demonCrack;
+                case FxSheet.DemonGrasp:
+                    return demonGrasp;
+                case FxSheet.DemonAwaken:
+                    return demonAwaken;
+                case FxSheet.FlameFlare:
+                    return flameFlare;
+                case FxSheet.FlameBurst:
+                    return flameBurst;
+                case FxSheet.FlameKick:
+                    return flameKick;
+                case FxSheet.FlamePlunge:
+                    return flamePlunge;
+                case FxSheet.FlameLand:
+                    return flameLand;
+                case FxSheet.FlameErupt:
+                    return flameErupt;
                 default:
                     throw new System.ArgumentOutOfRangeException(nameof(sheet), sheet, "그리는 법이 없는 효과다");
             }
@@ -384,8 +657,8 @@ namespace MiniPandoras.UI
             foreach (Ghost g in ghosts)
             {
                 float fade = 1f - g.Frame / (float)Ghost.Duration;
-                Vector2 size = g.Sprite.bounds.size;
-                DrawStanding(g.Sprite, g.Position, new Vector2(g.Flipped ? -size.x : size.x, size.y), 0f, Faded(g.Tint, GhostAlpha * fade), WingOrder, silhouette);
+                Vector2 size = g.Sprite.bounds.size * CharacterBody.FigureScale;
+                DrawStanding(g.Sprite, g.Position, new Vector2(g.Flipped ? -size.x : size.x, size.y), 0f, Faded(g.Tint, GhostAlpha * fade), BehindOrder, silhouette);
             }
         }
 
@@ -395,7 +668,13 @@ namespace MiniPandoras.UI
             {
                 if (w.Skill.Look == SkillLook.Sand)
                 {
-                    DrawLooped(sandWave, w.Front, w.Width / SandWaveHeight, w.Direction.x < 0f, OverOrder, true);
+                    DrawSandWave(w);
+                    continue;
+                }
+
+                if (w.Skill.Look == SkillLook.Snake)
+                {
+                    DrawSnakeShadow(w);
                     continue;
                 }
 
@@ -406,14 +685,76 @@ namespace MiniPandoras.UI
             }
         }
 
+        /// <summary>물마루 석 줄이 폭을 채운다. 줄마다 물결이 어긋나 한 장으로 보이지 않는다.</summary>
+        private void DrawSandWave(Wave w)
+        {
+            var across = new Vector2(-w.Direction.y, w.Direction.x);
+            var mirror = new Vector2(w.Direction.x < 0f ? -1f : 1f, 1f);
+            // 물결 꼬리가 미는 사람을 덮지 않게, 앞쪽에서 피어오른 뒤 밀려 나간다.
+            Vector2 crest = w.Front + w.Direction * Mathf.Max(0f, SandWaveTail - w.Travelled);
+            float alpha = Mathf.Min(Mathf.Clamp01(w.Travelled / SandWaveTail), Mathf.Clamp01((w.Length - w.Travelled) / (w.Length * 0.2f)));
+            for (int row = -1; row <= 1; row++)
+            {
+                int index = (LoopIndex(sandWave) + (row + 1) * 3) % sandWave.FrameCount;
+                Vector2 feet = FieldCombat.Up(crest + across * (row * SandWaveRowSpacing), -8f);
+                DrawLayers(sandWave, index, feet, mirror, 0f, OverOrder, true, alpha);
+            }
+        }
+
+        /// <summary>
+        /// 땅을 기는 뱀. 머리가 지나간 굽이진 길을 마디들이 그대로 따라간다. 그림을 돌리지 않고 마디를 이어서, 어느 쪽으로 기어도 점이 흐트러지지 않는다.
+        /// </summary>
+        private void DrawSnakeShadow(Wave w)
+        {
+            float neck = w.Travelled - SnakeHeadLength;
+            if (neck <= 0f)
+            {
+                return;
+            }
+
+            float sink = Mathf.InverseLerp(SnakeSinkFrom, 1f, w.Travelled / w.Length);
+            int joints = Mathf.CeilToInt(SnakeJoints * (1f - sink));
+            for (int k = 0; k < joints; k++)
+            {
+                float along = neck - k * SnakeJointSpacing;
+                if (along <= 0f)
+                {
+                    break;
+                }
+
+                // 목은 조금 가늘고, 몸통 가운데부터 꼬리로 갈수록 가늘어진다.
+                float body = k / (float)joints;
+                int thickness = Mathf.RoundToInt((SnakeThicknesses - 1) * Mathf.Min(0.75f + k * 0.08f, Mathf.Clamp01((1f - body) * 1.7f)));
+                Vector2 at = OnSnakeTrack(w, along);
+                DrawLayers(snakeBodyEdge, thickness, at, Vector2.one, 0f, OverOrder, true);
+                DrawLayers(snakeBody, thickness + (k / SnakeBandJoints % 2 == 0 ? 0 : SnakeThicknesses), at, Vector2.one, 0f, OverOrder + 1, true);
+            }
+
+            bool isSideways = Mathf.Abs(w.Direction.x) > Mathf.Abs(w.Direction.y) * 0.6f;
+            EffectSheet head = isSideways ? snakeHead : w.Direction.y < 0f ? snakeHeadFront : snakeHeadBack;
+            DrawLayers(head, LoopIndex(head), OnSnakeTrack(w, neck), new Vector2(isSideways && w.Direction.x < 0f ? -1f : 1f, 1f), 0f, OverOrder + 2, true);
+        }
+
+        /// <summary>뱀이 지나는 길에서 나온 곳부터 along만큼 간 땅 자리.</summary>
+        private static Vector2 OnSnakeTrack(Wave w, float along)
+        {
+            var across = new Vector2(-w.Direction.y, w.Direction.x);
+            float sway = Mathf.Sin(along / SnakeSwayLength * Mathf.PI * 2f) * SnakeSway * Mathf.Min(1f, along);
+            return FieldCombat.Up(w.Origin, -8f) + w.Direction * along + across * sway;
+        }
+
         private void DrawShots(List<Shot> shots)
         {
             foreach (Shot s in shots)
             {
                 if (s.Skill.Look == SkillLook.Flame)
                 {
-                    Sprite ball = emberBallFrames[Mathf.FloorToInt(Time.time * FlameFramesPerSecond) % emberBallFrames.Length];
-                    DrawStanding(ball, s.Spot, ball.bounds.size, Mathf.Atan2(s.Velocity.y, s.Velocity.x) * Mathf.Rad2Deg, Color.white, OverOrder);
+                    if (s.Travelled > BoltLeavesHand)
+                    {
+                        var mirror = new Vector2(1f, s.Velocity.x < 0f ? -1f : 1f);
+                        DrawLayers(flameBolt, LoopIndex(flameBolt), new Raised(s.Spot.Ground, SkillShapes.HandHeight), mirror, Mathf.Atan2(s.Velocity.y, s.Velocity.x) * Mathf.Rad2Deg, OverOrder, true);
+                    }
+
                     continue;
                 }
 
@@ -483,7 +824,7 @@ namespace MiniPandoras.UI
                 }
 
                 Vector2 left = e.Position + new Vector2(-width / 2f, 0f);
-                float height = Pixels(e.Body.Sheet.Size.y + 4f - 1f);
+                float height = Pixels(e.Body.ShownHeight + 4f - 1f);
                 DrawStanding(pixel, new Raised(left + new Vector2(width / 2f, 0f), height), new Vector2(width + Pixels(2f), Pixels(4f)), 0f, BarBack, OverOrder);
                 float ratio = e.Hp / (float)e.MaxHp;
                 float filled = Pixels(Mathf.Round(18f * ratio));
@@ -519,15 +860,21 @@ namespace MiniPandoras.UI
         // ── 렌더러 꺼내 쓰기 ─────────────────────────────────────
 
         /// <summary>땅에 붙는 효과: 바닥에 누워 그린다. degrees는 땅 위에서 돌린 각도다.</summary>
-        private void DrawFlat(Sprite sprite, Vector2 ground, Vector2 size, float degrees, Color color, int order, Material material = null)
+        private void DrawFlat(Sprite sprite, Vector2 ground, Vector2 size, float degrees, Color color, int order)
         {
-            Place(NextSprite(sprite, color, order, material), (Vector3)ground + GroundLift, Quaternion.Euler(0f, 0f, degrees), size);
+            Place(NextSprite(sprite, color, order, unlit), (Vector3)ground + GroundLift + Ground.LiftAt(ground), Quaternion.Euler(0f, 0f, degrees), size);
+        }
+
+        /// <summary>풀잎 위로 띄운 바닥 그림. 선 인물의 발은 덮지 않는다.</summary>
+        private void DrawOverGrass(Sprite sprite, Vector2 ground, Vector2 size, float degrees, Color color, int order, Material material)
+        {
+            Place(NextSprite(sprite, color, order, material), (Vector3)ground + GrassLift + Ground.LiftAt(ground), Quaternion.Euler(0f, 0f, degrees), size);
         }
 
         /// <summary>몸 높이에 뜨는 효과: 땅 자리에서 세운 판을 따라 높이만큼 올라간 곳에 세워 그린다. degrees는 세운 판 안에서 돌린 각도다.</summary>
         private void DrawStanding(Sprite sprite, Raised at, Vector2 size, float degrees, Color color, int order, Material material = null)
         {
-            Place(NextSprite(sprite, color, order, material), at.World + TowardCamera, Upright.Stand * Quaternion.Euler(0f, 0f, degrees), size);
+            Place(NextSprite(sprite, color, order, material), at.World + (order == BehindOrder ? BehindBody : TowardCamera), Upright.Stand * Quaternion.Euler(0f, 0f, degrees), size);
         }
 
         private static void Place(SpriteRenderer renderer, Vector3 position, Quaternion rotation, Vector2 size)
@@ -537,10 +884,10 @@ namespace MiniPandoras.UI
             renderer.transform.localScale = new Vector3(size.x / native.x, size.y / native.y, 1f);
         }
 
-        /// <summary>움켜쥐는 불길의 한 점(2D 규칙대로 가슴 높이가 더해진 자리)을 땅 자리와 가슴 높이로 나눈다.</summary>
+        /// <summary>검은 손의 한 점(2D 규칙대로 가슴 높이가 더해진 자리)을 땅 자리와 그리는 높이로 나눈다.</summary>
         private static Raised AtGrabHeight(Vector2 flat)
         {
-            return new Raised(flat - new Vector2(0f, GrabHeight), GrabHeight);
+            return new Raised(flat - new Vector2(0f, GrabHeight), SkillShapes.HandHeight);
         }
 
         private SpriteRenderer NextSprite(Sprite sprite, Color color, int order, Material material)
@@ -565,10 +912,11 @@ namespace MiniPandoras.UI
         /// <summary>땅에 그린 타원(또는 그 일부)의 테두리. 각도는 라디안이고 북쪽이 +y다.</summary>
         private void DrawGroundEllipse(Vector2 center, float radiusX, float radiusY, float from, float to, Color color, float width, int order)
         {
+            Vector3 lift = GroundLift + Ground.LiftAt(center);
             for (int i = 0; i <= EllipseSegments; i++)
             {
                 float angle = Mathf.Lerp(from, to, i / (float)EllipseSegments);
-                points[i] = new Vector3(center.x + Mathf.Cos(angle) * radiusX, center.y + Mathf.Sin(angle) * radiusY, 0f) + GroundLift;
+                points[i] = new Vector3(center.x + Mathf.Cos(angle) * radiusX, center.y + Mathf.Sin(angle) * radiusY, 0f) + lift;
             }
 
             DrawLine(color, width, order);

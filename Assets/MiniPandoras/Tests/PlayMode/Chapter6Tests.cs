@@ -36,7 +36,7 @@ namespace MiniPandoras.Tests
         [UnityTest]
         public IEnumerator RelivesDielsDaysInTheNewWave()
         {
-            var cutIn = Object.FindFirstObjectByType<CutInView>(FindObjectsInactive.Include);
+            var cutIn = Object.FindAnyObjectByType<CutInView>(FindObjectsInactive.Include);
             var shots = new List<string>();
             // 뱀열차 객실(창밖 풍경이 흐르는 컷인) → 뉴웨이브 호의 침실에서 깨어난 소년 디엘.
             yield return story.Until(() =>
@@ -47,7 +47,7 @@ namespace MiniPandoras.Tests
             Assert.That(shots, Is.EqualTo(new[] { "trainWindow" }), "뱀열차 객실 컷인에서 시작한다");
             Assert.That(story.Session.State.Party, Is.EqualTo(new[] { "dielYoung" }), "기억 속에서는 소년 디엘이다");
             Assert.That(story.Mover.Character.Sheet.Id, Is.EqualTo("dielChild"), "조종하는 몸이 소년 디엘 모습이다");
-            Assert.That(Object.FindFirstObjectByType<MemoryTint>().Strength, Is.EqualTo(1f), "회상 색이 켜져 있다");
+            Assert.That(Object.FindAnyObjectByType<MemoryTint>().Strength, Is.EqualTo(1f), "회상 색이 켜져 있다");
 
             // 선실을 나와 갑판을 걸으면 버디가 순간이동으로 불쑥 나타난다. 그다음 선원 셋과 이야기한다.
             Assert.That(story.Director.Actors.HasActor("buddy"), Is.False, "버디는 처음엔 보이지 않는다");
@@ -148,7 +148,7 @@ namespace MiniPandoras.Tests
             // 공터의 케이트에게 붙잡힐 뻔하지만 싸우지 않는다. 라르고의 모래바람 뒤 루완이 사라진다.
             bool sandBlew = false;
             yield return story.StandOn(new Vector2Int(21, 4));
-            var sandStorm = Object.FindFirstObjectByType<SandStormView>();
+            var sandStorm = Object.FindAnyObjectByType<SandStormView>();
             yield return story.Until(() =>
             {
                 Assert.That(story.Combat.Encounters.InEncounter, Is.False, "케이트와 싸우지 않는다");
@@ -162,7 +162,7 @@ namespace MiniPandoras.Tests
             // 7장이 뱀열차 종착역에서 이어진다. 회상이 끝나 주인공 모습으로 돌아온다.
             yield return story.UntilExploring("station", "7장 종착역");
             Assert.That(story.Mover.Character.Sheet.Id, Is.EqualTo("hero"), "주인공 모습으로 돌아온다");
-            Assert.That(Object.FindFirstObjectByType<MemoryTint>().Strength, Is.EqualTo(0f), "회상 색이 꺼진다");
+            Assert.That(Object.FindAnyObjectByType<MemoryTint>().Strength, Is.EqualTo(0f), "회상 색이 꺼진다");
         }
 
         private static void Track(CutInView cutIn, List<string> shots)

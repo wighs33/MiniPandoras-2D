@@ -36,7 +36,6 @@ namespace MiniPandoras.Combat
         private const int SanctuaryFxFrames = 146;
         private const int AscendFxFrames = 74;
         // 가시 그림은 반지름이 이만할 때 제 크기다.
-        private const float SpikeNativeRadius = 20f;
         internal const string DarkHandSkill = "darkHand";
         // 뻗은 손이 돌아오거나 주인공을 끌어오는 데 걸리는 프레임.
         private const int DarkHandFrames = 40;
@@ -273,7 +272,7 @@ namespace MiniPandoras.Combat
             Vector2 center = telegraph.Center;
             if (telegraph.Look == BlastLook.Spikes)
             {
-                combat.Effects.AddSpriteFx(FxSheet.Spike, center, SkillShapes.SpikeFxFrames, telegraph.Radius / Pixels(SpikeNativeRadius));
+                combat.SkillShapes.RaiseThorns(center, telegraph.Radius);
             }
             else if (telegraph.Look == BlastLook.Holy)
             {

@@ -30,6 +30,8 @@ namespace MiniPandoras.Editor.WebGame
         private const int DecalSortingOrder = -98;
         // 바닥 장식을 바닥 그림에서 이만큼(칸) 띄운다. 같은 높이면 깊이가 겹쳐 둘이 번갈아 깜빡인다.
         private const float DecalLift = 0.01f;
+        // 불꽃을 세워 둔 소품보다 이만큼(칸) 앞에 둔다.
+        private const float FlameLead = 0.03f;
         // 벽면에 건 것(벽 횃불·걸어 둔 그림)은 벽면에 묻히지 않게 카메라 쪽으로 이만큼(칸) 낸다.
         internal static readonly Vector3 OffFace = Upright.Stand * Vector3.back * 0.04f;
         private const float ArtPixelsPerTile = MapCoordinates.LogicalPixelsPerTile * WebGameImporter.ArtScale;
@@ -95,64 +97,72 @@ namespace MiniPandoras.Editor.WebGame
             string redrawnGround = redrawnFolder + "/ground.png";
             bool redrawn = File.Exists(redrawnGround);
             string groundPath = redrawn ? redrawnGround : folder + "/ground.png";
-            MapRelief relief = MapRelief.Load(redrawnFolder);
-            UprightModels models = UprightModels.Load(redrawnFolder);
+            MapTerrain terrain = MapTerrain.Load(redrawnFolder);
+            MapRelief relief = terrain != null ? MapRelief.On(terrain) : MapRelief.Load(redrawnFolder);
+            var normalMaps = MapNormalMaps.Load(redrawnFolder, data);
+            UprightModels models = UprightModels.Load(redrawnFolder, normalMaps);
 
             var root = new GameObject("Map_" + data.id);
             try
             {
                 MapBelowBuilder.Add(root.transform, data, redrawnFolder);
-                if (models.HasGround)
+                if (terrain != null)
+                {
+                    terrain.AddGround(root.transform);
+                }
+                else if (models.HasGround)
                 {
                     models.AddGround(root.transform);
                 }
                 else if (relief.IsFlat)
                 {
-                    AddGround(root.transform, WebGameImporter.ImportSprite(groundPath, new Vector2(0f, 1f), 8192, FilterMode.Bilinear));
-                    AddDecals(root.transform, redrawnFolder, Array.FindAll(data.decals, decal => IsShared(decal.look)));
+                    AddGround(root.transform, WebGameImporter.ImportSprite(groundPath, new Vector2(0f, 1f), 8192, FilterMode.Bilinear), normalMaps);
+                    AddDecals(root.transform, redrawnFolder, Array.FindAll(data.decals, decal => IsShared(decal.look)), normalMaps);
                 }
 
                 PropData[] placed = PlacedProps(data, designed, redrawnFolder);
-                AddProps(root.transform, Array.FindAll(placed, prop => IsShared(prop.look)), context.Props, redrawn ? context.RedrawnProps : null, relief);
+                AddProps(root.transform, Array.FindAll(placed, prop => IsShared(prop.look)), context.Props, redrawn ? context.RedrawnProps : null, relief, normalMaps);
                 if (!data.indoors && !models.HasGround)
                 {
                     // 실내 바닥의 초록(모자이크·양탄자)과 조각의 이끼에 풀이 돋지 않게 한다.
-                    MapFoliageBuilder.AddLawn(root.transform, data.id, groundPath, PlantBases(placed), relief);
+                    MapFoliageBuilder.AddLawn(root.transform, data.id, groundPath, redrawnFolder + "/lawn.png", PlantBases(placed), relief, normalMaps, terrain != null);
                 }
 
                 Transform uprights = WebGameImporter.Child(root.transform, "Uprights");
+                var flames = new List<TileAnimator.Flame>();
                 if (designed)
                 {
-                    AddUprights(uprights, redrawnFolder, Array.FindAll(data.uprights, upright => IsShared(upright.look)), relief, models);
+                    AddUprights(uprights, redrawnFolder, Array.FindAll(data.uprights, upright => IsShared(upright.look)), relief, models, normalMaps, flames);
                 }
                 else if (redrawn && File.Exists(redrawnFolder + "/uprights.json"))
                 {
-                    AddUprights(uprights, redrawnFolder, WebGameImporter.ReadJson<UprightList>(redrawnFolder + "/uprights.json").uprights, relief, models);
-                    AddUprights(uprights, folder, Array.FindAll(data.uprights, upright => !string.IsNullOrEmpty(upright.gate)), relief, models);
+                    AddUprights(uprights, redrawnFolder, WebGameImporter.ReadJson<UprightList>(redrawnFolder + "/uprights.json").uprights, relief, models, normalMaps);
+                    AddUprights(uprights, folder, Array.FindAll(data.uprights, upright => !string.IsNullOrEmpty(upright.gate)), relief, models, normalMaps);
                 }
                 else
                 {
-                    AddUprights(uprights, folder, data.uprights, relief, models);
+                    AddUprights(uprights, folder, data.uprights, relief, models, normalMaps);
                 }
 
                 MapLogicBuilder.AddCollision(root.transform, data.collision, data.collisionPerTile, context.Solid);
-                Dictionary<string, Transform> looks = AddLooks(root.transform, redrawnFolder, data, context, relief, models);
+                Dictionary<string, Transform> looks = AddLooks(root.transform, redrawnFolder, data, context, relief, models, normalMaps);
                 if (!relief.IsFlat)
                 {
-                    MapReliefBuilder.AddGround(root.transform, data, relief, groundPath, redrawnFolder, looks);
+                    MapReliefBuilder.AddGround(root.transform, data, relief, groundPath, redrawnFolder, looks, normalMaps);
                 }
 
-                if (!data.indoors && !models.HasGround && data.below.Length == 0 && string.IsNullOrEmpty(data.background))
+                if (!data.indoors && !models.HasGround && terrain == null && data.below.Length == 0 && string.IsNullOrEmpty(data.background))
                 {
-                    MapSkirtBuilder.Add(root.transform, data, relief, GroundOf(root.transform));
+                    MapSkirtBuilder.Add(root.transform, data, relief, GroundOf(root.transform), normalMaps);
                 }
 
                 OccluderBuilder.Add(root.transform);
                 MapLogicBuilder.AddPortals(root.transform, data);
+                MapLogicBuilder.AddLedges(root.transform, data);
                 Light[] lights = MapEffectsBuilder.AddLights(root.transform, data, looks, relief, out TileAnimator.FlickerLight[] flickers);
-                MapEffectsBuilder.AddAnimatedTiles(root.transform, data, looks, relief, context.Glint, context.Flames, flickers);
+                MapEffectsBuilder.AddAnimatedTiles(root.transform, data, looks, relief, context.Glint, context.Flames, flames, flickers);
                 var map = root.AddComponent<GameMap>();
-                MapLogicBuilder.FillMap(map, data, lights, looks);
+                MapLogicBuilder.FillMap(map, data, lights, looks, terrain);
                 MinimapBaker.Bake(map);
 
                 Directory.CreateDirectory(PrefabFolder);
@@ -175,15 +185,16 @@ namespace MiniPandoras.Editor.WebGame
             return Array.Find(root.GetComponentsInChildren<Renderer>(true), renderer => renderer.name == "Ground");
         }
 
-        private static void AddGround(Transform root, Sprite ground)
+        private static void AddGround(Transform root, Sprite ground, MapNormalMaps normalMaps)
         {
             var renderer = WebGameImporter.Child(root, "Ground").gameObject.AddComponent<SpriteRenderer>();
             renderer.sprite = ground;
             FieldSprites.LieAsGround(renderer);
+            normalMaps.Apply(renderer);
         }
 
         /// <summary>바닥 위에 까는 그림(집터). 인물·소품보다 늘 아래라 앞뒤를 가르지 않는다. 그림 왼쪽 위를 그림 px 자리(left, top)에 둔다.</summary>
-        private static void AddDecals(Transform root, string folder, DecalData[] decals)
+        private static void AddDecals(Transform root, string folder, DecalData[] decals, MapNormalMaps normalMaps)
         {
             Transform parent = WebGameImporter.Child(root, "Decals");
             foreach (DecalData decal in decals)
@@ -194,6 +205,7 @@ namespace MiniPandoras.Editor.WebGame
                 renderer.sprite = WebGameImporter.ImportSprite($"{folder}/{decal.image}.png", new Vector2(0f, 1f), 4096, FilterMode.Bilinear);
                 renderer.sortingOrder = DecalSortingOrder;
                 FieldSprites.LieOnGround(renderer);
+                normalMaps.Apply(renderer);
             }
         }
 
@@ -214,7 +226,8 @@ namespace MiniPandoras.Editor.WebGame
         }
 
         /// <summary>소품을 칸에 세운다. 다시 그린 맵이면 다시 그린 소품을 쓰고, 여러 벌이면 칸마다 정해진 벌을 고른다.</summary>
-        private static void AddProps(Transform root, PropData[] placed, Dictionary<string, Sprite[]> props, Dictionary<string, Sprite[]> redrawnProps, MapRelief relief)
+        private static void AddProps(Transform root, PropData[] placed, Dictionary<string, Sprite[]> props, Dictionary<string, Sprite[]> redrawnProps, MapRelief relief,
+            MapNormalMaps normalMaps)
         {
             Transform parent = WebGameImporter.Child(root, "Props");
             foreach (PropData prop in placed)
@@ -225,7 +238,7 @@ namespace MiniPandoras.Editor.WebGame
                 {
                     // 잎 덩어리가 해를 받는 코드 나무.
                     child.localRotation = Upright.Stand;
-                    MapFoliageBuilder.AddTree(child, prop.id, Variant(prop.x, prop.y, 5));
+                    MapFoliageBuilder.AddTree(child, prop.id, Variant(prop.x, prop.y, 5), normalMaps);
                     continue;
                 }
 
@@ -233,6 +246,7 @@ namespace MiniPandoras.Editor.WebGame
                 Sprite[] choices = redrawnProps != null && redrawnProps.TryGetValue(prop.id, out Sprite[] redrawn) ? redrawn : props[prop.id];
                 renderer.sprite = choices[Variant(prop.x, prop.y, choices.Length)];
                 FieldSprites.StandUp(renderer);
+                normalMaps.Apply(renderer);
             }
         }
 
@@ -255,7 +269,8 @@ namespace MiniPandoras.Editor.WebGame
         /// 모습(layout.py look)마다 그 모습일 때만 있는 집터·소품·세운 것·충돌을 한 묶음(Looks/모습 이름)에 넣는다.
         /// 맵을 열 때 GameMap이 이야기가 고른 묶음 하나만 켠다. 그 모습의 빛도 이 묶음 아래에 둔다(AddLights).
         /// </summary>
-        private static Dictionary<string, Transform> AddLooks(Transform root, string folder, MapData data, MapImportContext context, MapRelief relief, UprightModels models)
+        private static Dictionary<string, Transform> AddLooks(Transform root, string folder, MapData data, MapImportContext context, MapRelief relief, UprightModels models,
+            MapNormalMaps normalMaps)
         {
             var looks = new Dictionary<string, Transform>();
             if (data.looks.Length == 0)
@@ -270,11 +285,11 @@ namespace MiniPandoras.Editor.WebGame
                 if (relief.IsFlat)
                 {
                     // 높이가 있는 맵은 장식을 바닥 그림에 겹쳐 굽는다(MapReliefBuilder).
-                    AddDecals(lookRoot, folder, Array.FindAll(data.decals, decal => decal.look == look.name));
+                    AddDecals(lookRoot, folder, Array.FindAll(data.decals, decal => decal.look == look.name), normalMaps);
                 }
 
-                AddProps(lookRoot, Array.FindAll(data.props, prop => prop.look == look.name), context.Props, context.RedrawnProps, relief);
-                AddUprights(WebGameImporter.Child(lookRoot, "Uprights"), folder, Array.FindAll(data.uprights, upright => upright.look == look.name), relief, models);
+                AddProps(lookRoot, Array.FindAll(data.props, prop => prop.look == look.name), context.Props, context.RedrawnProps, relief, normalMaps);
+                AddUprights(WebGameImporter.Child(lookRoot, "Uprights"), folder, Array.FindAll(data.uprights, upright => upright.look == look.name), relief, models, normalMaps);
                 MapLogicBuilder.AddCollision(lookRoot, look.collision, data.collisionPerTile, context.Solid);
                 // 프리팹에서는 처음(기본) 모습만 켜 둔다. 맵을 열 때 GameMap.ShowLook이 다시 고른다.
                 lookRoot.gameObject.SetActive(looks.Count == 0);
@@ -295,7 +310,8 @@ namespace MiniPandoras.Editor.WebGame
         /// 앞뒤를 가리는 기준점(피벗)은 웹게임이 정렬에 쓰는 y(foot − 1)보다 반 px 위에 둔다. 그림 아래 끝과 다를 수 있다.
         /// 웹게임은 같은 줄에 선 인물을 세운 것보다 나중에(앞에) 그리므로, 같은 값이 되지 않게 세운 것을 살짝 뒤로 뺀다.
         /// </summary>
-        private static void AddUprights(Transform parent, string folder, UprightData[] uprights, MapRelief relief, UprightModels models)
+        private static void AddUprights(Transform parent, string folder, UprightData[] uprights, MapRelief relief, UprightModels models, MapNormalMaps normalMaps,
+            List<TileAnimator.Flame> flames = null)
         {
             foreach (UprightData upright in uprights)
             {
@@ -312,7 +328,28 @@ namespace MiniPandoras.Editor.WebGame
                 var renderer = child.gameObject.AddComponent<SpriteRenderer>();
                 renderer.sprite = sprite;
                 FieldSprites.StandUpWall(renderer);
+                normalMaps.Apply(renderer);
+                if (!string.IsNullOrEmpty(upright.flame))
+                {
+                    flames.Add(AddFlame(child, folder, upright));
+                }
             }
+        }
+
+        /// <summary>소품 위에서 타는 불. 소품과 크기가 같은 그림이라 같은 자리에 조금 앞으로 겹친다.</summary>
+        private static TileAnimator.Flame AddFlame(Transform prop, string folder, UprightData upright)
+        {
+            var shapes = new List<Sprite>();
+            for (string path; File.Exists(path = $"{folder}/{upright.flame}_{shapes.Count}.png");)
+            {
+                shapes.Add(UprightSprite(path, upright.top, SortFoot(upright.foot)));
+            }
+
+            Transform child = WebGameImporter.Child(prop, "Flame");
+            child.localPosition = Vector3.back * FlameLead;
+            var renderer = child.gameObject.AddComponent<SpriteRenderer>();
+            renderer.sprite = shapes[0];
+            return new TileAnimator.Flame(renderer, shapes.ToArray(), upright.left);
         }
 
         /// <summary>칸마다 정해진 소품 벌. 다시 들여와도 같은 칸에는 같은 나무가 선다(Tools/PixelGen/preview_map.py와 같은 규칙).</summary>

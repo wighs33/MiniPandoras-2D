@@ -35,7 +35,7 @@ namespace MiniPandoras.World
         {
             var emit = new ParticleSystem.EmitParams
             {
-                position = Upright.Above(position - new Vector2(0f, TypicalHeight), TypicalHeight),
+                position = new Raised(position - new Vector2(0f, TypicalHeight), TypicalHeight).World,
                 velocity = Upright.Stand * (Vector3)(velocityPixelsPerFrame * PixelsPerFrameToUnitsPerSecond),
                 startLifetime = lifeFrames / 60f,
                 startColor = color,

@@ -62,14 +62,14 @@ namespace MiniPandoras.Tests
             yield return Walk("up", "treeLibrary", "giantTree", "treeCrown");
 
             // 나리온 정거장: 여섯이 차례로 등에 오르면 날아오른다.
-            var nari = Object.FindFirstObjectByType<GiantBird>();
+            var nari = Object.FindAnyObjectByType<GiantBird>();
             Assert.That(nari, Is.Not.Null, "꼭대기 정거장에 나리온이 앉아 있다");
             yield return story.StandOn(story.Director.Field.Point("top") + Vector2Int.up);
             yield return story.Until(() => nari.Flying, 120f, "여섯이 다 타면 나리온이 날아오른다");
             Assert.That(nari.Riders, Is.EqualTo(6));
             Assert.That(story.Director.Actors.Actor("hero").IsVisible, Is.False, "주인공도 나리온 등에 올랐다");
 
-            var cutIn = Object.FindFirstObjectByType<CutInView>(FindObjectsInactive.Include);
+            var cutIn = Object.FindAnyObjectByType<CutInView>(FindObjectsInactive.Include);
             yield return story.Until(() => IsShowing(cutIn, "skyRide"), 30f, "하늘길 컷인");
 
             // 다른 곳에서(에라드의 탑, 뱀성 옥상, 밤바다)를 지나 2부 엔딩.
@@ -95,7 +95,7 @@ namespace MiniPandoras.Tests
             {
                 Assert.That(Time.realtimeSinceStartup, Is.LessThan(realEnd), "엔딩을 넘기면 타이틀로 돌아간다");
                 yield return null;
-                title = Object.FindFirstObjectByType<TitleView>();
+                title = Object.FindAnyObjectByType<TitleView>();
             }
 
             Assert.That(title.transform.Find("Screen/Safe Area/Logo/Cleared").gameObject.activeSelf, Is.True, "타이틀에 「CHAPTER 2 클리어」가 뜬다");

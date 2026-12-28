@@ -12,6 +12,10 @@ namespace MiniPandoras.Dialogue
     /// </summary>
     public sealed class Conversation : MonoBehaviour
     {
+        // 이야기가 낸 대사(Asked) 대신 차례로 보일 대사들. 보통은 그 대사 하나다.
+        private IReadOnlyList<DialogueLine> versions = Array.Empty<DialogueLine>();
+        private int shownVersion;
+        private IReadOnlyList<string> openOptions;
         private bool waitingForReader;
         private int pickedOption = -1;
         private string submittedName;
@@ -42,13 +46,70 @@ namespace MiniPandoras.Dialogue
         /// <summary>선택지나 이름 입력처럼 플레이어가 직접 답해야 하는 것을 기다리는 중. 이때는 건너뛰기가 멈춘다.</summary>
         public bool AwaitsPlayer { get; private set; }
 
+        /// <summary>이야기가 마지막으로 낸 대사. <see cref="Rewrite"/>가 바꾸기 전의 것이다.</summary>
+        public DialogueLine Asked { get; private set; }
+
+        /// <summary>선택지를 띄우고 고르기를 기다리는 중.</summary>
+        public bool IsChoosing => openOptions != null;
+
+        /// <summary>
+        /// 대사를 내기 직전에 바꾸는 자리. 그 대사 대신 차례로 보일 대사들(하나 이상)을 돌려준다. 개발자 모드만 쓰고, 비어 있으면 대사가 그대로 나온다.
+        /// </summary>
+        public Func<DialogueLine, IReadOnlyList<DialogueLine>> Rewrite { get; set; }
+
         public IEnumerator Say(DialogueLine line)
         {
+            openOptions = null;
+            Asked = line;
+            versions = Rewritten(line);
+            for (shownVersion = 0; shownVersion < versions.Count; shownVersion++)
+            {
+                waitingForReader = true;
+                ShowVersion();
+                yield return WaitForReader();
+                CloseLine();
+            }
+        }
+
+        /// <summary><see cref="Rewrite"/>가 돌려줄 것이 바뀌었으니 떠 있는 대사를 다시 정한다. 달라진 것이 없으면 그대로 둔다.</summary>
+        public void Refresh()
+        {
+            if (!IsShowingLine)
+            {
+                return;
+            }
+
+            DialogueLine before = versions[shownVersion];
+            versions = Rewritten(Asked);
+            shownVersion = Mathf.Min(shownVersion, versions.Count - 1);
+            DialogueLine now = versions[shownVersion];
+            if (now.Text == before.Text && now.Style == before.Style && now.SpeakerId == before.SpeakerId)
+            {
+                return;
+            }
+
+            ShowVersion();
+            if (IsChoosing)
+            {
+                ChoicesShown?.Invoke(openOptions);
+            }
+        }
+
+        private IReadOnlyList<DialogueLine> Rewritten(DialogueLine line)
+        {
+            return Rewrite != null ? Rewrite(line) : new[] { line };
+        }
+
+        private void ShowVersion()
+        {
+            DialogueLine line = versions[shownVersion];
             IsShowingLine = true;
             Speaker = line.SpeakerId;
-            waitingForReader = true;
             LineShown?.Invoke(line);
-            yield return WaitForReader();
+        }
+
+        private void CloseLine()
+        {
             IsShowingLine = false;
             Speaker = null;
             LineClosed?.Invoke();
@@ -57,11 +118,14 @@ namespace MiniPandoras.Dialogue
         /// <summary>질문 대사와 함께 선택지를 띄우고, 고른 번호(0부터)를 돌려준다.</summary>
         public IEnumerator Choose(DialogueLine question, IReadOnlyList<string> options, Action<int> chosen)
         {
-            IsShowingLine = true;
-            Speaker = question.SpeakerId;
+            // 질문 앞뒤에는 대사를 더하지 않는다(개발자 모드가 막는다). 바꾼 질문 하나만 보인다.
+            Asked = question;
+            versions = Rewritten(question);
+            shownVersion = 0;
+            openOptions = options;
             AwaitsPlayer = true;
             pickedOption = -1;
-            LineShown?.Invoke(question);
+            ShowVersion();
             ChoicesShown?.Invoke(options);
             while (pickedOption < 0)
             {
@@ -69,9 +133,8 @@ namespace MiniPandoras.Dialogue
             }
 
             AwaitsPlayer = false;
-            IsShowingLine = false;
-            Speaker = null;
-            LineClosed?.Invoke();
+            openOptions = null;
+            CloseLine();
             chosen(pickedOption);
         }
 

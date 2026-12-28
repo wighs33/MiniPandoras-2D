@@ -39,7 +39,8 @@ namespace MiniPandoras.Field
             RemoveObject(id);
             var root = new GameObject("Object " + id);
             root.transform.SetParent(exploration.MapTravel.CurrentMap.transform, false);
-            root.transform.position = MapCoordinates.CellFoot(cell);
+            Vector2 foot = MapCoordinates.CellFoot(cell);
+            root.transform.position = (Vector3)foot + Ground.LiftAt(foot);
             var image = new GameObject("Image").AddComponent<SpriteRenderer>();
             image.transform.SetParent(root.transform, false);
             image.sprite = sprite;

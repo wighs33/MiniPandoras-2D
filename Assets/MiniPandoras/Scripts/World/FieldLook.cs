@@ -16,7 +16,7 @@ namespace MiniPandoras.World
     {
         public const float Priority = 0f;
 
-        // 거리 흐림: 초점(주인공)에서 3칸 뒤부터 흐려지기 시작해 20칸 뒤에서 가장 흐리다.
+        // 거리 흐림: 초점(주인공)에서 3칸 뒤부터 흐려지기 시작해 20칸 뒤에서 가장 흐리다. 맵 끝에서 카메라가 멈춰 주인공만 멀어지면 그만큼 뒤에서 시작한다.
         // 보케 방식은 이 장면의 깊이에서 흐림이 1화소도 안 되어 보이지 않았고, 휴대폰에서도 가우스 방식이 가볍다.
         private const float BlurStartBehindFocus = 3f;
         private const float BlurFullBehindFocus = 20f;
@@ -41,18 +41,19 @@ namespace MiniPandoras.World
         private static readonly Color ShadowTone = new Color(0.48f, 0.5f, 0.56f);
         private const float ToneBalance = 10f;
 
+        private FollowCamera view;
         private VolumeProfile profile;
+        private DepthOfField depthOfField;
 
         private void Awake()
         {
+            view = GetComponent<FollowCamera>();
             profile = ScriptableObject.CreateInstance<VolumeProfile>();
 
-            float focus = GetComponent<FollowCamera>().Distance;
-            var depthOfField = profile.Add<DepthOfField>();
+            depthOfField = profile.Add<DepthOfField>();
             depthOfField.mode.Override(DepthOfFieldMode.Gaussian);
-            depthOfField.gaussianStart.Override(focus + BlurStartBehindFocus);
-            depthOfField.gaussianEnd.Override(focus + BlurFullBehindFocus);
             depthOfField.gaussianMaxRadius.Override(MaxBlurRadius);
+            FocusOnTarget();
 
             var bloom = profile.Add<Bloom>();
             bloom.threshold.Override(BloomThreshold);
@@ -88,9 +89,21 @@ namespace MiniPandoras.World
             cameraData.requiresDepthTexture = true;
         }
 
+        private void LateUpdate()
+        {
+            FocusOnTarget();
+        }
+
         private void OnDestroy()
         {
             Destroy(profile);
+        }
+
+        private void FocusOnTarget()
+        {
+            float focus = view.Distance + view.TargetBehindFocus;
+            depthOfField.gaussianStart.Override(focus + BlurStartBehindFocus);
+            depthOfField.gaussianEnd.Override(focus + BlurFullBehindFocus);
         }
     }
 }

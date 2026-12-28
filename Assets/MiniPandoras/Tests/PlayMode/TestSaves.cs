@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MiniPandoras.DevMode;
 using MiniPandoras.Progress;
 using UnityEngine;
 
@@ -12,7 +13,7 @@ namespace MiniPandoras.Tests
     /// </summary>
     internal static class TestSaves
     {
-        private static readonly string[] Keys = { SaveStore.Key, ProfileStore.Key, SettingsStore.Key };
+        private static readonly string[] Keys = { SaveStore.Key, ProfileStore.Key, SettingsStore.Key, DevTools.Key };
         private static readonly Dictionary<string, string> kept = new Dictionary<string, string>();
 
         public static void Backup()

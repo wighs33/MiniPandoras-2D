@@ -24,8 +24,8 @@ namespace MiniPandoras.Tests
             TestSaves.Backup();
             story = new StoryDriver();
             yield return story.OpenAndWait(2, "hillia", "2장 첫 탐험");
-            glider = Object.FindFirstObjectByType<GliderFlight>();
-            death = Object.FindFirstObjectByType<DeathView>();
+            glider = Object.FindAnyObjectByType<GliderFlight>();
+            death = Object.FindAnyObjectByType<DeathView>();
         }
 
         [UnityTearDown]

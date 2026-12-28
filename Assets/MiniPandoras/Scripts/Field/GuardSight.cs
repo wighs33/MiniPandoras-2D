@@ -23,6 +23,8 @@ namespace MiniPandoras.Field
         // 바닥 그림(-100)과 인물(0) 사이.
         private const int GroundOrder = -40;
         private const float GroundLift = 0.02f;
+        // 부채꼴의 경계 상자가 덮을 땅 높이(칸).
+        private const float HighestGround = 24f;
         private static readonly float Range = MapCoordinates.Pixels(112f);
         private static readonly float FootHalfWidth = MapCoordinates.Pixels(5f);
         private static readonly float EdgeWidth = MapCoordinates.Pixels(1f);
@@ -96,7 +98,7 @@ namespace MiniPandoras.Field
             mesh.vertices = vertices;
             mesh.triangles = FanTriangles();
             // 부채꼴은 시야 거리 밖으로 나가지 않으므로 경계를 다시 재지 않는다.
-            mesh.bounds = new Bounds(Vector3.zero, Vector3.one * (Range * 2f));
+            mesh.bounds = new Bounds(Vector3.zero, new Vector3(Range * 2f, Range * 2f, HighestGround * 2f));
             gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
             fill = gameObject.AddComponent<MeshRenderer>();
             fill.sharedMaterial = material;
@@ -123,10 +125,14 @@ namespace MiniPandoras.Field
                 var direction = new Vector2(Mathf.Cos(degrees * Mathf.Deg2Rad), Mathf.Sin(degrees * Mathf.Deg2Rad));
                 RaycastHit2D wall = Physics2D.Raycast(eye, direction, Range, solidMask);
                 Vector2 tip = direction * (wall.collider != null ? wall.distance : Range);
-                vertices[i + 1] = tip;
-                outline[i + 1] = tip;
+                // 비탈에서는 부채꼴도 땅을 따라 기운다.
+                vertices[i + 1] = (Vector3)tip + Ground.LiftAt(eye + tip);
+                outline[i + 1] = vertices[i + 1];
             }
 
+            vertices[0] = Ground.LiftAt(eye);
+            outline[0] = vertices[0];
+            outline[outline.Length - 1] = vertices[0];
             mesh.vertices = vertices;
             edge.SetPositions(outline);
         }

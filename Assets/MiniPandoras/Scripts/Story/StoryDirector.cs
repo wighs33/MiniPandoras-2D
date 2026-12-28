@@ -107,6 +107,7 @@ namespace MiniPandoras.Story
         internal TouchControlsView Touch => touch;
         internal ActorFactory ActorFactory => actorFactory;
         internal PlayerControls Controls => controls;
+        internal IReadOnlyList<Speaker> Speakers => speakers;
         internal List<Sprite> Images => images;
         internal List<Sprite> Emotes => emotes;
         internal DeathView Death => death;
@@ -158,9 +159,12 @@ namespace MiniPandoras.Story
         /// <summary>대본(Data/Resources/Text)의 한 덩어리를 차례로 보여 준다.</summary>
         public IEnumerator Lines(string block)
         {
-            foreach (ScriptLine line in GameText.Block(block))
+            IReadOnlyList<ScriptLine> lines = GameText.Block(block);
+            for (int i = 0; i < lines.Count; i++)
             {
-                yield return line.Style == LineStyle.Narration ? Narrate(line.Text) : Say(line.Speaker, line.Text, line.NameOverride, line.Style);
+                ScriptLine line = lines[i];
+                DialogueLine shown = line.Style == LineStyle.Narration ? Narration(line.Text) : Line(line.Speaker, line.Text, line.NameOverride, line.Style);
+                yield return conversation.Say(shown.WithSource(new LineSource(GameText.LineId(block, i), line.Text)));
             }
         }
 
@@ -188,7 +192,7 @@ namespace MiniPandoras.Story
 
         public IEnumerator Narrate(string text)
         {
-            return conversation.Say(DialogueLine.Narration(NameFill.Fill(text, HeroName)));
+            return conversation.Say(Narration(text));
         }
 
         /// <summary>주인공의 질문은 속마음으로 띄운다(웹게임 choose).</summary>
@@ -357,7 +361,13 @@ namespace MiniPandoras.Story
             Party.LineUpBehindHero(snapHero);
         }
 
-        private DialogueLine Line(string speakerId, string text, string nameOverride, LineStyle style)
+        internal DialogueLine Narration(string text)
+        {
+            return DialogueLine.Narration(NameFill.Fill(text, HeroName));
+        }
+
+        /// <summary>그 인물이 할 대사: 화자 에셋에서 이름·색·얼굴·일러스트를 찾고 이름 자리를 채운다.</summary>
+        internal DialogueLine Line(string speakerId, string text, string nameOverride, LineStyle style)
         {
             Speaker speaker = speakers.Find(candidate => candidate.Id == speakerId);
             string filled = NameFill.Fill(text, HeroName);

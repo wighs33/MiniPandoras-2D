@@ -37,10 +37,10 @@ namespace MiniPandoras.Tests
         [UnityTest]
         public IEnumerator SkipsLinesUntilThePlayerCanMove()
         {
-            var skip = Object.FindFirstObjectByType<CutsceneSkip>();
-            var button = Object.FindFirstObjectByType<SkipButtonView>();
-            var conversation = Object.FindFirstObjectByType<Conversation>();
-            var menu = Object.FindFirstObjectByType<MenuView>();
+            var skip = Object.FindAnyObjectByType<CutsceneSkip>();
+            var button = Object.FindAnyObjectByType<SkipButtonView>();
+            var conversation = Object.FindAnyObjectByType<Conversation>();
+            var menu = Object.FindAnyObjectByType<MenuView>();
             // StoryDriver가 연출을 빨리 감는 배율이 이 테스트의 보통 빠르기다.
             float normalSpeed = Time.timeScale;
 

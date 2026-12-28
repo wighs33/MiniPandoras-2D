@@ -24,7 +24,7 @@ namespace MiniPandoras.Field
         [SerializeField] private ScreenFade fade;
         [SerializeField] private AmbientLight ambientLight;
         [SerializeField] private MapBackdrop backdrop;
-        [SerializeField] private SunShafts sunShafts;
+        [SerializeField] private SunGlare sunGlare;
         [SerializeField] private Exploration exploration;
         [Header("처음 설 곳(이야기가 맵을 정하지 않을 때)")]
         [SerializeField] private bool loadOnStart = true;
@@ -227,7 +227,7 @@ namespace MiniPandoras.Field
         {
             ambientLight.Use(current);
             backdrop.Use(current);
-            sunShafts.Use(current);
+            sunGlare.Use(current);
         }
 
         private void AimCameraAtPlayer()

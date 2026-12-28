@@ -57,13 +57,13 @@ namespace MiniPandoras.Tests
         [UnityTest]
         public IEnumerator PlaysToTheEndAndHandsControlBack()
         {
-            var runner = Object.FindFirstObjectByType<StoryRunner>();
-            var director = Object.FindFirstObjectByType<StoryDirector>();
-            var travel = Object.FindFirstObjectByType<MapTravel>();
-            var combat = Object.FindFirstObjectByType<FieldCombat>();
+            var runner = Object.FindAnyObjectByType<StoryRunner>();
+            var director = Object.FindAnyObjectByType<StoryDirector>();
+            var travel = Object.FindAnyObjectByType<MapTravel>();
+            var combat = Object.FindAnyObjectByType<FieldCombat>();
 
-            var mover = Object.FindFirstObjectByType<TopDownMover>();
-            var cutIn = Object.FindFirstObjectByType<CutInView>(FindObjectsInactive.Include);
+            var mover = Object.FindAnyObjectByType<TopDownMover>();
+            var cutIn = Object.FindAnyObjectByType<CutInView>(FindObjectsInactive.Include);
             var shots = new List<string>();
 
             // 1장이 끝나면 2장이 이어지고, 2장 첫 연출 뒤에 조작이 돌아온다.
@@ -100,15 +100,15 @@ namespace MiniPandoras.Tests
             Assert.That(shownLines, Has.Member("판도라는 무슨.\n허세만 늘어서는."), "얻어맞고 쓰러진 뒤 이야기가 이어진다");
             Assert.That(stickShownInCutscenes, Is.False, "1장은 모두 연출이라 조이스틱을 숨긴다");
             Assert.That(stick.isActiveAndEnabled, Is.True, "연출이 끝나면 조이스틱이 돌아온다");
-            Assert.That(Object.FindFirstObjectByType<GameSession>().State.Party, Is.EqualTo(new[] { "hero", "rang" }), "랑이 파티에 들었다");
+            Assert.That(Object.FindAnyObjectByType<GameSession>().State.Party, Is.EqualTo(new[] { "hero", "rang" }), "랑이 파티에 들었다");
             Assert.That(travel.CurrentMap.Id, Is.EqualTo("hillia"));
-            Assert.That(Object.FindFirstObjectByType<TopDownMover>().IsFrozen, Is.False);
+            Assert.That(Object.FindAnyObjectByType<TopDownMover>().IsFrozen, Is.False);
         }
 
         private void AnswerConversation(Scene scene, LoadSceneMode mode)
         {
-            conversation = Object.FindFirstObjectByType<Conversation>();
-            stick = Object.FindFirstObjectByType<MovePad>(FindObjectsInactive.Include);
+            conversation = Object.FindAnyObjectByType<Conversation>();
+            stick = Object.FindAnyObjectByType<MovePad>(FindObjectsInactive.Include);
 
             // 플레이어 대신 읽자마자 넘기고, 선택지는 첫째를, 이름은 「하늘」을 넣는다.
             conversation.LineShown += line =>

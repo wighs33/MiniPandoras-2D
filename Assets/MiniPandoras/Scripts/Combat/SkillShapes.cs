@@ -9,7 +9,10 @@ namespace MiniPandoras.Combat
     public sealed class SkillShapes
     {
         private static readonly float WaveFrontDepth = Pixels(10f);
-        private const int EmberFxFrames = 14;
+        private const int BurstFxFrames = 36;
+        private const float BurstInFront = 0.3f;
+        // 뻗은 손에 적이 걸리면 이어지는, 끌어당기는 모션.
+        private const string PullMotion = "darkHandPull";
         // 끌려오는 적은 몸에서 이만큼 앞에 멈춘다.
         private static readonly float PullStop = Pixels(20f);
         private static readonly float PullSpeed = Pixels(7f);
@@ -17,7 +20,15 @@ namespace MiniPandoras.Combat
         internal static readonly float HeroGrabRadius = Pixels(8f);
         // 쿼터뷰라 바닥의 원은 위아래로 납작하다.
         internal const float GroundSquash = 0.7f;
-        internal const int SpikeFxFrames = 21;
+        private const int LargeThornsFxFrames = 48;
+        private const int SmallThornFxFrames = 36;
+        private const int CrackFxFrames = 60;
+        private const int GraspFxFrames = 28;
+        private const int NipFxFrames = 54;
+        /// <summary>검은 손을 그리는 높이. 규칙의 가슴 높이(<see cref="PlayerFighter.ChestPixels"/>)는 웹게임의 작은 인물 기준이라 지금 인물에서는 허리께다.</summary>
+        public const float HandHeight = 1.25f;
+        // 이보다 넓은 자리에서는 큰 가시가 솟는다.
+        private static readonly float LargeThornsFrom = Pixels(20f);
 
         private readonly FieldCombat combat;
 
@@ -47,8 +58,13 @@ namespace MiniPandoras.Combat
                 shot.Travelled += shot.Velocity.magnitude;
                 IReadOnlyList<Color> palette = shot.Skill.Palette;
                 Vector2 jitter = new Vector2(Random.Range(-1f, 1f), Random.Range(-1f, 1f)) * Pixels(1f);
-                combat.Particles.Emit(shot.Position + jitter, -shot.Velocity * 0.1f * LogicalPixelsPerTile, 12f, palette[Random.Range(0, palette.Count)]);
+                if (shot.Skill.Look != SkillLook.Flame)
+                {
+                    combat.Particles.Emit(shot.Position + jitter, -shot.Velocity * 0.1f * LogicalPixelsPerTile, 12f, palette[Random.Range(0, palette.Count)]);
+                }
 
+
+                Vector2 burst = shot.Spot.Ground;
                 foreach (EnemyFighter e in combat.EnemyAi.EnemyList)
                 {
                     if (!e.IsAlive || shot.Hit.Contains(e) || Vector2.Distance(e.Chest, shot.Position) > shot.Radius + e.Radius)
@@ -57,6 +73,8 @@ namespace MiniPandoras.Combat
                     }
 
                     shot.Hit.Add(e);
+                    // 닿는 판정이 넉넉해서 탄이 적의 앞에 있을 때 맞는다. 터지는 불은 맞은 적에게 붙인다.
+                    burst = e.Position - FieldCombat.Direction(shot.Velocity) * BurstInFront;
                     combat.PlayerSkills.DamageEnemy(e, shot.Attack, shot.Power, shot.Knock, FieldCombat.Direction(shot.Velocity), shot.Skill.Status, shot.Lethal);
                     if (!shot.Pierce)
                     {
@@ -71,13 +89,13 @@ namespace MiniPandoras.Combat
 
                 if (shot.Travelled > shot.Range)
                 {
-                    combat.PlayerSkills.BurstFx(shot.Position, palette, 12);
                     if (shot.Skill.Look == SkillLook.Flame)
                     {
-                        combat.Effects.AddSpriteFx(FxSheet.EmberHit, shot.Spot, EmberFxFrames, 1f);
+                        combat.Effects.AddSpriteFx(FxSheet.FlameBurst, new Raised(burst, HandHeight), BurstFxFrames, 1f);
                     }
                     else
                     {
+                        combat.PlayerSkills.BurstFx(shot.Position, palette, 12);
                         combat.Effects.AddRing(shot.Position, shot.Radius, 10, palette[0]);
                     }
 
@@ -96,7 +114,9 @@ namespace MiniPandoras.Combat
                 Vector2 front = wave.Front;
                 Vector2 across = new Vector2(-wave.Direction.y, wave.Direction.x);
                 IReadOnlyList<Color> palette = wave.Skill.Palette;
-                for (int k = 0; k < 3; k++)
+                // 모래 물마루에는 튀는 알갱이가 그림에 들어 있고, 뱀 그림자는 소리 없이 긴다.
+                int grains = wave.Skill.Look == SkillLook.Sand || wave.Skill.Look == SkillLook.Snake ? 0 : 3;
+                for (int k = 0; k < grains; k++)
                 {
                     float offset = Random.Range(-wave.Width / 2f, wave.Width / 2f);
                     combat.Particles.Emit(front + across * offset, wave.Direction * 1.5f, 16f, palette[Random.Range(0, palette.Count)]);
@@ -115,12 +135,22 @@ namespace MiniPandoras.Combat
                     if (Mathf.Abs(along - wave.Travelled) <= WaveFrontDepth + e.Radius && sideways <= wave.Width / 2f + e.Radius)
                     {
                         wave.Hit.Add(e);
+                        if (wave.Skill.Look == SkillLook.Snake)
+                        {
+                            combat.Effects.AddSpriteFx(FxSheet.SnakeNip, e.Position, NipFxFrames, 1f);
+                        }
+
                         combat.PlayerSkills.DamageEnemy(e, wave.Attack, wave.Power, wave.Knock, wave.Direction, wave.Skill.Status, wave.Lethal);
                     }
                 }
 
                 if (wave.Travelled >= wave.Length)
                 {
+                    if (wave.Skill.Look == SkillLook.Snake)
+                    {
+                        combat.Effects.AddSpriteFx(FxSheet.SnakePool, FieldCombat.Up(wave.Front, -8f), PlayerSkills.PoolFxFrames, 1f);
+                    }
+
                     combat.Effects.RemoveWaveAt(i);
                 }
             }
@@ -153,7 +183,8 @@ namespace MiniPandoras.Combat
                 }
 
                 PullInto(zone);
-                if (combat.Now % 2 == 0)
+                // 불길과 모래 늪에는 알갱이가 그림에 들어 있다.
+                if (combat.Now % 2 == 0 && zone.Skill.Look != SkillLook.Flame && zone.Skill.Look != SkillLook.Sand)
                 {
                     // 자리 안에서 소용돌이치며 떠오르는 알갱이.
                     float angle = Random.Range(0f, Mathf.PI * 2f);
@@ -330,6 +361,7 @@ namespace MiniPandoras.Combat
                 return true;
             }
 
+            combat.Effects.AddSpriteFx(FxSheet.DemonGrasp, new Raised(p.Body.Position, HandHeight), GraspFxFrames, 1f);
             grab.HoldsHero = true;
             grab.Direction = FieldCombat.Direction(chest - grab.Origin);
             grab.Reach = distance;
@@ -344,7 +376,7 @@ namespace MiniPandoras.Combat
             grab.Caught = e;
             grab.Returning = true;
             combat.PlayerSkills.DamageEnemy(e, grab.Attack, grab.Power, 0f, -grab.Direction, grab.Skill.Status, grab.Lethal);
-            combat.PlayerSkills.BurstFx(e.Chest, grab.Skill.Palette, 14);
+            combat.Effects.AddSpriteFx(FxSheet.DemonGrasp, new Raised(e.Position, HandHeight), GraspFxFrames, 1f);
             float distance = Vector2.Distance(e.Chest, grab.Origin);
             if (!e.IsAlive || e.SuperArmor || distance <= PullStop)
             {
@@ -358,6 +390,10 @@ namespace MiniPandoras.Combat
             grab.Direction = FieldCombat.Direction(e.Chest - grab.Origin);
             grab.Reach = distance;
             grab.Pulling = true;
+            if (grab.Caster != null)
+            {
+                SkillMotions.Continue(grab.Caster, grab.Skill.Id, PullMotion);
+            }
         }
 
         /// <summary>손을 거둬들인다. 다 거뒀으면 true.</summary>
@@ -389,7 +425,7 @@ namespace MiniPandoras.Combat
 
         // ── 늦게 터지는 덫과 번지는 가시 ─────────────────────────
 
-        internal void PlaceTrap(Vector2 center, float radius, int delay, FieldCombat.CastSource source, SkillDefinition skill, float power, bool lethal, float scale, float shake)
+        internal void PlaceTrap(Vector2 center, float radius, int delay, FieldCombat.CastSource source, SkillDefinition skill, float power, bool lethal, float shake)
         {
             Trap trap = combat.Effects.NewTrap();
             trap.Center = center;
@@ -400,7 +436,7 @@ namespace MiniPandoras.Combat
             trap.Skill = skill;
             trap.Power = power;
             trap.Lethal = lethal;
-            trap.Scale = scale;
+            trap.Large = radius >= LargeThornsFrom;
             trap.Shake = shake;
         }
 
@@ -416,8 +452,15 @@ namespace MiniPandoras.Combat
                     continue;
                 }
 
-                bool sand = trap.Skill.Look == SkillLook.Sand;
-                combat.Effects.AddSpriteFx(sand ? FxSheet.SandPillar : FxSheet.Spike, trap.Center, sand ? FieldCombat.SandPillarFxFrames : SpikeFxFrames, sand ? 1f : trap.Scale);
+                if (trap.Skill.Look == SkillLook.Sand)
+                {
+                    RaisePillars(trap.Center, trap.Radius);
+                }
+                else
+                {
+                    RaiseThorns(trap.Center, trap.Radius);
+                }
+
                 if (trap.Shake > 0f)
                 {
                     combat.FollowCamera.Shake(trap.Shake, 6f);
@@ -425,6 +468,27 @@ namespace MiniPandoras.Combat
 
                 combat.PlayerSkills.HitAround(FieldCombat.Up(trap.Center, 8f), trap.Radius, trap.Attack, trap.Skill, trap.Power, trap.Skill.Shape.Knock, null, trap.Lethal);
                 combat.Effects.RemoveTrapAt(i);
+            }
+        }
+
+        /// <summary>묶인 적마다, 그리고 자리의 뒤쪽 양옆에 모래 기둥이 솟는다. 한가운데 선 몸은 가리지 않는다.</summary>
+        private void RaisePillars(Vector2 center, float radius)
+        {
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Vector2 spot = center + new Vector2(side * radius * 0.62f, radius * 0.3f);
+                if (!FootMover.IsSolidAt(spot))
+                {
+                    combat.Effects.AddSpriteFx(FxSheet.SandPillar, spot, FieldCombat.SandPillarFxFrames, 1f, side < 0);
+                }
+            }
+
+            foreach (EnemyFighter e in combat.EnemyAi.EnemyList)
+            {
+                if (e.IsAlive && Vector2.Distance(e.Position, center) <= radius)
+                {
+                    combat.Effects.AddSpriteFx(FxSheet.SandPillar, e.Position, FieldCombat.SandPillarFxFrames, 1f);
+                }
             }
         }
 
@@ -436,7 +500,7 @@ namespace MiniPandoras.Combat
                 if (e.IsAlive && Vector2.Distance(e.Position, center) <= radius)
                 {
                     e.Freeze = Mathf.Max(e.Freeze, frames);
-                    combat.Effects.AddSpriteFx(FxSheet.SandGrasp, e.Position, FieldCombat.SandGraspFxFrames, 1f);
+                    combat.Effects.AddSpriteFx(FxSheet.SandGrasp, e.Position, FieldCombat.SandGraspFxFrames, 1f, e.Position.x < center.x);
                 }
             }
         }
@@ -445,6 +509,7 @@ namespace MiniPandoras.Combat
         internal void SpreadThorns(FieldCombat.CastSource source, SkillDefinition skill, float power, bool lethal)
         {
             SkillShape shape = skill.Shape;
+            combat.Effects.AddSpriteFx(FxSheet.DemonCrack, source.Feet, CrackFxFrames, 1f);
             for (int ring = 1; ring <= shape.Ticks; ring++)
             {
                 float radius = Pixels(shape.Radius) * ring / shape.Ticks;
@@ -455,7 +520,7 @@ namespace MiniPandoras.Combat
                     Vector2 spot = source.Feet + new Vector2(Mathf.Cos(angle) * radius, Mathf.Sin(angle) * radius * GroundSquash);
                     if (!FootMover.IsSolidAt(spot))
                     {
-                        PlaceTrap(spot, Pixels(shape.Size), shape.Interval * ring, source, skill, power, lethal, 0.8f, 0f);
+                        PlaceTrap(spot, Pixels(shape.Size), shape.Interval * ring, source, skill, power, lethal, 0f);
                     }
                 }
             }
@@ -466,7 +531,21 @@ namespace MiniPandoras.Combat
         /// <summary>연출: 그 자리에서 가시가 솟는다. 아무도 다치지 않는다.</summary>
         public void RaiseSpike(Vector2 feet)
         {
-            combat.Effects.AddSpriteFx(FxSheet.Spike, feet, SpikeFxFrames, 1.2f);
+            RaiseThorns(feet, LargeThornsFrom);
+        }
+
+        /// <summary>땅에서 가시가 솟는 그림. 점 크기를 지키려고 늘리지 않고, 자리의 넓이에 맞는 그림을 고른다.</summary>
+        internal void RaiseThorns(Vector2 center, float radius)
+        {
+            if (radius >= LargeThornsFrom)
+            {
+                combat.Effects.AddSpriteFx(FxSheet.DemonThorns, center, LargeThornsFxFrames, 1f);
+                return;
+            }
+
+            // 나란히 솟는 무더기가 똑같아 보이지 않게 두 그림과 좌우를 섞는다.
+            FxSheet sheet = Random.value < 0.5f ? FxSheet.DemonThorn : FxSheet.DemonThornB;
+            combat.Effects.AddSpriteFx(sheet, center, SmallThornFxFrames, 1f, Random.value < 0.5f);
         }
 
         /// <summary>

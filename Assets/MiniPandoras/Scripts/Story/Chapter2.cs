@@ -20,10 +20,9 @@ namespace MiniPandoras.Story
     public static class Chapter2
     {
         private const string CastleSeenFlag = "castleSeen";
+        /// <summary>바깥마당 쪽에서 꼬리 문의 빗장을 열었다.</summary>
+        private const string TailOpenFlag = "castleTailOpen";
         private const int BridgeApproachRow = 11;
-
-        // 뱀성 앞 산길 입구, 도착 자리 오른쪽(맵 칸). 지도가 떨어져 있는 자리다.
-        private static readonly Vector2Int FallenMapCell = new Vector2Int(33, 69);
 
         private static readonly Color LunaSparkleWarm = new Color32(0xff, 0xf6, 0xc8, 0xff);
         private static readonly Color LunaSparkleCool = new Color32(0xe8, 0xe0, 0xff, 0xff);
@@ -98,7 +97,8 @@ namespace MiniPandoras.Story
             }
 
             yield return s.Lines("chapter2.play.4");
-            s.Field.SetMapSetup("castle", () => SetupCastleBefore(s));
+            s.Field.SetMapSetup("castleRoad", () => SetupCastleRoad(s));
+            s.Field.SetMapSetup("castleYard", () => SetupCastleBefore(s));
             // 뱀탑 안으로 들어서면 탐험이 끝나고 루나와 부딪친다. 그때까지 성 밖과 안뜰을 돌아다니며 사람들과 이야기할 수 있다.
             s.Field.SetMapSetup("castleHall", () => s.Field.FinishExplore("hall"));
             yield return FaceTheSnakeCastle(s);
@@ -129,7 +129,7 @@ namespace MiniPandoras.Story
             s.Cinema(true);
             yield return s.FadeOut(24f);
             s.Scenes.BeginCutIn("castleWide");
-            yield return s.Field.Warp("castle", "arrive", Facing.Up);
+            yield return s.Field.Warp("castleRoad", "arrive", Facing.Up);
             yield return s.FadeIn(24f);
             yield return s.Wait(30f);
             yield return s.Scenes.CutInMove(240f);
@@ -243,22 +243,65 @@ namespace MiniPandoras.Story
             yield return s.Progress.OpenShop();
         }
 
+        /// <summary>벼랑길: 들머리에 떨어진 지도, 길목을 지키는 병사(말을 걸어도 대답하지 않는다), 샛길 끝마다 상자, 아직 안쪽에서 잠긴 두 문.</summary>
+        private static void SetupCastleRoad(StoryDirector s)
+        {
+            s.Field.Pickup(Items.WorldMap, s.Field.Point("fallenMap"), () => MapInHand(s));
+            Facing[] looks = { Facing.Down, Facing.Down, Facing.Left, Facing.Left };
+            for (int i = 0; i < looks.Length; i++)
+            {
+                s.Actors.Spawn("roadGuard" + i, "soldier", s.Field.Point("guard", i), looks[i]);
+            }
+
+            string[] rewards = { Items.Ether, Items.Ether, Items.Potion };
+            for (int i = 0; i < rewards.Length; i++)
+            {
+                s.Field.Chest("castleRoad" + i, s.Field.Point("chest", i), rewards[i]);
+            }
+
+            s.Field.LockWarp("drain", T("chapter2.setupCastleRoad.1"));
+            if (!s.Progress.HasFlag(TailOpenFlag))
+            {
+                s.Field.LockWarp("tail", T("chapter2.setupCastleRoad.2"));
+            }
+
+            Wildlife.Spawn(s, "castleRoad");
+        }
+
+        /// <summary>바깥마당: 탑 문을 지키는 병사, 장사꾼과 노인, 샛길 끝마다 상자, 아직 내려가지 못하는 우물, 안쪽에서만 열리는 꼬리 문.</summary>
         private static void SetupCastleBefore(StoryDirector s)
         {
-            s.Field.Pickup(Items.WorldMap, FallenMapCell, () => MapInHand(s));
             // 본관을 지키는 병사(말을 걸어도 대답하지 않는다).
             s.Actors.Spawn("guardA", "soldier", s.Field.Point("guard", 0), Facing.Down);
             s.Actors.Spawn("guardB", "soldier", s.Field.Point("guard", 1), Facing.Down);
-            s.Field.Npc("npc0", "merchant", s.Field.Point("npc", 0), Facing.Down, () => MerchantTalks(s), wander: true);
-            s.Field.Npc("npc2", "elder", s.Field.Point("npc", 2), Facing.Down,
+            s.Field.Npc("npc0", "merchant", s.Field.Point("npc", 0), Facing.Down, () => MerchantTalks(s));
+            s.Field.Npc("npc1", "elder", s.Field.Point("npc", 1), Facing.Down,
                 new[] { ("elder", T("chapter2.setupCastleBefore.1")) });
-            Wildlife.Spawn(s, "castle");
-            // 성문을 지나 안뜰(courtyard 지점의 줄)에 처음 들어서면 탑을 올려다본다. 바깥 풀밭이 성벽을 돌아 같은 줄까지 이어지므로
-            // 안뜰 양 끝(side 지점) 사이에 있을 때만 일어나게 한다.
+            string[] rewards = { Items.Ether, Items.Ether, Items.Potion, Items.Potion, Items.Ether };
+            for (int i = 0; i < rewards.Length; i++)
+            {
+                s.Field.Chest("castleYard" + i, s.Field.Point("chest", i), rewards[i]);
+            }
+
+            s.Field.LockWarp("well", T("chapter2.setupCastleBefore.2"));
+            if (!s.Progress.HasFlag(TailOpenFlag))
+            {
+                // 문 앞에 서면 빗장을 연다. 그 뒤로는 벼랑길에서도 꼬리를 타고 드나든다.
+                Vector2Int door = s.Field.Point("tail");
+                s.Field.Trigger("tailBar", TriggerKind.Step, cell => cell.y == door.y - 1 && cell.x >= door.x, () => UnbarTheTail(s), once: true);
+            }
+
+            // 성문을 지나 안뜰(courtyard 지점의 줄)에 처음 들어서면 탑을 올려다본다.
             int courtyard = s.Field.Point("courtyard").y;
             int west = s.Field.Point("side", 0).x;
             int east = s.Field.Point("side", 1).x;
             s.Field.Trigger("lookUp", TriggerKind.Step, cell => cell.y <= courtyard && cell.x >= west && cell.x <= east, () => LookUpAtTheTower(s), once: true);
+        }
+
+        private static IEnumerator UnbarTheTail(StoryDirector s)
+        {
+            s.Progress.SetFlag(TailOpenFlag);
+            yield return s.Narrate(T("chapter2.unbarTheTail.1"));
         }
 
         /// <summary>

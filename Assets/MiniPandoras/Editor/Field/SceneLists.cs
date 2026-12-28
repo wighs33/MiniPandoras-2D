@@ -23,9 +23,9 @@ namespace MiniPandoras.Editor.Field
         {
             var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             WorldAtlasImporter.Save(WorldAtlasImporter.Read());
-            SerializedFields.Set(Object.FindFirstObjectByType<ActorFactory>(FindObjectsInactive.Include),
+            SerializedFields.Set(Object.FindAnyObjectByType<ActorFactory>(FindObjectsInactive.Include),
                 ("sheets", WebGameImporter.LoadAll<CharacterSheet>(WebGameImporter.SheetFolder)));
-            SerializedFields.Set(Object.FindFirstObjectByType<StoryDirector>(FindObjectsInactive.Include),
+            SerializedFields.Set(Object.FindAnyObjectByType<StoryDirector>(FindObjectsInactive.Include),
                 ("speakers", WebGameImporter.LoadAll<Speaker>(WebGameImporter.SpeakerFolder)),
                 ("emotes", WebGameImporter.LoadAll<Sprite>(WebGameImporter.Root + "/Emotes")),
                 ("panels", WebGameImporter.LoadAll<Sprite>(WebGameImporter.Root + "/Panels")),

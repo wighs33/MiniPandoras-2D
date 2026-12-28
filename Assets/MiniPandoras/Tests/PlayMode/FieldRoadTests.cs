@@ -34,7 +34,7 @@ namespace MiniPandoras.Tests
         public IEnumerator HudShowsThePlaceNameWhileThePlayerCanMove()
         {
             yield return story.OpenAndWait(2, "hillia", "2장 첫 탐험");
-            PlaceNameView place = Object.FindFirstObjectByType<TouchControlsView>().PlaceName;
+            PlaceNameView place = Object.FindAnyObjectByType<TouchControlsView>().PlaceName;
             yield return story.Until(() => place.gameObject.activeInHierarchy, 10f, "조작이 돌아오면 지명이 보인다");
             Assert.That(place.Place, Is.EqualTo("시작의 숲"));
 
@@ -75,7 +75,7 @@ namespace MiniPandoras.Tests
             yield return story.UntilExploring("hideoutPath", "숲길");
             yield return story.StandOn(story.Director.Field.Point("west"));
             yield return story.UntilExploring("town", "마을");
-            Assert.That(Object.FindFirstObjectByType<WeatherView>().Weather, Is.EqualTo(MapWeather.None), "5장에는 비가 그쳤다");
+            Assert.That(Object.FindAnyObjectByType<WeatherView>().Weather, Is.EqualTo(MapWeather.None), "5장에는 비가 그쳤다");
 
             yield return story.StandOn(story.Director.Field.Point("west"));
             yield return story.UntilExploring("cliffBridge", "마을 서쪽 끝에서 벼랑 다리로");

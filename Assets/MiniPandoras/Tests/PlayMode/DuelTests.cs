@@ -57,7 +57,7 @@ namespace MiniPandoras.Tests
                 "왼쪽은 내 닉네임(이야기에서 이름을 정하지 않았고 프로필도 없으면 기본 닉네임)");
 
             yield return WaitUntil(() => combat.Encounters.InEncounter && !view.IsShown, "VS가 걷히고 싸움이 시작된다");
-            Assert.That(Object.FindFirstObjectByType<MapTravel>().CurrentMap.Id, Is.EqualTo("arena"));
+            Assert.That(Object.FindAnyObjectByType<MapTravel>().CurrentMap.Id, Is.EqualTo("arena"));
             EnemyFighter rival = combat.Encounters.Boss;
             Assert.That(rival, Is.Not.Null, "상대는 위쪽 체력 막대에 이름이 뜨는 보스다");
             string rivalName = rival.Name;
@@ -87,10 +87,10 @@ namespace MiniPandoras.Tests
             combat.DamagePlayer(combat.Player.Body.Position, 999, 99f, fixedDamage: 9999);
             yield return WaitUntil(() => view.transform.Find("Screen/Result").gameObject.activeSelf, "쓰러지면 사망 화면 없이 결과가 뜬다");
             Assert.That(ProfileStore.Read().Losses, Is.EqualTo(1));
-            Assert.That(Object.FindFirstObjectByType<DeathView>().IsOpen, Is.False, "사망 화면은 뜨지 않는다");
+            Assert.That(Object.FindAnyObjectByType<DeathView>().IsOpen, Is.False, "사망 화면은 뜨지 않는다");
 
             view.transform.Find("Screen/Result/Frame/Rematch").GetComponent<Button>().onClick.Invoke();
-            yield return WaitUntil(() => SceneManager.GetActiveScene().isLoaded && Object.FindFirstObjectByType<DuelView>() != view && Object.FindFirstObjectByType<DuelView>() != null, "장면을 다시 연다");
+            yield return WaitUntil(() => SceneManager.GetActiveScene().isLoaded && Object.FindAnyObjectByType<DuelView>() != view && Object.FindAnyObjectByType<DuelView>() != null, "장면을 다시 연다");
             Find();
             yield return WaitUntil(() => view.transform.Find("Screen/Matching").gameObject.activeSelf, "타이틀을 거치지 않고 다시 상대를 찾는다");
             Assert.That(title.IsOpen, Is.False);
@@ -126,7 +126,7 @@ namespace MiniPandoras.Tests
 
             frame.Find("Slot 3").GetComponent<Button>().onClick.Invoke();
             yield return null;
-            var book = Object.FindFirstObjectByType<SealBookView>();
+            var book = Object.FindAnyObjectByType<SealBookView>();
             Assert.That(book.IsOpen && book.PicksForDuel, Is.True, "칸을 누르면 대전 고르기 봉인서가 열린다");
             Assert.That(book.GetComponentInParent<Canvas>().rootCanvas.sortingOrder, Is.GreaterThan(title.GetComponentInParent<Canvas>().rootCanvas.sortingOrder),
                 "봉인서는 타이틀 위에 뜬다");
@@ -155,8 +155,8 @@ namespace MiniPandoras.Tests
         private void Find()
         {
             title = FindTitle();
-            view = Object.FindFirstObjectByType<DuelView>();
-            combat = Object.FindFirstObjectByType<FieldCombat>();
+            view = Object.FindAnyObjectByType<DuelView>();
+            combat = Object.FindAnyObjectByType<FieldCombat>();
         }
 
         private int ShownIcons(string side)
@@ -186,7 +186,7 @@ namespace MiniPandoras.Tests
 
         private static TitleView FindTitle()
         {
-            return Object.FindFirstObjectByType<TitleView>();
+            return Object.FindAnyObjectByType<TitleView>();
         }
 
         private static IEnumerator WaitUntil(Func<bool> done, string what)

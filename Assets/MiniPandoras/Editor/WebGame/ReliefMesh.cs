@@ -27,10 +27,11 @@ namespace MiniPandoras.Editor.WebGame
         private const float MaxSlant = 12f;
 
         /// <param name="painted">점마다 그림이 칠해졌는지(투명하지 않은지). 점 (x, 줄)은 [줄 × 너비 + x]다.</param>
-        public static Mesh Build(MapRelief relief, bool[] painted, string name)
+        /// <param name="withTangents">노멀맵을 읽는 재질로 그릴 메시면 탄젠트를 넣는다.</param>
+        public static Mesh Build(MapRelief relief, bool[] painted, string name, bool withTangents)
         {
             var columns = new Columns(relief, painted);
-            var quads = new QuadList(relief.Width, relief.Height);
+            var quads = new QuadList(relief.Width, relief.Height, withTangents);
             AddColumns(columns, quads);
             AddSideWalls(relief, columns, quads);
             return quads.ToMesh(name);
@@ -511,15 +512,17 @@ namespace MiniPandoras.Editor.WebGame
         {
             private readonly int width;
             private readonly int height;
+            private readonly bool withTangents;
             private readonly List<Vector3> vertices = new List<Vector3>();
             private readonly List<Vector2> uvs = new List<Vector2>();
             private readonly List<Color32> colors = new List<Color32>();
             private readonly List<int> triangles = new List<int>();
 
-            public QuadList(int width, int height)
+            public QuadList(int width, int height, bool withTangents)
             {
                 this.width = width;
                 this.height = height;
+                this.withTangents = withTangents;
             }
 
             /// <summary>그림 그대로 붙는 조각: 점 열 x0~x1, 왼쪽 선의 줄 leftTop~leftBottom, 오른쪽 선의 줄 rightTop~rightBottom, 윗변·아랫변 높이.</summary>
@@ -593,11 +596,33 @@ namespace MiniPandoras.Editor.WebGame
 
                 mesh.SetVertices(vertices);
                 mesh.SetNormals(normals);
+                if (withTangents)
+                {
+                    mesh.SetTangents(GroundTangents(vertices.Count));
+                }
+
                 mesh.SetUVs(0, uvs);
                 mesh.SetColors(colors);
                 mesh.SetTriangles(triangles, 0);
                 mesh.RecalculateBounds();
                 return mesh;
+            }
+
+            /// <summary>
+            /// 바닥 그림을 땅에 눕힌 방향(그림 오른쪽 = 동, 위쪽 = 북)을 모든 꼭짓점에 준다. 법선이 모두 땅의 위쪽이라 벽면에 붙은 그림도 노멀맵은 눕힌 그림 그대로 읽는다.
+            /// 평평한 맵의 바닥 스프라이트와 같은 방향이다.
+            /// </summary>
+            private static Vector4[] GroundTangents(int count)
+            {
+                // 셰이더는 그림 위쪽을 cross(법선, 탄젠트) × w로 만든다.
+                float handedness = Vector3.Dot(Vector3.Cross(Upright.Up, Vector3.right), Vector3.up) < 0f ? -1f : 1f;
+                var tangents = new Vector4[count];
+                for (int i = 0; i < count; i++)
+                {
+                    tangents[i] = new Vector4(1f, 0f, 0f, handedness);
+                }
+
+                return tangents;
             }
 
             private Vector2 Uv(float x, float row)

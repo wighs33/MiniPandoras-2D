@@ -17,6 +17,7 @@ namespace MiniPandoras.App
     /// <summary>
     /// 휴대폰에서 그리기 성능을 재는 자동 돌아보기. 컴파일 기호 PERFORMANCE_TOUR를 넣은 빌드에만 있다(메뉴 MiniPandoras/Build Performance APK).
     /// 켜지면 타이틀을 걷고 무거운 맵을 차례로 열어 프레임 시간을 재고, 가장 무거운 맵에서 효과를 하나씩 끄며 다시 잰다.
+    /// 노멀맵을 읽는 맵에서는 노멀맵을 껐다 켰다 하며 잰다.
     /// 이야기를 시작하지 않으므로 저장을 건드리지 않는다. 결과는 화면과 로그([Perf]), persistentDataPath/performance.txt에 남긴다.
     /// </summary>
     public sealed class PerformanceTour : MonoBehaviour
@@ -26,10 +27,16 @@ namespace MiniPandoras.App
         private const float MeasureSeconds = 5f;
         // 60fps 한 프레임(16.7ms)을 놓쳤다고 보는 시간(ms)
         private const float LateFrame = 20f;
+        // 여유를 보려고 제한을 사실상 푼다
+        private const int Uncapped = 300;
 
-        private static readonly string[] Maps = { "hillia", "town", "castle", "forest", "glowWood", "hideoutPath", "eastPort", "ship", "cliffBridge", "castleRoof", "treeCrown", "adventurersGuild" };
+        private static readonly string[] Maps = { "hillia", "town", "jamieYard", "castleRoad", "castleYard", "forest", "glowWood", "hideoutPath", "eastPort", "ship", "cliffBridge", "castleRoof", "treeCrown", "adventurersGuild" };
         // 오래 돌려 기기가 뜨거워진 뒤에 다시 재 보는 맵(가장 흔한 풀밭과 가장 가벼운 실내)
         private static readonly string[] MapsAgain = { "hillia", "adventurersGuild" };
+        // 노멀맵을 읽는 맵: 모든 그림이 읽는 hillia(2026-12-09, Tools/HD2D/normal_maps.py)와 흙바닥만 읽는 두 맵(2026-12-24, Tools/PixelGen/soil.py).
+        // 켜고 끈 값을 번갈아 두 번씩 잰다(기기가 데워지는 몫을 가르려고). 마을 가운데는 돌 광장이라 흙길과 앞마당이 보이는 지점에 선다.
+        private static readonly (string Map, string Point)[] NormalMappedMaps = { ("town", "kid"), ("jamieYard", null), ("hillia", null) };
+        private static readonly bool[] NormalMapStates = { false, true, false, true };
         private static readonly Color PanelColor = new Color(0f, 0f, 0f, 0.8f);
 
         private readonly StringBuilder report = new StringBuilder();
@@ -45,7 +52,7 @@ namespace MiniPandoras.App
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Begin()
         {
-            if (FindFirstObjectByType<MapTravel>() != null)
+            if (FindAnyObjectByType<MapTravel>() != null)
             {
                 DontDestroyOnLoad(new GameObject("Performance Tour", typeof(PerformanceTour)));
             }
@@ -53,22 +60,47 @@ namespace MiniPandoras.App
 
         private IEnumerator Start()
         {
-            Application.targetFrameRate = 300;
+            Application.targetFrameRate = Uncapped;
             QualitySettings.vSyncCount = 0;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             systemMemory = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "System Used Memory");
             triangles = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
             batches = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
             Line($"{SystemInfo.deviceModel} | {SystemInfo.graphicsDeviceName} {SystemInfo.graphicsDeviceType} | RAM {SystemInfo.systemMemorySize}MB | {Screen.width}x{Screen.height} {Screen.currentResolution.refreshRateRatio.value:F0}Hz");
-            travel = FindFirstObjectByType<MapTravel>();
+            travel = FindAnyObjectByType<MapTravel>();
             yield return new WaitForSecondsRealtime(3f);
             Line($"타이틀 memory {Megabytes(systemMemory):F0}MB | {DeviceState()}");
-            foreach (Canvas canvas in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+            // 타이틀 뒤에는 3D 무대가 서서 화면을 덮는다. 걷지 않으면 어느 맵을 열어도 그 무대를 잰다(2026-12-24에 그렇게 헛쟀다).
+            FindAnyObjectByType<TitleView>(FindObjectsInactive.Include).Hide();
+            foreach (Canvas canvas in FindObjectsByType<Canvas>())
             {
                 canvas.enabled = false;
             }
 
             Time.timeScale = 1f;
+            // 기기가 식어 있을 때 먼저 잰다. 뒤로 갈수록 데워져 작은 차이가 묻힌다.
+            foreach ((string map, string point) in NormalMappedMaps)
+            {
+                Line($"--- {map} 노멀맵 끄고 켜기");
+                travel.LoadNow(map, point, Facing.Down);
+                foreach (bool on in NormalMapStates)
+                {
+                    NormalMaps.Enabled = on;
+                    Result result = default;
+                    yield return Measure(value => result = value);
+                    Line($"노멀맵 {(on ? "켬" : "끔")} {result}");
+                }
+
+                // 제한을 푼 값은 여유를 보여 주고, 게임과 같은 제한에서 놓친 프레임(late)은 실제로 끊기는지를 보여 준다.
+                Application.targetFrameRate = FrameRateSetup.TargetFrameRate;
+                Result played = default;
+                yield return Measure(value => played = value);
+                Line($"게임과 같은 {FrameRateSetup.TargetFrameRate}fps 제한 {played}");
+                Application.targetFrameRate = Uncapped;
+            }
+
+            NormalMaps.Enabled = true;
+            Line("--- 맵 돌아보기");
             string slowest = Maps[0];
             float slowestTime = 0f;
             foreach (string map in Maps)
@@ -124,7 +156,7 @@ namespace MiniPandoras.App
                 ("후처리 모두 끔", on => SetPostProcessing(!on)),
                 ("그림자 끔", on => sun.shadows = on ? LightShadows.None : shadows),
                 ("잔디 끔", on => SetShown(lawn, !on)),
-                ("햇살 끔", on => SetShown(FindFirstObjectByType<SunShafts>(FindObjectsInactive.Include), !on)),
+                ("햇살 끔", on => SetShown(FindAnyObjectByType<SunGlare>(FindObjectsInactive.Include), !on)),
                 ("해상도 0.9", on => pipeline.renderScale = on ? 0.9f : scale),
                 ("해상도 0.8", on => pipeline.renderScale = on ? 0.8f : scale),
             };
@@ -203,7 +235,7 @@ namespace MiniPandoras.App
 
         private static void SetEffect<T>(bool active) where T : VolumeComponent
         {
-            foreach (Volume volume in FindObjectsByType<Volume>(FindObjectsSortMode.None))
+            foreach (Volume volume in FindObjectsByType<Volume>())
             {
                 if (volume.sharedProfile != null && volume.sharedProfile.TryGet(out T effect))
                 {
@@ -214,7 +246,7 @@ namespace MiniPandoras.App
 
         private static void SetPostProcessing(bool active)
         {
-            FindFirstObjectByType<FieldLook>().GetComponent<UniversalAdditionalCameraData>().renderPostProcessing = active;
+            FindAnyObjectByType<FieldLook>().GetComponent<UniversalAdditionalCameraData>().renderPostProcessing = active;
         }
 
         private static void SetShown(Component component, bool shown)
@@ -247,7 +279,7 @@ namespace MiniPandoras.App
             string shown = report.ToString();
             GUILayout.BeginArea(area);
             scroll = GUILayout.BeginScrollView(scroll);
-            GUILayout.Label(finished ? shown : "성능을 재는 중입니다. 4분쯤 걸립니다. 화면을 끄지 마세요.\n" + shown.Substring(Mathf.Max(0, shown.Length - 160)));
+            GUILayout.Label(finished ? shown : "성능을 재는 중입니다. 6분쯤 걸립니다. 화면을 끄지 마세요.\n" + shown.Substring(Mathf.Max(0, shown.Length - 160)));
             GUILayout.EndScrollView();
             GUILayout.EndArea();
         }

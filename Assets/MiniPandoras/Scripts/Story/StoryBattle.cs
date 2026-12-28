@@ -186,7 +186,7 @@ namespace MiniPandoras.Story
                 actor.Alpha = 1f;
                 actor.Shade = null;
                 actor.SetPose(BodyPose.Stand);
-                actor.Face(FacingRules.From(player.Position - actor.Position));
+                actor.FaceToward(player.Position - actor.Position);
                 EnemyFighter fighter = director.Combat.Encounters.MakeEnemy(actor, "e" + i, definition);
                 bool falls = config.EnemiesThatFall != null && ContainsId(config.EnemiesThatFall, id);
                 bool stands = config.EnemiesThatStand != null && ContainsId(config.EnemiesThatStand, id);

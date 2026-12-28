@@ -43,6 +43,9 @@ namespace MiniPandoras.Tests
             // 맨 위: 연출은 모두를 부린다.
             { "Story", 7 },
             { "App", 7 },
+
+            // 개발자 모드(임시): 이야기와 앱 위에 얹혀 있어, 폴더째 떼어 내도 아래가 그대로다.
+            { "DevMode", 8 },
         };
 
         private static readonly Regex NamespaceLine = new Regex(@"^namespace MiniPandoras\.(\w+)", RegexOptions.Multiline);

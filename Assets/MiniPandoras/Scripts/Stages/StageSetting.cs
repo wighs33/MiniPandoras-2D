@@ -1,3 +1,4 @@
+using MiniPandoras.World;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -18,6 +19,7 @@ namespace MiniPandoras.Stages
         private FogMode fieldFogMode;
         private Color fieldFog;
         private float fieldFogDensity;
+        private bool fieldFormLight;
 
         private void OnEnable()
         {
@@ -27,6 +29,7 @@ namespace MiniPandoras.Stages
             fieldFogMode = RenderSettings.fogMode;
             fieldFog = RenderSettings.fogColor;
             fieldFogDensity = RenderSettings.fogDensity;
+            fieldFormLight = FormLight.Enabled;
 
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = ambient;
@@ -34,6 +37,7 @@ namespace MiniPandoras.Stages
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogColor = fog;
             RenderSettings.fogDensity = fogDensity;
+            FormLight.Enabled = false;
         }
 
         private void OnDisable()
@@ -44,6 +48,7 @@ namespace MiniPandoras.Stages
             RenderSettings.fogMode = fieldFogMode;
             RenderSettings.fogColor = fieldFog;
             RenderSettings.fogDensity = fieldFogDensity;
+            FormLight.Enabled = fieldFormLight;
         }
     }
 }

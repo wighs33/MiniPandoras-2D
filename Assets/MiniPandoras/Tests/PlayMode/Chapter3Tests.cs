@@ -37,8 +37,8 @@ namespace MiniPandoras.Tests
         {
             // 비 오는 밤 마을: 현상수배지를 본 뒤 직접 걷는다.
             yield return story.UntilExploring("town", "마을 탐험");
-            Assert.That(Object.FindFirstObjectByType<WeatherView>().Weather, Is.EqualTo(MapWeather.Rain), "마을에는 비가 온다");
-            Assert.That(Object.FindFirstObjectByType<AmbientLight>().Ambient.a, Is.GreaterThan(0f), "밤이라 어둡다");
+            Assert.That(Object.FindAnyObjectByType<WeatherView>().Weather, Is.EqualTo(MapWeather.Rain), "마을에는 비가 온다");
+            Assert.That(Object.FindAnyObjectByType<AmbientLight>().Ambient.a, Is.GreaterThan(0f), "밤이라 어둡다");
             Assert.That(story.Lines, Has.Member("「현상수배 ― 뱀성 보물고의 보석을 훔친 자.\n산 채로 잡아 오는 자에게 현상금을 준다.」"));
 
             // 순찰병의 V자 시야 안에 서면 들켜서 마을 어귀로 되돌아간다.
@@ -53,14 +53,14 @@ namespace MiniPandoras.Tests
             // 마을 북동쪽 숲길(forest) → 숲길 끝의 문(door) → 낡은 아지트.
             yield return story.StandOn(story.Director.Field.Point("forest"));
             yield return story.UntilExploring("hideoutPath", "숲길 탐험");
-            Assert.That(Object.FindFirstObjectByType<WeatherView>().Weather, Is.EqualTo(MapWeather.Rain), "숲길에도 비가 온다");
+            Assert.That(Object.FindAnyObjectByType<WeatherView>().Weather, Is.EqualTo(MapWeather.Rain), "숲길에도 비가 온다");
             Assert.That(story.Travel.CurrentMap.ShownLook, Is.EqualTo("abandoned"), "3장의 뉴웨이브 길드 집은 버려진 모습이다");
             yield return story.StandOn(story.Director.Field.Point("door"));
 
             // 낡은 아지트: 들어서면 아무도 없다. 안쪽으로 들어서면 위에서 목소리가 들리고, 컷인이 2층 난간의 남자를 비춘다.
             yield return story.UntilExploring("hideout", "아지트 안 탐험");
             Assert.That(story.Director.Actors.HasActor("diel"), Is.False, "들어섰을 때는 디엘이 보이지 않는다");
-            var cutIn = Object.FindFirstObjectByType<CutInView>(FindObjectsInactive.Include);
+            var cutIn = Object.FindAnyObjectByType<CutInView>(FindObjectsInactive.Include);
             yield return story.StandOn(story.Director.Field.Point("strangerCalls"));
             yield return story.Until(() => story.Lines.Contains("나가."), 10f, "안쪽으로 들어서면 낯선 목소리");
             yield return story.Until(() => cutIn.gameObject.activeSelf, 10f, "컷인으로 2층 난간에 걸터앉은 남자를 비춘다");

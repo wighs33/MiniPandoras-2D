@@ -193,12 +193,12 @@ namespace MiniPandoras.Editor.Stages
                 ("_SunDir", At(0f, 1f, 0.55f)), ("_Rim", Color.black), ("_Steps", 8f));
             kit.Shape("Hill", kit.SaveMesh(mesh, "hill"), ground);
 
-            Grass(kit, "Tufts", "Assets/MiniPandoras/Art/Foliage/Lawn/tufts.png", 8, 4, 12f, 8f, 26000, 0.95f, 0.16f, 5);
-            Grass(kit, "Clumps", "Assets/MiniPandoras/Art/Foliage/Lawn/clumps.png", 6, 2, 20f, 14f, 4400, 1.05f, 0.2f, 6);
+            Grass(kit, "Tufts", "Lawn/tufts.png", 8, 4, 12f, 8f, 26000, 0.95f, 0.16f, 5);
+            Grass(kit, "Clumps", "Lawn/clumps.png", 6, 2, 20f, 14f, 4400, 1.05f, 0.2f, 6);
         }
 
         /// <summary>언덕에 풀 포기를 흩뿌린다. 가까울수록 촘촘하다.</summary>
-        private static void Grass(StageKit kit, string objectName, string path, int shapes, int kinds, float widthDots, float heightDots, int count, float scale, float sway, int seed)
+        private static void Grass(StageKit kit, string objectName, string file, int shapes, int kinds, float widthDots, float heightDots, int count, float scale, float sway, int seed)
         {
             var random = new System.Random(seed);
             var batch = new CardBatch();
@@ -218,7 +218,7 @@ namespace MiniPandoras.Editor.Stages
             }
 
             Material material = kit.Material(objectName.ToLowerInvariant(), "MiniPandoras/Stage/Model",
-                ("_MainTex", Picture(path, FilterMode.Point)), ("_Ambient", new Color(0.46f, 0.48f, 0.5f)), ("_SunDir", At(0.2f, 1f, 1f)), ("_Rim", new Color(0.8f, 0.55f, 0.2f)),
+                ("_MainTex", FoliagePicture(file)), ("_Ambient", new Color(0.46f, 0.48f, 0.5f)), ("_SunDir", At(0.2f, 1f, 1f)), ("_Rim", new Color(0.8f, 0.55f, 0.2f)),
                 ("_SwayAmount", sway), ("_Card", 1f), ("_Sway", 1f), ("_CARD", true), ("_SWAY", true));
             kit.Shape(objectName, kit.SaveMesh(batch.ToMesh(objectName), objectName.ToLowerInvariant()), material);
         }
@@ -242,7 +242,7 @@ namespace MiniPandoras.Editor.Stages
             }
 
             Material leaf = kit.Material("boughs", "MiniPandoras/Stage/Model",
-                ("_MainTex", Picture("Assets/MiniPandoras/Art/Foliage/Trees/leaves.png", FilterMode.Point)), ("_Ambient", new Color(0.2f, 0.2f, 0.28f)), ("_Sun", new Color(1.1f, 0.72f, 0.3f)),
+                ("_MainTex", FoliagePicture("Trees/leaves.png")), ("_Ambient", new Color(0.2f, 0.2f, 0.28f)), ("_Sun", new Color(1.1f, 0.72f, 0.3f)),
                 ("_SunDir", At(0f, 0.8f, 1f)), ("_Rim", Color.black), ("_Steps", 5f), ("_SwayAmount", 0.05f), ("_Sway", 1f), ("_SWAY", true));
             kit.Shape("Boughs", kit.SaveMesh(batch.ToMesh("Boughs"), "boughs"), leaf);
         }

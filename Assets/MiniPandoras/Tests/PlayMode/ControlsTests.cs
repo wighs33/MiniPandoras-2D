@@ -52,13 +52,13 @@ namespace MiniPandoras.Tests
             keyboard = devices.Keyboard;
             yield return StoryDriver.OpenBareField();
 
-            controls = Object.FindFirstObjectByType<PlayerControls>();
-            touch = Object.FindFirstObjectByType<TouchControlsView>();
-            director = Object.FindFirstObjectByType<StoryDirector>();
-            combat = Object.FindFirstObjectByType<FieldCombat>();
-            input = Object.FindFirstObjectByType<PlayerInputReader>();
-            hero = Object.FindFirstObjectByType<TopDownMover>();
-            var conversation = Object.FindFirstObjectByType<Conversation>();
+            controls = Object.FindAnyObjectByType<PlayerControls>();
+            touch = Object.FindAnyObjectByType<TouchControlsView>();
+            director = Object.FindAnyObjectByType<StoryDirector>();
+            combat = Object.FindAnyObjectByType<FieldCombat>();
+            input = Object.FindAnyObjectByType<PlayerInputReader>();
+            hero = Object.FindAnyObjectByType<TopDownMover>();
+            var conversation = Object.FindAnyObjectByType<Conversation>();
             conversation.LineShown += line =>
             {
                 shownLines.Add(line.Text);
@@ -102,7 +102,7 @@ namespace MiniPandoras.Tests
             yield return null;
             Assert.That(touch.Shown.Battle, Is.True, "맵에 적이 있으면 스킬·동료 버튼이 나온다");
             Assert.That(touch.Shown.Action, Is.EqualTo(ActionCaption.AttackLocked), "적이 있어도 무기가 없으면 「공격」이 옅다");
-            GameState state = Object.FindFirstObjectByType<GameSession>().State;
+            GameState state = Object.FindAnyObjectByType<GameSession>().State;
             state.SetItemCount(Items.Bat, 1);
             state.Equip(Items.Bat);
             yield return null;
@@ -121,7 +121,7 @@ namespace MiniPandoras.Tests
         [UnityTest]
         public IEnumerator ChoicesAreCenteredButtonsThatAllLookPressable()
         {
-            var conversation = Object.FindFirstObjectByType<Conversation>();
+            var conversation = Object.FindAnyObjectByType<Conversation>();
             int picked = -1;
             conversation.StartCoroutine(conversation.Choose(DialogueLine.Narration("어떻게 할까?"), new[] { "도망친다", "허세를 부린다" }, option => picked = option));
             yield return null;
