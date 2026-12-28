@@ -7,7 +7,7 @@
 직접 만든 웹게임을 Unity로 옮기고, 도트 그림을 입체 무대에 세운 **HD-2D 액션 RPG**입니다.<br>
 휴대폰 가로 화면에 맞췄고, 프롤로그부터 11장 엔딩까지 끝까지 할 수 있습니다.
 
-<img src="Docs/Readme/badges.svg" height="24" alt="Unity 6000.3 · C# · URP · HLSL · Android IL2CPP · Python 그림 생성기">
+<img src="Docs/Readme/badges.svg" height="24" alt="Unity 6000.7 · C# · URP · HLSL · Android IL2CPP · Python 그림 생성기">
 
 [**플레이 영상과 상세 설명**](https://hyeonsik-game-portfolio.vercel.app/projects/minipandoras/) · [코드 구조](Docs/ARCHITECTURE.md) · [로드맵](Docs/ROADMAP.md) · [외부 자료](Docs/THIRD_PARTY.md)
 
@@ -211,6 +211,6 @@ flowchart LR
 | [`Tools/PixelGen`](Tools/PixelGen) · [`Tools/HD2D`](Tools/HD2D) · [`Tools/PixelFx`](Tools/PixelFx) | 맵, 소품, 몬스터, 나무, 이펙트를 그리는 생성기 |
 | [`Tools/WebGame`](Tools/WebGame) | 웹게임에서 데이터와 그림을 뽑는 도구 |
 
-- **환경**: Unity 6000.3.25f1, URP, Input System, Test Framework, PrimeTween
+- **환경**: Unity 6000.7.1f1, URP, Input System, Test Framework, PrimeTween
 - **개발**: 1인 개발. 코드는 Claude Code와 함께 작성했습니다.
 - **외부 자료와 라이선스**: [THIRD_PARTY.md](Docs/THIRD_PARTY.md)
