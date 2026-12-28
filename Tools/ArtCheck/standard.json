@@ -1,0 +1,10 @@
+{
+  "dotsPerMeter": 64,
+  "headDots": [24, 25],
+  "headMeasureError": 1,
+  "faceDots": 9,
+  "personMaxMeters": 2.5,
+  "gridClarity": 0.3,
+  "screenArt": ["UI", "Minimaps", "HD2DTest", "PixelGen/UI", "PixelGen/CutIns", "PixelGen/CutInStage", "PixelGen/TitleStage", "WebGame/Panels", "WebGame/Figures", "WebGame/Images", "WebGame/Emotes"],
+  "effects": ["PixelFx", "PixelGen/Effects", "WebGame/Effects"]
+}

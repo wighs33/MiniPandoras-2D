@@ -165,8 +165,9 @@ def build():
     m.block(0, 0, WIDTH, NORTH_WALL - 2)
     m.border()
 
-    m.point("arrive", (CX, 68))
-    m.point("south", (CX - 1, HEIGHT - 1), (CX, HEIGHT - 1))
+    # 성문 밖은 벼랑길(castle_road.py)이 되었다. 바깥마당을 새로 짓기 전까지 성문 안쪽으로 들어오고, 성문을 나서면 벼랑길로 돌아간다.
+    m.point("arrive", (CX, WALL_GROUND - 5))
+    m.point("south", (CX - 1, WALL_GROUND - 2), (CX, WALL_GROUND - 2))
     m.point("gate", (CX - 1, WALL_GROUND - 1), (CX, WALL_GROUND - 1))
     m.keep_open(CX - 1, WALL_GROUND - 5, CX + 1, WALL_GROUND)
     m.point("keep", (CX - 1, KEEP_GROUND - 1), (CX, KEEP_GROUND - 1))
@@ -178,7 +179,7 @@ def build():
     # 안뜰에 처음 들어설 때 카메라가 올라가 보여 주는 탑 꼭대기(카메라는 맵 안에서만 움직여 이 줄이면 머리까지 다 보인다)
     m.point("towerTop", (CX, 7), blocked=True)
     m.warp("keep", "castleHall", "entrance", "up")
-    m.warp("south", "hillia", "north", "up")
+    m.warp("south", "castleRoad", "fromGate", "down")
     return m
 
 

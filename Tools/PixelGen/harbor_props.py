@@ -269,8 +269,8 @@ def moored_ship(seed, length, beam, masts=2, paint="teal", cabin=True, flip=Fals
         c.paint(c.rect(x0, wall_top, x0 + box_w, wall_bottom), WOOD[3])
         c.paint(c.rect(x0, wall_bottom - 3, x0 + box_w, wall_bottom), WOOD[1])
         for wx in range(x0 + 6, x0 + box_w - 8, 14):
-            c.paint(c.rect(wx, wall_bottom - 14, wx + 8, wall_bottom - 6), WARM[2])
-            c.paint(c.rect(wx, wall_bottom - 14, wx + 8, wall_bottom - 12), WARM[3])
+            c.paint(c.rect(wx, wall_bottom - 14, wx + 8, wall_bottom - 6), WARM[2], glow=True)
+            c.paint(c.rect(wx, wall_bottom - 14, wx + 8, wall_bottom - 12), WARM[3], glow=True)
         roof = c.rect(x0 - 3, roof_top, x0 + box_w + 3, wall_top + 2)
         c.paint(roof, hull[1])
         c.paint(roof & ((c.yy - roof_top) % 5 == 0), hull[0])
@@ -619,8 +619,8 @@ def lighthouse(seed):
         c.paint(c.rect(x, tower_top - 14, x + 1, tower_top - 4), IRON[3])
     c.paint(c.rect(cx - 23, tower_top - 15, cx + 23, tower_top - 13), IRON[3])
     glass = c.rect(cx - 13, tower_top - 32, cx + 13, tower_top - 4)
-    c.paint(glass, WARM[3])
-    c.paint(c.ellipse(cx, tower_top - 18, 8, 10), WARM[4])
+    c.paint(glass, WARM[3], glow=True)
+    c.paint(c.ellipse(cx, tower_top - 18, 8, 10), WARM[4], glow=True)
     for x in (cx - 13, cx - 5, cx + 4, cx + 12):
         c.paint(c.rect(x, tower_top - 32, x + 1, tower_top - 4), IRON[1])
     roof = c.polygon([(cx - 18, tower_top - 31), (cx + 18, tower_top - 31), (cx, tower_top - 52)])

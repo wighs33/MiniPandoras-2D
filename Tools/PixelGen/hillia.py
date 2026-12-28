@@ -172,7 +172,8 @@ def build(project):
     for point in data["points"]:
         m.point(point["name"], *[(cell["x"], cell["y"]) for cell in point["cells"]], blocked=point["name"] == "sign")
     for warp in data["warps"]:
-        m.warp(warp["point"], warp["map"], warp["target"], warp["dir"])
+        # 웹게임은 북쪽이 뱀성 앞마당이지만 여기서는 그 사이에 벼랑길(castle_road.py)이 있다.
+        m.warp(warp["point"], "castleRoad" if warp["map"] == "castle" else warp["map"], warp["target"], warp["dir"])
     m.point("south", (17, 39), (18, 39))
     m.point("southArrive", (18, 37), blocked=True)
     m.warp("south", "cliffBridge", "northArrive", "down")

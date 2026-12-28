@@ -130,9 +130,10 @@ class Canvas:
     def size(self):
         return self.image.shape[1], self.image.shape[0]
 
-    def paint(self, mask, color):
+    def paint(self, mask, color, glow=False):
+        """glow: 불이 켜진 유리. 벽이 그늘져도 제 빛을 낸다(pixelgen.GLOW). 그 위에 다른 것을 칠하면 표시도 지워진다."""
         self.image[mask, :3] = color if np.ndim(color) == 1 else color[mask]
-        self.image[mask, 3] = 255
+        self.image[mask, 3] = pg.GLOW if glow else 255
 
     def rect(self, x0, y0, x1, y1):
         return (self.xx >= x0) & (self.xx < x1) & (self.yy >= y0) & (self.yy < y1)
@@ -322,11 +323,11 @@ def window(c, cx, top, design, wide=24, tall=30, arched=False, shutters=None, fl
         c.paint(frame & (c.xx < x0 - 1), STONE[5])
         c.paint(c.rect(cx - 2, top - 4, cx + 2, top + 1), STONE[5])
     pane = shape(x0, top, x1, top + tall)
-    c.paint(pane, glass[1])
-    c.paint(pane & (c.yy >= top + tall // 2), glass[2])
-    c.paint(pane & (c.yy < top + 2), glass[0])
+    c.paint(pane, glass[1], glow=design.lit)
+    c.paint(pane & (c.yy >= top + tall // 2), glass[2], glow=design.lit)
+    c.paint(pane & (c.yy < top + 2), glass[0], glow=design.lit)
     glint = pane & ((c.xx - x0) - (c.yy - top) >= 3) & ((c.xx - x0) - (c.yy - top) < 6)
-    c.paint(glint, glass[4] if design.lit else glass[3])
+    c.paint(glint, glass[4] if design.lit else glass[3], glow=design.lit)
     c.paint(pane & (np.abs(c.xx + 0.5 - cx) < 1.5), WOOD[2])
     c.paint(pane & (np.abs(c.yy + 0.5 - (top + tall * 0.55)) < 1.5), WOOD[2])
     sill_color = STONE[5] if arched else WOOD[4]
@@ -427,8 +428,8 @@ def lantern(c, x, y, lit=True):
     c.paint(c.rect(x - 1, y, x + 2, y + 3), IRON[2])
     c.paint(c.rect(x - 5, y + 3, x + 6, y + 5), IRON[2])
     c.paint(c.rect(x - 4, y + 5, x + 5, y + 17), IRON[1])
-    c.paint(c.rect(x - 3, y + 6, x + 4, y + 16), glow[0])
-    c.paint(c.rect(x - 1, y + 8, x + 2, y + 13), glow[1])
+    c.paint(c.rect(x - 3, y + 6, x + 4, y + 16), glow[0], glow=lit)
+    c.paint(c.rect(x - 1, y + 8, x + 2, y + 13), glow[1], glow=lit)
     c.paint(c.rect(x - 5, y + 17, x + 6, y + 19), IRON[2])
 
 
@@ -1058,8 +1059,8 @@ def draw(design):
             # 가운데는 톱니 테를 두른 둥근 창
             gear(c, door_cx, upper_top + 16, 17, 12, RUST if design.worn else BRASS, open_spokes=False)
             porthole = c.ellipse(door_cx, upper_top + 16, 11, 11)
-            c.paint(porthole, (WARM if design.lit else GLASS_DARK if design.worn else GLASS)[1])
-            c.paint(porthole & (c.yy > upper_top + 16), (WARM if design.lit else GLASS_DARK if design.worn else GLASS)[2])
+            c.paint(porthole, (WARM if design.lit else GLASS_DARK if design.worn else GLASS)[1], glow=design.lit)
+            c.paint(porthole & (c.yy > upper_top + 16), (WARM if design.lit else GLASS_DARK if design.worn else GLASS)[2], glow=design.lit)
             c.paint(porthole & ((np.abs(c.xx + 0.5 - door_cx) < 1) | (np.abs(c.yy + 0.5 - upper_top - 16) < 1)), IRON[1])
             centers = window_centers(x0 + 4 + left_reserve, door_cx - 26, upper_footprint) + \
                 window_centers(door_cx + 26, x1 - 4 - right_reserve, upper_footprint)
@@ -1270,7 +1271,7 @@ def plot(design):
 
 
 def outline(image):
-    alpha = image[..., 3] == 255
+    alpha = image[..., 3] >= pg.GLOW
     ring = pg.neighbours(alpha) & ~alpha
     out = image.copy()
     out[ring, :3] = OUTLINE

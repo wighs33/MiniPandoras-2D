@@ -214,9 +214,9 @@ def ticket_booth(rng):
     # 창구: 따뜻한 불빛, 가운데 창살, 아래 나무 선반
     win_x0, win_x1, win_top, win_bottom = x0 + 10, x1 - 10, wall_top + 12, ground - 18
     c.paint(c.rect(win_x0 - 2, win_top - 2, win_x1 + 2, win_bottom + 2), WOOD[1])
-    c.paint(c.rect(win_x0, win_top, win_x1, win_bottom), WARM[3])
-    c.paint(c.rect(win_x0, win_bottom - 6, win_x1, win_bottom), WARM[2])
-    c.paint(c.rect(win_x0 + 6, win_top + 4, win_x1 - 6, win_top + 10), WARM[4])
+    c.paint(c.rect(win_x0, win_top, win_x1, win_bottom), WARM[3], glow=True)
+    c.paint(c.rect(win_x0, win_bottom - 6, win_x1, win_bottom), WARM[2], glow=True)
+    c.paint(c.rect(win_x0 + 6, win_top + 4, win_x1 - 6, win_top + 10), WARM[4], glow=True)
     for bx in range(win_x0 + 7, win_x1, 9):
         c.paint(c.rect(bx, win_top, bx + 1, win_bottom), WOOD[2])
     c.paint(c.rect(win_x0 - 4, win_bottom, win_x1 + 4, win_bottom + 3), WOOD[4])

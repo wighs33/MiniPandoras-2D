@@ -120,9 +120,22 @@ def stamp(canvas, sprite, foot_x, foot_y, pivot):
     canvas[y0:y1, x0:x1] = (region * (1 - alpha) + part[..., :3] * alpha).astype(np.uint8)
 
 
+# 불 켜진 창·등의 유리에 남기는 알파. 눈에는 불투명과 같고, 모형 아틀라스를 구울 때 불빛 가림 그림(models_glow.png)으로 옮긴다(picture_model.write).
+GLOW = 250
+
+
+def settled(image):
+    """불빛 표시를 지운(온전히 불투명한) 그림."""
+    if image.ndim < 3 or image.shape[2] < 4 or not (image[..., 3] == GLOW).any():
+        return image
+    out = image.copy()
+    out[out[..., 3] == GLOW, 3] = 255
+    return out
+
+
 def upscale(image):
-    """점 격자 그림을 게임 그림 크기로(점 하나 = SCALE×SCALE px)."""
-    return np.repeat(np.repeat(image, SCALE, axis=0), SCALE, axis=1)
+    """점 격자 그림을 게임 그림 크기로(점 하나 = SCALE×SCALE px). 불빛 표시는 게임 그림에 남기지 않는다."""
+    return np.repeat(np.repeat(settled(image), SCALE, axis=0), SCALE, axis=1)
 
 
 def save_png(image, path):

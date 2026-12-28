@@ -149,7 +149,8 @@ AREAS = [
 PLACES = [
     # 맵의 출구와 방향을 맞춘다. 섬 전체가 힐리아 동부다.
     Place("hillia", "시작의 숲", "hilliaEast", 594, 928, ()),
-    Place("castle", "뱀성 입구", "hilliaEast", 622, 896, ()),
+    Place("castleRoad", "뱀성 가는 벼랑길", "hilliaEast", 613, 908, ()),
+    Place("castleYard", "뱀성 입구", "hilliaEast", 622, 891.5, ()),
     Place("castleHall", "뱀성 1층", "hilliaEast", 621, 877, ()),
     Place("castleBarracks", "뱀성 2층", "hilliaEast", 621, 854, ()),
     Place("castleVault", "뱀성 3층", "hilliaEast", 621, 831, ()),
@@ -204,7 +205,7 @@ PLACES = [
 UNKNOWN_LAND = np.array([104, 108, 114], dtype=float)
 UNKNOWN_LAND_SHARE = 0.9
 ROADS = [
-    ("hillia", "castle"), ("castle", "castleHall"), ("castleHall", "castleBarracks"), ("castleBarracks", "castleVault"),
+    ("hillia", "castleRoad"), ("castleRoad", "castleYard"), ("castleYard", "castleHall"), ("castleHall", "castleBarracks"), ("castleBarracks", "castleVault"),
     ("castleVault", "castleRoof"),
     ("hillia", "cliffBridge"), ("cliffBridge", "town"), ("town", "outskirts"), ("town", "hideoutPath"),
     ("hideoutPath", "outskirts"), ("hideoutPath", "hideout"), ("hideout", "forest"),

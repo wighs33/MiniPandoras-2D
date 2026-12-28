@@ -9,6 +9,8 @@
 # 문서. 작업 중 쌓인 백업 zip과 캡처 묶음은 뺀다. README에 보이는 화면(Docs/Readme)은 올린다.
 !/Docs/
 /Docs/ArtUpgrade/
+# 맵 계획도와 전후 비교 그림. 계획도는 Tools/LevelPlan을 돌리면 다시 나온다.
+/Docs/LevelDesign/**/*.png
 
 # Python 도구(그림·메시·대본 추출). 내려받은 외부 저장소(ThirdParty)는 뺀다.
 !/Tools/

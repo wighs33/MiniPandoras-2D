@@ -38,6 +38,11 @@ def cell_field(mask):
     return top * (1 - ty[:, None]) + bottom * ty[:, None]
 
 
+def edge_wobble(height, width, rng):
+    """바닥 종류 사이 경계를 흔드는 잡음(region에 넣는다). draw_outdoor가 맵 씨앗으로 맨 먼저 뽑는다."""
+    return pg.fractal_noise(height, width, rng, ((12, 0.7), (5, 0.3))) - 0.5
+
+
 def region(mask, wobble, amount):
     """칸 격자 mask의 점 격자 모양. 경계 근처에서만 wobble(−0.5~0.5)이 모양을 흔든다."""
     field = cell_field(mask)
@@ -427,7 +432,7 @@ def draw_outdoor(tiles, seed, heights=None):
     kinds = np.array(tiles, dtype=object)
     rows, cols = kinds.shape
     height, width = rows * T, cols * T
-    wobble = pg.fractal_noise(height, width, rng, ((12, 0.7), (5, 0.3))) - 0.5
+    wobble = edge_wobble(height, width, rng)
 
     kinds = ground_under(kinds)
 

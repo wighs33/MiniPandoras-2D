@@ -6,6 +6,7 @@
 
   Assets/MiniPandoras/Art/PixelGen/Maps/<id>/map.json     맵 데이터(웹게임 형식 + decals: 집터처럼 바닥 위에 까는 그림)
   Assets/MiniPandoras/Art/PixelGen/Maps/<id>/ground.png   바닥(한 칸 64px)
+  Assets/MiniPandoras/Art/PixelGen/Maps/<id>/ground_normal.png, lawn.png, ground_minimap.png   높이에서 그린 흙바닥(soil.py)의 노멀맵, 풀 자리 지도, 미니맵에 깔 바닥. 그렇게 그린 맵에만 있다
   Assets/MiniPandoras/Art/PixelGen/Maps/<id>/<이름>.png   집·집터·상자 … 그림
   Assets/MiniPandoras/Art/PixelGen/Maps/<id>/models.png·json   HD-2D 필드에서 그림 대신 세우는 모형(picture_model.py: 아틀라스와 면 목록)
   Assets/MiniPandoras/Art/PixelGen/Maps/<id>/relief.png   벽·절벽이 있는 맵의 높이(relief.py). HD-2D 필드에서 바닥 그림을 일으켜 세운다
@@ -54,6 +55,10 @@ class MapLayout:
         self.fires = []
         # 바닥을 직접 그리는 맵(실내 …)은 여기에 그리는 함수를 둔다. 없으면 칸 종류로 야외 바닥을 그린다.
         self.paint_ground = None
+        # paint_ground가 바닥과 함께 노멀맵(RGB, 점 격자여도 된다), 풀 자리 지도(RGBA), 미니맵에 깔 바닥(RGB, 점 격자)도 그리면 여기에 둔다(soil.py).
+        self.ground_normals = None
+        self.lawn = None
+        self.minimap_ground = None
         # 바닥 그림의 높이(relief.Relief). 절벽을 그리는 바닥 그리기(terrain.draw_outdoor …)가 여기에 적는다.
         self.heights = relief.Relief(height * pg.TILE, width * pg.TILE)
         # 방·동굴처럼 바닥을 직접 그리는 맵은 높이를 돌려주는 함수를 둔다. 바닥 그림을 그린 뒤에 부르고, heights 대신 쓴다.
@@ -61,6 +66,8 @@ class MapLayout:
         self.points = {}
         self.blocked_points = set()
         self.images = {}
+        # 세운 집: (설계, 벽 가운데 x, 벽 아래 y) 칸 좌표
+        self.homes = []
         self.models = {}            # 세운 그림 이름 → 그 그림 대신 세우는 모형(picture_model.Model)
         # 바닥 자체가 조각인 맵(돌뱀 머리 위)은 여기에 바닥 모형을 둔다. 면 좌표는 맵 왼쪽 위에서 잰 점이고, 걷는 곳은 높이 0이다.
         self.ground_model = None
@@ -168,6 +175,7 @@ class MapLayout:
         foot_x, foot_y = cx * pg.TILE, gy * pg.TILE
         self.upright(design.name, house.picture, foot_x, foot_y, house.pivot, gy * LOGICAL, house_model.build(house))
         self.images[design.name + "_plot"] = yard
+        self.homes.append((design, cx, gy))
         self.decals.append(self.tagged({"image": design.name + "_plot", "left": int(round((foot_x - yard_pivot[0]) * pg.SCALE)),
                                         "top": int(round((foot_y - yard_pivot[1]) * pg.SCALE))}))
         walls_h, roof_h = houses.heights(design)
@@ -330,6 +338,12 @@ class MapLayout:
         ground = self.paint_ground() if self.paint_ground else terrain.draw_outdoor(self.kinds.tolist(), seed=self.seed, heights=self.heights)
         # 허공에 뜬 섬처럼 바닥 밖이 투명한 맵은 RGBA로 저장한다(맵 배경이 비친다).
         Image.fromarray(pg.upscale(ground), "RGBA" if ground.shape[2] == 4 else "RGB").save(folder / "ground.png")
+        if self.ground_normals is not None:
+            Image.fromarray(self.ground_normals, "RGB").save(folder / "ground_normal.png")
+        if self.lawn is not None:
+            Image.fromarray(self.lawn, "RGBA").save(folder / "lawn.png")
+        if self.minimap_ground is not None:
+            Image.fromarray(self.minimap_ground, "RGB").save(folder / "ground_minimap.png")
         relief_path = folder / "relief.png"
         heights = self.paint_relief() if self.paint_relief else self.heights
         if not heights.is_flat():
@@ -362,6 +376,9 @@ class MapLayout:
             "looks": [{"name": name, "collision": ["".join("1" if v else "0" for v in row) for row in solid_cells]}
                       for name, solid_cells in self.look_solid.items()],
         }
+        if self.ground_normals is not None:
+            # 이 맵 폴더의 그림만 노멀맵을 읽는다. 이 표시가 없으면 들여오기가 그 맵의 나무·소품·잔디까지 노멀맵 재질로 바꾼다(MapNormalMaps).
+            data["normalMaps"] = "ground"
         (folder / "map.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
         return folder, ground
 

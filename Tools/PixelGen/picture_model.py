@@ -7,6 +7,7 @@
 
 맵 하나의 모형은 한 아틀라스(models.png)에 모으고, 면 목록(models.json)은 모형 이름마다 발밑 기준 점으로 적는다.
 같은 그림은 한 번만 넣는다. 맵 들여오기(Editor/WebGame/UprightModels)가 Upright.Above로 세워 메시를 만든다.
+불 켜진 유리(pixelgen.GLOW)가 있으면 그 자리만 흰 가림 그림(models_glow.png, 점 하나 = 1px)도 적는다. 셰이더가 그 점은 벽이 그늘져도 환하게 둔다.
 """
 import json
 from dataclasses import dataclass, field
@@ -99,7 +100,13 @@ def stretched_side(model, panel, x, column, top, bottom, g, h_bottom, h_top, dep
 def write(folder, models):
     """모형들의 그림을 아틀라스 한 장에 모으고 면 목록을 적는다."""
     atlas = pack([panel for model in models.values() for panel in model.panels])
+    glow = atlas[..., 3] == pg.GLOW
     Image.fromarray(pg.upscale(atlas), "RGBA").save(folder / f"{ATLAS}.png")
+    glow_path = folder / f"{ATLAS}_glow.png"
+    if glow.any():
+        Image.fromarray((glow * 255).astype(np.uint8), "L").save(glow_path)
+    elif glow_path.exists():
+        glow_path.unlink()
     data = {"size": [atlas.shape[1], atlas.shape[0]],
             "models": [{"name": name, "pivot": [float(v) for v in model.pivot], "smooth": model.smooth, "faces": exported(model)} for name, model in models.items()]}
     (folder / f"{ATLAS}.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
