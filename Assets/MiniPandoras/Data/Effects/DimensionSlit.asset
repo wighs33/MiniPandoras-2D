@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d7dadb8f62cb164ab6e6708506e4033, type: 3}
+  m_Name: DimensionSlit
+  m_EditorClassIdentifier: MiniPandoras::MiniPandoras.World.EffectSheet
+  colorFrames:
+  - {fileID: -352630110, guid: e4738ef27523d254fa2bd240fefc0624, type: 3}
+  - {fileID: -1463314241, guid: e4738ef27523d254fa2bd240fefc0624, type: 3}
+  - {fileID: 1354761808, guid: e4738ef27523d254fa2bd240fefc0624, type: 3}
+  - {fileID: 1760280188, guid: e4738ef27523d254fa2bd240fefc0624, type: 3}
+  - {fileID: 107263428, guid: e4738ef27523d254fa2bd240fefc0624, type: 3}
+  - {fileID: -129814574, guid: e4738ef27523d254fa2bd240fefc0624, type: 3}
+  - {fileID: 1038862702, guid: e4738ef27523d254fa2bd240fefc0624, type: 3}
+  - {fileID: 2062411150, guid: e4738ef27523d254fa2bd240fefc0624, type: 3}
+  - {fileID: 1549551361, guid: e4738ef27523d254fa2bd240fefc0624, type: 3}
+  - {fileID: 1666253109, guid: e4738ef27523d254fa2bd240fefc0624, type: 3}
+  - {fileID: 540136493, guid: e4738ef27523d254fa2bd240fefc0624, type: 3}
+  - {fileID: -1213664970, guid: e4738ef27523d254fa2bd240fefc0624, type: 3}
+  - {fileID: -1284867914, guid: e4738ef27523d254fa2bd240fefc0624, type: 3}
+  lightFrames:
+  - {fileID: 870717243, guid: 3518384f747bf914ea6fa5883a1b9728, type: 3}
+  - {fileID: -197023561, guid: 3518384f747bf914ea6fa5883a1b9728, type: 3}
+  - {fileID: -1458164938, guid: 3518384f747bf914ea6fa5883a1b9728, type: 3}
+  - {fileID: -1848827697, guid: 3518384f747bf914ea6fa5883a1b9728, type: 3}
+  - {fileID: 1811231103, guid: 3518384f747bf914ea6fa5883a1b9728, type: 3}
+  - {fileID: 1929952938, guid: 3518384f747bf914ea6fa5883a1b9728, type: 3}
+  - {fileID: -1513044751, guid: 3518384f747bf914ea6fa5883a1b9728, type: 3}
+  - {fileID: 1212154252, guid: 3518384f747bf914ea6fa5883a1b9728, type: 3}
+  - {fileID: 599540269, guid: 3518384f747bf914ea6fa5883a1b9728, type: 3}
+  - {fileID: -2036258073, guid: 3518384f747bf914ea6fa5883a1b9728, type: 3}
+  - {fileID: -1980039084, guid: 3518384f747bf914ea6fa5883a1b9728, type: 3}
+  - {fileID: -1667398216, guid: 3518384f747bf914ea6fa5883a1b9728, type: 3}
+  - {fileID: -402825830, guid: 3518384f747bf914ea6fa5883a1b9728, type: 3}
+  framesPerSecond: 30
+  impactSeconds: 0

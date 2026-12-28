@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d7dadb8f62cb164ab6e6708506e4033, type: 3}
+  m_Name: DemonArm
+  m_EditorClassIdentifier: MiniPandoras::MiniPandoras.World.EffectSheet
+  colorFrames:
+  - {fileID: -1002169163, guid: a8716f0c1264beb4ba4ee8a4300c24a0, type: 3}
+  - {fileID: -2096350312, guid: a8716f0c1264beb4ba4ee8a4300c24a0, type: 3}
+  - {fileID: 1284149650, guid: a8716f0c1264beb4ba4ee8a4300c24a0, type: 3}
+  - {fileID: 582444603, guid: a8716f0c1264beb4ba4ee8a4300c24a0, type: 3}
+  - {fileID: -1390157911, guid: a8716f0c1264beb4ba4ee8a4300c24a0, type: 3}
+  - {fileID: -1505068365, guid: a8716f0c1264beb4ba4ee8a4300c24a0, type: 3}
+  - {fileID: -819668800, guid: a8716f0c1264beb4ba4ee8a4300c24a0, type: 3}
+  - {fileID: -1376953128, guid: a8716f0c1264beb4ba4ee8a4300c24a0, type: 3}
+  - {fileID: 1543457892, guid: a8716f0c1264beb4ba4ee8a4300c24a0, type: 3}
+  lightFrames:
+  - {fileID: -835109992, guid: a18cdb5eee026524183b9902f2b38e82, type: 3}
+  - {fileID: 358995081, guid: a18cdb5eee026524183b9902f2b38e82, type: 3}
+  - {fileID: -1958440625, guid: a18cdb5eee026524183b9902f2b38e82, type: 3}
+  - {fileID: 840373558, guid: a18cdb5eee026524183b9902f2b38e82, type: 3}
+  - {fileID: -652431290, guid: a18cdb5eee026524183b9902f2b38e82, type: 3}
+  - {fileID: 1897375589, guid: a18cdb5eee026524183b9902f2b38e82, type: 3}
+  - {fileID: -1193740240, guid: a18cdb5eee026524183b9902f2b38e82, type: 3}
+  - {fileID: -1782878862, guid: a18cdb5eee026524183b9902f2b38e82, type: 3}
+  - {fileID: 56063848, guid: a18cdb5eee026524183b9902f2b38e82, type: 3}
+  framesPerSecond: 15
+  impactSeconds: 0

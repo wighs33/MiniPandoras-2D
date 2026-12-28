@@ -1,18 +1,18 @@
-// 유사지옥: 바닥의 모래가 가운데로 빨려 드는 소용돌이. 팔이 셋이라 1/3바퀴 돌면 같은 모습이어서 끊기지 않고 되풀이한다.
-import { TAU } from "../../../ThirdParty/pixelfx/src/core/index.js";
-import { PALETTE, SHADOW, colors } from "./sand-lib.js";
+// 모래 늪: 땅이 소용돌이치며 가운데로 빨려든다. 되풀이한다. 땅에 눕혀 그리므로 세로를 0.6으로 눌러 둔다.
+import { TAU, tileFbm } from "../../../ThirdParty/pixelfx/src/core/index.js";
+import { PALETTE, colors, sandTone } from "./sand-lib.js";
 
-const PERIOD = 1.2, RX = 40, SY = 0.46;
+const R0 = 224, SQUASH = 0.6, PERIOD = 1.2, ARMS = 3;
 
 export const meta = {
   name: "Quicksand",
-  desc: "A sand whirlpool on the ground pulling inward; three spiral arms.",
-  tags: ["sand", "zone", "loop"],
-  size: [96, 56],
-  origin: [48, 28],
+  desc: "The ground swirls and drains into a dark throat; loops.",
+  tags: ["sand", "ground", "loop"],
+  size: [472, 288],
+  origin: [236, 144],
   duration: PERIOD,
   loop: true,
-  fps: 30,
+  fps: 10,
   bg: "ground",
   options: { palette: PALETTE, seed: 4 },
 };
@@ -25,23 +25,27 @@ export function create(o) {
       t += dt;
     },
     draw(p) {
-      const spin = (t / PERIOD) * (TAU / 3), ry = RX * SY;
-      p.ellipse(0, 0, RX + 2, ry + 2, C[1], 0.7);
-      p.ellipse(0, 0, RX, ry, C[2], 0.95);
-      p.ellipse(0, 0, RX * 0.72, ry * 0.72, C[3], 0.95);
-      p.ellipse(0, 0, RX * 0.36, ry * 0.36, C[1]);
-      p.ellipse(0, 0, RX * 0.2, ry * 0.2, SHADOW);
-      for (let i = 0; i < 3; i++) {
-        for (let j = 0; j <= 170; j++) {
-          const q = 0.16 + 0.82 * (j / 170), th = -spin + (i * TAU) / 3 + 2.4 * Math.log(q);
-          const x = Math.cos(th) * q * RX, y = Math.sin(th) * q * ry;
-          p.dot(x, y, q > 0.72 ? C[6] : q > 0.45 ? C[5] : C[4]);
-          p.dot(x, y + 1, q > 0.45 ? C[4] : C[2], 0.8);
-        }
-      }
+      const phase = t / PERIOD;
+      p.shade(-R0 - 10, (-R0 - 10) * SQUASH, R0 + 10, (R0 + 10) * SQUASH, (x, row, out) => {
+        const y = row / SQUASH, r = Math.hypot(x, y) / R0, u = Math.atan2(y, x) / TAU + 1;
+        const edge = 0.95 + 0.07 * tileFbm(u * 18, 2.3, 18, 0, o.seed, 3) - r;
+        if (edge < 0) return;
+        // 소용돌이 팔: 가운데로 갈수록 빨리 감긴다. 팔 하나가 한 바퀴의 1/3을 돌면 처음 모습이다.
+        const turn = u * ARMS - Math.log(r + 0.05) * 1.7 + phase, n = tileFbm(turn * 4, r * 11, 4 * ARMS, 0, o.seed + 3, 3);
+        const ridge = Math.sin(TAU * (turn + n * 0.16)), slope = r < 0.42 ? (0.42 - r) * 2.1 : 0;
+        if (edge * R0 < 1.8) out.c = C[1];
+        else if (r < 0.1 + 0.015 * ridge) out.c = C[0];
+        else if (r < 0.15 + 0.02 * ridge) out.c = C[1];
+        // 아래쪽 비탈은 빛을 받고 위쪽 비탈은 그늘진다.
+        else out.c = sandTone(C, ridge * 0.55 + n * 0.45 + slope * (y > 0 ? 0.9 : 1.4) * (y / (r * R0 + 1)) - slope * 0.35, x + phase * 40, row, 5);
+        if (edge < 0.07) out.a = 0.35 + edge * 9;
+      });
+      // 끌려 들어가는 돌멩이
       for (let i = 0; i < 26; i++) {
-        const q = 1 - ((i / 26 + t / PERIOD) % 1) * 0.9, th = -spin * 2 + i * 2.4 + 2.4 * Math.log(Math.max(q, 0.1));
-        p.dot(Math.cos(th) * q * RX, Math.sin(th) * q * ry, C[6]);
+        const age = (phase + i / 26) % 1, r = R0 * (0.92 - 0.8 * age * age) * (0.75 + ((i * 7) % 10) / 40), a = ((i * 137.5) / 360) * TAU - age * (1.6 + age * 2.6);
+        const x = Math.round(Math.cos(a) * r), y = Math.round(Math.sin(a) * r * SQUASH), s = i % 4 === 0 ? 4 : i % 2 ? 2 : 3;
+        p.rect(x, y + 1, s, s, C[0]);
+        p.rect(x, y, s, s - 1, i % 3 ? C[6] : C[2]);
       }
     },
   };

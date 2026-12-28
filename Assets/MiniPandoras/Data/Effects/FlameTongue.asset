@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d7dadb8f62cb164ab6e6708506e4033, type: 3}
+  m_Name: FlameTongue
+  m_EditorClassIdentifier: MiniPandoras::MiniPandoras.World.EffectSheet
+  colorFrames:
+  - {fileID: -591706954, guid: 0c5869968529fc74da4f6324c888b9e7, type: 3}
+  - {fileID: 1947947639, guid: 0c5869968529fc74da4f6324c888b9e7, type: 3}
+  - {fileID: 1961653573, guid: 0c5869968529fc74da4f6324c888b9e7, type: 3}
+  - {fileID: -1981890539, guid: 0c5869968529fc74da4f6324c888b9e7, type: 3}
+  - {fileID: 768208634, guid: 0c5869968529fc74da4f6324c888b9e7, type: 3}
+  - {fileID: 634406154, guid: 0c5869968529fc74da4f6324c888b9e7, type: 3}
+  - {fileID: 1238453465, guid: 0c5869968529fc74da4f6324c888b9e7, type: 3}
+  - {fileID: 1026196104, guid: 0c5869968529fc74da4f6324c888b9e7, type: 3}
+  - {fileID: -1646589969, guid: 0c5869968529fc74da4f6324c888b9e7, type: 3}
+  - {fileID: 1045455206, guid: 0c5869968529fc74da4f6324c888b9e7, type: 3}
+  lightFrames:
+  - {fileID: 1222955101, guid: 1aed99e6f6a24fb44bc95095c30d8574, type: 3}
+  - {fileID: -2021567112, guid: 1aed99e6f6a24fb44bc95095c30d8574, type: 3}
+  - {fileID: -959730091, guid: 1aed99e6f6a24fb44bc95095c30d8574, type: 3}
+  - {fileID: -859546095, guid: 1aed99e6f6a24fb44bc95095c30d8574, type: 3}
+  - {fileID: 1299109199, guid: 1aed99e6f6a24fb44bc95095c30d8574, type: 3}
+  - {fileID: -1291908490, guid: 1aed99e6f6a24fb44bc95095c30d8574, type: 3}
+  - {fileID: 952985752, guid: 1aed99e6f6a24fb44bc95095c30d8574, type: 3}
+  - {fileID: 1193936159, guid: 1aed99e6f6a24fb44bc95095c30d8574, type: 3}
+  - {fileID: -54898259, guid: 1aed99e6f6a24fb44bc95095c30d8574, type: 3}
+  - {fileID: 2034075076, guid: 1aed99e6f6a24fb44bc95095c30d8574, type: 3}
+  framesPerSecond: 12.5
+  impactSeconds: 0

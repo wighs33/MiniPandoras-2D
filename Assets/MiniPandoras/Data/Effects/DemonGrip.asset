@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d7dadb8f62cb164ab6e6708506e4033, type: 3}
+  m_Name: DemonGrip
+  m_EditorClassIdentifier: MiniPandoras::MiniPandoras.World.EffectSheet
+  colorFrames:
+  - {fileID: 761526311, guid: a050c7a66096ffe4182327ccbb0da22e, type: 3}
+  - {fileID: -68594867, guid: a050c7a66096ffe4182327ccbb0da22e, type: 3}
+  - {fileID: 1217339565, guid: a050c7a66096ffe4182327ccbb0da22e, type: 3}
+  - {fileID: -1623851793, guid: a050c7a66096ffe4182327ccbb0da22e, type: 3}
+  - {fileID: -1737747359, guid: a050c7a66096ffe4182327ccbb0da22e, type: 3}
+  - {fileID: -330119001, guid: a050c7a66096ffe4182327ccbb0da22e, type: 3}
+  - {fileID: -687474923, guid: a050c7a66096ffe4182327ccbb0da22e, type: 3}
+  - {fileID: -556870080, guid: a050c7a66096ffe4182327ccbb0da22e, type: 3}
+  - {fileID: 11906700, guid: a050c7a66096ffe4182327ccbb0da22e, type: 3}
+  lightFrames:
+  - {fileID: 690856590, guid: 4512157a48c5f0d4195e433ea83a01b0, type: 3}
+  - {fileID: 1930276010, guid: 4512157a48c5f0d4195e433ea83a01b0, type: 3}
+  - {fileID: 1296636969, guid: 4512157a48c5f0d4195e433ea83a01b0, type: 3}
+  - {fileID: 1476894221, guid: 4512157a48c5f0d4195e433ea83a01b0, type: 3}
+  - {fileID: 675618735, guid: 4512157a48c5f0d4195e433ea83a01b0, type: 3}
+  - {fileID: -578242275, guid: 4512157a48c5f0d4195e433ea83a01b0, type: 3}
+  - {fileID: -1736155938, guid: 4512157a48c5f0d4195e433ea83a01b0, type: 3}
+  - {fileID: 1984218938, guid: 4512157a48c5f0d4195e433ea83a01b0, type: 3}
+  - {fileID: 2006279355, guid: 4512157a48c5f0d4195e433ea83a01b0, type: 3}
+  framesPerSecond: 15
+  impactSeconds: 0

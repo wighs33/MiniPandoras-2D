@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d7dadb8f62cb164ab6e6708506e4033, type: 3}
+  m_Name: DemonAwakenBack
+  m_EditorClassIdentifier: MiniPandoras::MiniPandoras.World.EffectSheet
+  colorFrames:
+  - {fileID: 1675177640, guid: f55348834e58d884c83cbcc668f8b6fb, type: 3}
+  - {fileID: -220659341, guid: f55348834e58d884c83cbcc668f8b6fb, type: 3}
+  - {fileID: 1035984883, guid: f55348834e58d884c83cbcc668f8b6fb, type: 3}
+  - {fileID: -822080226, guid: f55348834e58d884c83cbcc668f8b6fb, type: 3}
+  - {fileID: -1021126537, guid: f55348834e58d884c83cbcc668f8b6fb, type: 3}
+  - {fileID: 155126154, guid: f55348834e58d884c83cbcc668f8b6fb, type: 3}
+  - {fileID: 1462820466, guid: f55348834e58d884c83cbcc668f8b6fb, type: 3}
+  - {fileID: 1303728757, guid: f55348834e58d884c83cbcc668f8b6fb, type: 3}
+  - {fileID: -616030992, guid: f55348834e58d884c83cbcc668f8b6fb, type: 3}
+  - {fileID: 1952238608, guid: f55348834e58d884c83cbcc668f8b6fb, type: 3}
+  - {fileID: 70505440, guid: f55348834e58d884c83cbcc668f8b6fb, type: 3}
+  - {fileID: -12812977, guid: f55348834e58d884c83cbcc668f8b6fb, type: 3}
+  - {fileID: -395167159, guid: f55348834e58d884c83cbcc668f8b6fb, type: 3}
+  - {fileID: -827603766, guid: f55348834e58d884c83cbcc668f8b6fb, type: 3}
+  - {fileID: -309527185, guid: f55348834e58d884c83cbcc668f8b6fb, type: 3}
+  - {fileID: 1951529652, guid: f55348834e58d884c83cbcc668f8b6fb, type: 3}
+  - {fileID: -860228364, guid: f55348834e58d884c83cbcc668f8b6fb, type: 3}
+  - {fileID: 1400258802, guid: f55348834e58d884c83cbcc668f8b6fb, type: 3}
+  - {fileID: 1120605804, guid: f55348834e58d884c83cbcc668f8b6fb, type: 3}
+  - {fileID: 1081846267, guid: f55348834e58d884c83cbcc668f8b6fb, type: 3}
+  - {fileID: -541988157, guid: f55348834e58d884c83cbcc668f8b6fb, type: 3}
+  - {fileID: -1272679428, guid: f55348834e58d884c83cbcc668f8b6fb, type: 3}
+  - {fileID: -1139172848, guid: f55348834e58d884c83cbcc668f8b6fb, type: 3}
+  - {fileID: 455015040, guid: f55348834e58d884c83cbcc668f8b6fb, type: 3}
+  - {fileID: 52369842, guid: f55348834e58d884c83cbcc668f8b6fb, type: 3}
+  lightFrames:
+  - {fileID: 1900786252, guid: 9ba2a77b9321dde4f839b23e5fd4bf3b, type: 3}
+  - {fileID: -784664940, guid: 9ba2a77b9321dde4f839b23e5fd4bf3b, type: 3}
+  - {fileID: 1619256081, guid: 9ba2a77b9321dde4f839b23e5fd4bf3b, type: 3}
+  - {fileID: 762914471, guid: 9ba2a77b9321dde4f839b23e5fd4bf3b, type: 3}
+  - {fileID: 1143885365, guid: 9ba2a77b9321dde4f839b23e5fd4bf3b, type: 3}
+  - {fileID: -361751169, guid: 9ba2a77b9321dde4f839b23e5fd4bf3b, type: 3}
+  - {fileID: 448019355, guid: 9ba2a77b9321dde4f839b23e5fd4bf3b, type: 3}
+  - {fileID: -676953224, guid: 9ba2a77b9321dde4f839b23e5fd4bf3b, type: 3}
+  - {fileID: -264283898, guid: 9ba2a77b9321dde4f839b23e5fd4bf3b, type: 3}
+  - {fileID: 1905285422, guid: 9ba2a77b9321dde4f839b23e5fd4bf3b, type: 3}
+  - {fileID: 93296365, guid: 9ba2a77b9321dde4f839b23e5fd4bf3b, type: 3}
+  - {fileID: -1965844610, guid: 9ba2a77b9321dde4f839b23e5fd4bf3b, type: 3}
+  - {fileID: 1391028074, guid: 9ba2a77b9321dde4f839b23e5fd4bf3b, type: 3}
+  - {fileID: -172812665, guid: 9ba2a77b9321dde4f839b23e5fd4bf3b, type: 3}
+  - {fileID: -574882995, guid: 9ba2a77b9321dde4f839b23e5fd4bf3b, type: 3}
+  - {fileID: -1879259658, guid: 9ba2a77b9321dde4f839b23e5fd4bf3b, type: 3}
+  - {fileID: 301440180, guid: 9ba2a77b9321dde4f839b23e5fd4bf3b, type: 3}
+  - {fileID: -1496190723, guid: 9ba2a77b9321dde4f839b23e5fd4bf3b, type: 3}
+  - {fileID: -1461094314, guid: 9ba2a77b9321dde4f839b23e5fd4bf3b, type: 3}
+  - {fileID: -24835810, guid: 9ba2a77b9321dde4f839b23e5fd4bf3b, type: 3}
+  - {fileID: 1083228208, guid: 9ba2a77b9321dde4f839b23e5fd4bf3b, type: 3}
+  - {fileID: -843837591, guid: 9ba2a77b9321dde4f839b23e5fd4bf3b, type: 3}
+  - {fileID: 527092847, guid: 9ba2a77b9321dde4f839b23e5fd4bf3b, type: 3}
+  - {fileID: 241029635, guid: 9ba2a77b9321dde4f839b23e5fd4bf3b, type: 3}
+  - {fileID: -829968939, guid: 9ba2a77b9321dde4f839b23e5fd4bf3b, type: 3}
+  framesPerSecond: 30
+  impactSeconds: 0

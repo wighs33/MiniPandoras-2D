@@ -17,7 +17,7 @@ MonoBehaviour:
   description: "\uBC40\uC758 \uADF8\uB9BC\uC790\uB97C \uBD88\uB7EC \uC801 \uD558\uB098\uB97C
     \uBB3C\uC5B4\uB72F\uB294\uB2E4."
   icon: {fileID: 0}
-  look: 0
+  look: 4
   cost: 7
   target: 0
   power: 2

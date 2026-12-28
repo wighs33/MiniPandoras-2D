@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d7dadb8f62cb164ab6e6708506e4033, type: 3}
+  m_Name: FlameTongueLow
+  m_EditorClassIdentifier: MiniPandoras::MiniPandoras.World.EffectSheet
+  colorFrames:
+  - {fileID: 172326371, guid: 93fcb80a8632d3f418e2dce90d54a409, type: 3}
+  - {fileID: 456952750, guid: 93fcb80a8632d3f418e2dce90d54a409, type: 3}
+  - {fileID: 393794548, guid: 93fcb80a8632d3f418e2dce90d54a409, type: 3}
+  - {fileID: 14824023, guid: 93fcb80a8632d3f418e2dce90d54a409, type: 3}
+  - {fileID: 598208972, guid: 93fcb80a8632d3f418e2dce90d54a409, type: 3}
+  - {fileID: 198630770, guid: 93fcb80a8632d3f418e2dce90d54a409, type: 3}
+  - {fileID: -1278310522, guid: 93fcb80a8632d3f418e2dce90d54a409, type: 3}
+  - {fileID: 956648776, guid: 93fcb80a8632d3f418e2dce90d54a409, type: 3}
+  - {fileID: -1237792134, guid: 93fcb80a8632d3f418e2dce90d54a409, type: 3}
+  - {fileID: 1526749151, guid: 93fcb80a8632d3f418e2dce90d54a409, type: 3}
+  lightFrames:
+  - {fileID: 1590526892, guid: 1e1a10f720191b3459c68b0affb9385a, type: 3}
+  - {fileID: -863081663, guid: 1e1a10f720191b3459c68b0affb9385a, type: 3}
+  - {fileID: -839113472, guid: 1e1a10f720191b3459c68b0affb9385a, type: 3}
+  - {fileID: -234525527, guid: 1e1a10f720191b3459c68b0affb9385a, type: 3}
+  - {fileID: -323085976, guid: 1e1a10f720191b3459c68b0affb9385a, type: 3}
+  - {fileID: 1408336472, guid: 1e1a10f720191b3459c68b0affb9385a, type: 3}
+  - {fileID: -1125266300, guid: 1e1a10f720191b3459c68b0affb9385a, type: 3}
+  - {fileID: 929808073, guid: 1e1a10f720191b3459c68b0affb9385a, type: 3}
+  - {fileID: -811282192, guid: 1e1a10f720191b3459c68b0affb9385a, type: 3}
+  - {fileID: 1504142311, guid: 1e1a10f720191b3459c68b0affb9385a, type: 3}
+  framesPerSecond: 12.5
+  impactSeconds: 0

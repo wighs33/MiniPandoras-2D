@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d7dadb8f62cb164ab6e6708506e4033, type: 3}
+  m_Name: SnakeHeadFront
+  m_EditorClassIdentifier: MiniPandoras::MiniPandoras.World.EffectSheet
+  colorFrames:
+  - {fileID: -1022623487, guid: d1b1afc0b83979e46bcfea76746cd671, type: 3}
+  - {fileID: -528376541, guid: d1b1afc0b83979e46bcfea76746cd671, type: 3}
+  - {fileID: 1536534615, guid: d1b1afc0b83979e46bcfea76746cd671, type: 3}
+  - {fileID: 1578201020, guid: d1b1afc0b83979e46bcfea76746cd671, type: 3}
+  - {fileID: -1970979167, guid: d1b1afc0b83979e46bcfea76746cd671, type: 3}
+  - {fileID: -508109812, guid: d1b1afc0b83979e46bcfea76746cd671, type: 3}
+  lightFrames:
+  - {fileID: 156623051, guid: 82ac5fd7fe6aca94ca1a59ea395bedb6, type: 3}
+  - {fileID: 834500790, guid: 82ac5fd7fe6aca94ca1a59ea395bedb6, type: 3}
+  - {fileID: -788341950, guid: 82ac5fd7fe6aca94ca1a59ea395bedb6, type: 3}
+  - {fileID: -1279202037, guid: 82ac5fd7fe6aca94ca1a59ea395bedb6, type: 3}
+  - {fileID: -271150296, guid: 82ac5fd7fe6aca94ca1a59ea395bedb6, type: 3}
+  - {fileID: 1872900831, guid: 82ac5fd7fe6aca94ca1a59ea395bedb6, type: 3}
+  framesPerSecond: 12
+  impactSeconds: 0

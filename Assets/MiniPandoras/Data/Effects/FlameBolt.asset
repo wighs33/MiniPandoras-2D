@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d7dadb8f62cb164ab6e6708506e4033, type: 3}
+  m_Name: FlameBolt
+  m_EditorClassIdentifier: MiniPandoras::MiniPandoras.World.EffectSheet
+  colorFrames:
+  - {fileID: -2125116617, guid: 2c5fcce65eb589844a4452407efae7de, type: 3}
+  - {fileID: 813282886, guid: 2c5fcce65eb589844a4452407efae7de, type: 3}
+  - {fileID: 346791375, guid: 2c5fcce65eb589844a4452407efae7de, type: 3}
+  - {fileID: 1023845382, guid: 2c5fcce65eb589844a4452407efae7de, type: 3}
+  - {fileID: 460728711, guid: 2c5fcce65eb589844a4452407efae7de, type: 3}
+  - {fileID: 579260076, guid: 2c5fcce65eb589844a4452407efae7de, type: 3}
+  - {fileID: -1105073914, guid: 2c5fcce65eb589844a4452407efae7de, type: 3}
+  - {fileID: -2050519087, guid: 2c5fcce65eb589844a4452407efae7de, type: 3}
+  lightFrames:
+  - {fileID: -2043483445, guid: 875b45af80495b549a34cd1f824dc6af, type: 3}
+  - {fileID: 421006566, guid: 875b45af80495b549a34cd1f824dc6af, type: 3}
+  - {fileID: 1007853300, guid: 875b45af80495b549a34cd1f824dc6af, type: 3}
+  - {fileID: 1238936468, guid: 875b45af80495b549a34cd1f824dc6af, type: 3}
+  - {fileID: -1796545691, guid: 875b45af80495b549a34cd1f824dc6af, type: 3}
+  - {fileID: 117555867, guid: 875b45af80495b549a34cd1f824dc6af, type: 3}
+  - {fileID: 1736460209, guid: 875b45af80495b549a34cd1f824dc6af, type: 3}
+  - {fileID: 1050425781, guid: 875b45af80495b549a34cd1f824dc6af, type: 3}
+  framesPerSecond: 20
+  impactSeconds: 0

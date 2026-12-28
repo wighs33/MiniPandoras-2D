@@ -17,7 +17,7 @@ MonoBehaviour:
   description: "\uB545\uC744 \uAE30\uB294 \uBC40\uC758 \uADF8\uB9BC\uC790\uB97C \uC55E\uC73C\uB85C
     \uD480\uC5B4 \uB2FF\uB294 \uC801\uC744 \uBAA8\uB450 \uBB38\uB2E4."
   icon: {fileID: 0}
-  look: 0
+  look: 4
   cost: 11
   target: 1
   power: 1.6

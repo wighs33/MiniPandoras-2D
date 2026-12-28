@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d7dadb8f62cb164ab6e6708506e4033, type: 3}
+  m_Name: FlameScorch
+  m_EditorClassIdentifier: MiniPandoras::MiniPandoras.World.EffectSheet
+  colorFrames:
+  - {fileID: 1921110109, guid: 6eac9f2344b8c7d4ca3e654934e5e04c, type: 3}
+  - {fileID: -1606488304, guid: 6eac9f2344b8c7d4ca3e654934e5e04c, type: 3}
+  - {fileID: -1742655064, guid: 6eac9f2344b8c7d4ca3e654934e5e04c, type: 3}
+  - {fileID: -1438642824, guid: 6eac9f2344b8c7d4ca3e654934e5e04c, type: 3}
+  - {fileID: -1495299428, guid: 6eac9f2344b8c7d4ca3e654934e5e04c, type: 3}
+  - {fileID: -786992624, guid: 6eac9f2344b8c7d4ca3e654934e5e04c, type: 3}
+  - {fileID: 2002100502, guid: 6eac9f2344b8c7d4ca3e654934e5e04c, type: 3}
+  - {fileID: 60213315, guid: 6eac9f2344b8c7d4ca3e654934e5e04c, type: 3}
+  - {fileID: 351528712, guid: 6eac9f2344b8c7d4ca3e654934e5e04c, type: 3}
+  lightFrames:
+  - {fileID: 1241077726, guid: 1601db2f7bba9ef48b1e5aa9621cf855, type: 3}
+  - {fileID: 1344806005, guid: 1601db2f7bba9ef48b1e5aa9621cf855, type: 3}
+  - {fileID: 1513582917, guid: 1601db2f7bba9ef48b1e5aa9621cf855, type: 3}
+  - {fileID: 2065392338, guid: 1601db2f7bba9ef48b1e5aa9621cf855, type: 3}
+  - {fileID: -1658178096, guid: 1601db2f7bba9ef48b1e5aa9621cf855, type: 3}
+  - {fileID: -1185671880, guid: 1601db2f7bba9ef48b1e5aa9621cf855, type: 3}
+  - {fileID: 1230621458, guid: 1601db2f7bba9ef48b1e5aa9621cf855, type: 3}
+  - {fileID: 164581517, guid: 1601db2f7bba9ef48b1e5aa9621cf855, type: 3}
+  - {fileID: -107704589, guid: 1601db2f7bba9ef48b1e5aa9621cf855, type: 3}
+  framesPerSecond: 7.5
+  impactSeconds: 0

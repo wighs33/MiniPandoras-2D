@@ -4,19 +4,20 @@
 import { fit, hex } from "../../../ThirdParty/pixelfx/src/core/index.js";
 
 // 밤 맵의 어둠이 덧씌워져도 보라빛이 남도록 가운데 색을 맑게 둔다.
-const PALETTE = ["#0a0510", "#190a28", "#311248", "#4f1b72", "#742392", "#a82c88", "#ee3a6c", "#ffb09a"];
-const OUTLINE = hex("#050308");
+export const PALETTE = ["#0a0510", "#190a28", "#311248", "#4f1b72", "#742392", "#a82c88", "#ee3a6c", "#ffb09a"];
+export const OUTLINE = hex("#050308");
 
 const WIDTH = 480, HEIGHT = 320;
 const SHOULDER_FROM_TOP = 176; // CharacterAnimator.DemonWingRoot(논리 px)의 네 배와 같아야 한다.
 const SHOULDER_GAP = 12;
-const FPS = 8, FLAP_FRAMES = 8;
+const FPS = 8;
+export const FLAP_FRAMES = 8;
 
 // 각도는 바깥쪽 가로가 0도, 위가 -90도, 아래가 +90도다. 손가락은 위에서 아래 순서다.
 const UPPER_ARM = 74, FOREARM = 70;
 const FINGERS = [132, 156, 166, 150];
 const OPEN = { upperArm: -40, forearm: -68, fingers: [-6, 30, 58, 86] };
-const FOLDED = { upperArm: -68, forearm: 98, fingers: [76, 84, 90, 96] };
+export const FOLDED = { upperArm: -68, forearm: 98, fingers: [76, 84, 90, 96] };
 const FINGER_BOW = 0.13; // 손가락이 바깥으로 휘는 정도
 const TIP_CLAW = 12; // 막 끝을 지나 더 뻗는 뼈 끝
 const BACK_DROP = 26; // 막이 등에 붙는 자리(어깨에서 아래로)
@@ -56,7 +57,7 @@ const bezier = (a, control, b) => (t) => {
 };
 
 /** 날갯짓 한 장의 관절 각도. 끝으로 갈수록 늦게 따라와 막이 공기를 타는 듯 보인다. */
-function flapPose(beat) {
+export function flapPose(beat) {
   const phase = (beat / FLAP_FRAMES) * Math.PI * 2;
   return {
     upperArm: OPEN.upperArm + 5 * Math.sin(phase),
@@ -71,12 +72,12 @@ function fingerPath(wrist, degrees, length, side) {
   return bezier(wrist, bowed, tip);
 }
 
-function skeleton(origin, side, pose) {
-  const shoulder = { x: origin.x + side * SHOULDER_GAP, y: origin.y };
-  const elbow = along(shoulder, pose.upperArm, UPPER_ARM, side);
-  const wrist = along(elbow, pose.forearm, FOREARM, side);
-  const fingers = pose.fingers.map((degrees, i) => fingerPath(wrist, degrees, FINGERS[i], side));
-  const back = { x: shoulder.x, y: shoulder.y + BACK_DROP };
+function skeleton(origin, side, pose, size) {
+  const shoulder = { x: origin.x + side * SHOULDER_GAP * size, y: origin.y };
+  const elbow = along(shoulder, pose.upperArm, UPPER_ARM * size, side);
+  const wrist = along(elbow, pose.forearm, FOREARM * size, side);
+  const fingers = pose.fingers.map((degrees, i) => fingerPath(wrist, degrees, FINGERS[i] * size, side));
+  const back = { x: shoulder.x, y: shoulder.y + BACK_DROP * size };
   return { shoulder, elbow, wrist, fingers, back };
 }
 
@@ -154,8 +155,10 @@ function taperedBone(p, path, from, to, fromWidth, toWidth, color, shine) {
   }
 }
 
-function wing(p, C, side, origin, pose) {
-  const s = skeleton(origin, side, pose);
+/** 날개 한쪽. size는 길이와 뼈 굵기의 배율이다(주인공의 검은 날개는 작게 그린다: wings-rise.js). */
+export function wing(p, C, side, origin, pose, size = 1) {
+  const s = skeleton(origin, side, pose, size);
+  const thick = (width) => Math.max(1, width * size);
   const lastFinger = s.fingers.length - 1;
 
   // 몸 쪽 칸부터 칠한다. 바깥 칸이 위에 겹친다.
@@ -166,36 +169,36 @@ function wing(p, C, side, origin, pose) {
 
   // 손가락: 첫째만 앞날이라 밝고, 나머지는 어두운 능선이다. 끝은 막을 지나 발톱처럼 더 뻗는다.
   s.fingers.forEach((finger, i) => {
-    const beyond = along(finger(1), Math.atan2(finger(1).y - finger(0.96).y, side * (finger(1).x - finger(0.96).x)) * 180 / Math.PI, TIP_CLAW, side);
+    const beyond = along(finger(1), Math.atan2(finger(1).y - finger(0.96).y, side * (finger(1).x - finger(0.96).x)) * 180 / Math.PI, TIP_CLAW * size, side);
     const reach = (t) => (t <= 1 ? finger(t) : mixPoint(finger(1), beyond, t - 1));
-    taperedBone(p, reach, 0, 2, i === 0 ? 6 : 4, 1, C[1], i === 0 ? C[6] : C[3]);
+    taperedBone(p, reach, 0, 2, thick(i === 0 ? 6 : 4), 1, C[1], i === 0 ? C[6] : C[3]);
   });
 
   // 팔: 손가락보다 굵고 앞날에 빛이 얹힌다.
-  taperedBone(p, (t) => mixPoint(s.shoulder, s.elbow, t), 0, 1, 11, 8, C[1], C[4]);
-  taperedBone(p, (t) => mixPoint(s.elbow, s.wrist, t), 0, 1, 8, 6, C[1], C[6]);
+  taperedBone(p, (t) => mixPoint(s.shoulder, s.elbow, t), 0, 1, thick(11), thick(8), C[1], C[4]);
+  taperedBone(p, (t) => mixPoint(s.elbow, s.wrist, t), 0, 1, thick(8), thick(6), C[1], C[6]);
 
   // 손목의 큰 갈고리와 팔꿈치의 가시.
-  const hook = bezier(s.wrist, along(s.wrist, -96, 20, side), along(s.wrist, -60, 34, side));
-  taperedBone(p, hook, 0, 1, 6, 1, C[2], C[7]);
-  const spur = bezier(s.elbow, along(s.elbow, 118, 9, side), along(s.elbow, 150, 20, side));
-  taperedBone(p, spur, 0, 1, 5, 1, C[1], C[5]);
+  const hook = bezier(s.wrist, along(s.wrist, -96, 20 * size, side), along(s.wrist, -60, 34 * size, side));
+  taperedBone(p, hook, 0, 1, thick(6), 1, C[2], C[7]);
+  const spur = bezier(s.elbow, along(s.elbow, 118, 9 * size, side), along(s.elbow, 150, 20 * size, side));
+  taperedBone(p, spur, 0, 1, thick(5), 1, C[1], C[5]);
 }
 
 /** 날개를 따라 피어오르는 불씨. 위치는 장마다 정해져 있어 반복이 끊기지 않는다. */
-function embers(p, C, origin, beat) {
+export function embers(p, C, origin, beat, spread = 1) {
   for (let i = 0; i < EMBERS; i++) {
     const age = (beat / FLAP_FRAMES + i * 0.381) % 1;
     const side = i % 2 ? 1 : -1;
-    const x = origin.x + side * (70 + ((i * 53) % 130)) + Math.sin(age * 6 + i) * 6;
-    const y = origin.y + 40 - ((i * 37) % 90) - age * EMBER_RISE;
-    const size = age < 0.55 ? 3 : 2;
+    const x = origin.x + side * (70 + ((i * 53) % 130)) * spread + Math.sin(age * 6 + i) * 6;
+    const y = origin.y + (40 - ((i * 37) % 90) - age * EMBER_RISE) * spread;
+    const size = spread < 1 ? (age < 0.55 ? 2 : 1) : age < 0.55 ? 3 : 2;
     p.rect(Math.round(x), Math.round(y), size, size, age < 0.35 ? C[7] : age < 0.7 ? C[6] : C[4]);
   }
 }
 
 /** 인물 그림처럼 어두운 테두리를 두른다. 작은 화면에서 날개가 배경과 갈라져 보인다. */
-function outline(p, color, thickness) {
+export function outline(p, color, thickness) {
   for (let pass = 0; pass < thickness; pass++) {
     const solid = p.C.slice();
     for (let y = 1; y < p.h - 1; y++) {

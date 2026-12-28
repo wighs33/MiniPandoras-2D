@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d7dadb8f62cb164ab6e6708506e4033, type: 3}
+  m_Name: FlamePlunge
+  m_EditorClassIdentifier: MiniPandoras::MiniPandoras.World.EffectSheet
+  colorFrames:
+  - {fileID: 1831810123, guid: 6c1ea0a5ba52ca544837cc8b98c8f92f, type: 3}
+  - {fileID: -1145935762, guid: 6c1ea0a5ba52ca544837cc8b98c8f92f, type: 3}
+  - {fileID: -1297250898, guid: 6c1ea0a5ba52ca544837cc8b98c8f92f, type: 3}
+  - {fileID: 491476204, guid: 6c1ea0a5ba52ca544837cc8b98c8f92f, type: 3}
+  - {fileID: 834784974, guid: 6c1ea0a5ba52ca544837cc8b98c8f92f, type: 3}
+  - {fileID: -803425745, guid: 6c1ea0a5ba52ca544837cc8b98c8f92f, type: 3}
+  - {fileID: 1178950335, guid: 6c1ea0a5ba52ca544837cc8b98c8f92f, type: 3}
+  - {fileID: 310874423, guid: 6c1ea0a5ba52ca544837cc8b98c8f92f, type: 3}
+  - {fileID: 1082259143, guid: 6c1ea0a5ba52ca544837cc8b98c8f92f, type: 3}
+  - {fileID: 1932621721, guid: 6c1ea0a5ba52ca544837cc8b98c8f92f, type: 3}
+  - {fileID: 430317071, guid: 6c1ea0a5ba52ca544837cc8b98c8f92f, type: 3}
+  lightFrames:
+  - {fileID: -273985897, guid: 97d9b81fa5612214081462f1fd7a503e, type: 3}
+  - {fileID: 1949732233, guid: 97d9b81fa5612214081462f1fd7a503e, type: 3}
+  - {fileID: 118934469, guid: 97d9b81fa5612214081462f1fd7a503e, type: 3}
+  - {fileID: 945594579, guid: 97d9b81fa5612214081462f1fd7a503e, type: 3}
+  - {fileID: 141697473, guid: 97d9b81fa5612214081462f1fd7a503e, type: 3}
+  - {fileID: 1760528912, guid: 97d9b81fa5612214081462f1fd7a503e, type: 3}
+  - {fileID: 1486502612, guid: 97d9b81fa5612214081462f1fd7a503e, type: 3}
+  - {fileID: -2124662386, guid: 97d9b81fa5612214081462f1fd7a503e, type: 3}
+  - {fileID: 1996008454, guid: 97d9b81fa5612214081462f1fd7a503e, type: 3}
+  - {fileID: 299878874, guid: 97d9b81fa5612214081462f1fd7a503e, type: 3}
+  - {fileID: -1997817594, guid: 97d9b81fa5612214081462f1fd7a503e, type: 3}
+  framesPerSecond: 30
+  impactSeconds: 0

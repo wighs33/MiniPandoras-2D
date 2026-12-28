@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d7dadb8f62cb164ab6e6708506e4033, type: 3}
+  m_Name: FlameSeaRight
+  m_EditorClassIdentifier: MiniPandoras::MiniPandoras.World.EffectSheet
+  colorFrames:
+  - {fileID: -644628118, guid: 8a5babe520afa074395fc84ca7d36271, type: 3}
+  - {fileID: 36699042, guid: 8a5babe520afa074395fc84ca7d36271, type: 3}
+  - {fileID: -981934477, guid: 8a5babe520afa074395fc84ca7d36271, type: 3}
+  - {fileID: 60559073, guid: 8a5babe520afa074395fc84ca7d36271, type: 3}
+  lightFrames: []
+  framesPerSecond: 5
+  impactSeconds: 0

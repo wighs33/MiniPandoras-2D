@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d7dadb8f62cb164ab6e6708506e4033, type: 3}
+  m_Name: SunSeal
+  m_EditorClassIdentifier: MiniPandoras::MiniPandoras.World.EffectSheet
+  colorFrames:
+  - {fileID: -1655507306, guid: 7f0222bcfdd3a6b4bb4d9763eaa4b19f, type: 3}
+  - {fileID: -399313218, guid: 7f0222bcfdd3a6b4bb4d9763eaa4b19f, type: 3}
+  - {fileID: 1723721093, guid: 7f0222bcfdd3a6b4bb4d9763eaa4b19f, type: 3}
+  - {fileID: -1696477660, guid: 7f0222bcfdd3a6b4bb4d9763eaa4b19f, type: 3}
+  - {fileID: -1413710446, guid: 7f0222bcfdd3a6b4bb4d9763eaa4b19f, type: 3}
+  - {fileID: -587359374, guid: 7f0222bcfdd3a6b4bb4d9763eaa4b19f, type: 3}
+  - {fileID: 878295274, guid: 7f0222bcfdd3a6b4bb4d9763eaa4b19f, type: 3}
+  - {fileID: 2069102119, guid: 7f0222bcfdd3a6b4bb4d9763eaa4b19f, type: 3}
+  - {fileID: -510722343, guid: 7f0222bcfdd3a6b4bb4d9763eaa4b19f, type: 3}
+  - {fileID: 1948779252, guid: 7f0222bcfdd3a6b4bb4d9763eaa4b19f, type: 3}
+  - {fileID: 250973803, guid: 7f0222bcfdd3a6b4bb4d9763eaa4b19f, type: 3}
+  - {fileID: 1574458349, guid: 7f0222bcfdd3a6b4bb4d9763eaa4b19f, type: 3}
+  - {fileID: 1093410846, guid: 7f0222bcfdd3a6b4bb4d9763eaa4b19f, type: 3}
+  - {fileID: -1784593304, guid: 7f0222bcfdd3a6b4bb4d9763eaa4b19f, type: 3}
+  - {fileID: -1292594792, guid: 7f0222bcfdd3a6b4bb4d9763eaa4b19f, type: 3}
+  - {fileID: -305356450, guid: 7f0222bcfdd3a6b4bb4d9763eaa4b19f, type: 3}
+  - {fileID: -1009592712, guid: 7f0222bcfdd3a6b4bb4d9763eaa4b19f, type: 3}
+  lightFrames:
+  - {fileID: 622058047, guid: 06f38b11180cc6c4b9b47534f9283cbe, type: 3}
+  - {fileID: -1512705696, guid: 06f38b11180cc6c4b9b47534f9283cbe, type: 3}
+  - {fileID: 388652340, guid: 06f38b11180cc6c4b9b47534f9283cbe, type: 3}
+  - {fileID: 918782602, guid: 06f38b11180cc6c4b9b47534f9283cbe, type: 3}
+  - {fileID: -638872067, guid: 06f38b11180cc6c4b9b47534f9283cbe, type: 3}
+  - {fileID: -1683261102, guid: 06f38b11180cc6c4b9b47534f9283cbe, type: 3}
+  - {fileID: 1871286115, guid: 06f38b11180cc6c4b9b47534f9283cbe, type: 3}
+  - {fileID: 510057894, guid: 06f38b11180cc6c4b9b47534f9283cbe, type: 3}
+  - {fileID: 23994077, guid: 06f38b11180cc6c4b9b47534f9283cbe, type: 3}
+  - {fileID: -495487082, guid: 06f38b11180cc6c4b9b47534f9283cbe, type: 3}
+  - {fileID: -736559202, guid: 06f38b11180cc6c4b9b47534f9283cbe, type: 3}
+  - {fileID: -2021838492, guid: 06f38b11180cc6c4b9b47534f9283cbe, type: 3}
+  - {fileID: 168205975, guid: 06f38b11180cc6c4b9b47534f9283cbe, type: 3}
+  - {fileID: -511151137, guid: 06f38b11180cc6c4b9b47534f9283cbe, type: 3}
+  - {fileID: 532374270, guid: 06f38b11180cc6c4b9b47534f9283cbe, type: 3}
+  - {fileID: 1724115345, guid: 06f38b11180cc6c4b9b47534f9283cbe, type: 3}
+  - {fileID: -718118334, guid: 06f38b11180cc6c4b9b47534f9283cbe, type: 3}
+  framesPerSecond: 12
+  impactSeconds: 0

@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d7dadb8f62cb164ab6e6708506e4033, type: 3}
+  m_Name: DemonGround
+  m_EditorClassIdentifier: MiniPandoras::MiniPandoras.World.EffectSheet
+  colorFrames:
+  - {fileID: 187737194, guid: fdf941a79f6389141b63c9c0748d49dd, type: 3}
+  - {fileID: 877788178, guid: fdf941a79f6389141b63c9c0748d49dd, type: 3}
+  - {fileID: -1532405326, guid: fdf941a79f6389141b63c9c0748d49dd, type: 3}
+  - {fileID: 893919023, guid: fdf941a79f6389141b63c9c0748d49dd, type: 3}
+  - {fileID: 675828274, guid: fdf941a79f6389141b63c9c0748d49dd, type: 3}
+  - {fileID: -1378134385, guid: fdf941a79f6389141b63c9c0748d49dd, type: 3}
+  - {fileID: 1574156386, guid: fdf941a79f6389141b63c9c0748d49dd, type: 3}
+  - {fileID: -405709285, guid: fdf941a79f6389141b63c9c0748d49dd, type: 3}
+  - {fileID: -697920685, guid: fdf941a79f6389141b63c9c0748d49dd, type: 3}
+  lightFrames:
+  - {fileID: 536954844, guid: 66d5797786360bb41b0978fee8452e8d, type: 3}
+  - {fileID: 387859862, guid: 66d5797786360bb41b0978fee8452e8d, type: 3}
+  - {fileID: 1142334677, guid: 66d5797786360bb41b0978fee8452e8d, type: 3}
+  - {fileID: -1173181484, guid: 66d5797786360bb41b0978fee8452e8d, type: 3}
+  - {fileID: -1167152459, guid: 66d5797786360bb41b0978fee8452e8d, type: 3}
+  - {fileID: -1777404570, guid: 66d5797786360bb41b0978fee8452e8d, type: 3}
+  - {fileID: -696980791, guid: 66d5797786360bb41b0978fee8452e8d, type: 3}
+  - {fileID: -193712573, guid: 66d5797786360bb41b0978fee8452e8d, type: 3}
+  - {fileID: -35615290, guid: 66d5797786360bb41b0978fee8452e8d, type: 3}
+  framesPerSecond: 7.5
+  impactSeconds: 0

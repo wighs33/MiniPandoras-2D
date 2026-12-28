@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d7dadb8f62cb164ab6e6708506e4033, type: 3}
+  m_Name: DemonHandStub
+  m_EditorClassIdentifier: MiniPandoras::MiniPandoras.World.EffectSheet
+  colorFrames:
+  - {fileID: -584566719, guid: 03b25aa8214d4464fb104bfdfebfbcb7, type: 3}
+  - {fileID: -2088877674, guid: 03b25aa8214d4464fb104bfdfebfbcb7, type: 3}
+  - {fileID: -1595678401, guid: 03b25aa8214d4464fb104bfdfebfbcb7, type: 3}
+  - {fileID: 492010174, guid: 03b25aa8214d4464fb104bfdfebfbcb7, type: 3}
+  - {fileID: -1466221568, guid: 03b25aa8214d4464fb104bfdfebfbcb7, type: 3}
+  - {fileID: 1320062545, guid: 03b25aa8214d4464fb104bfdfebfbcb7, type: 3}
+  - {fileID: 604773585, guid: 03b25aa8214d4464fb104bfdfebfbcb7, type: 3}
+  - {fileID: -556244334, guid: 03b25aa8214d4464fb104bfdfebfbcb7, type: 3}
+  - {fileID: -1304639621, guid: 03b25aa8214d4464fb104bfdfebfbcb7, type: 3}
+  lightFrames:
+  - {fileID: -1856986281, guid: f2efd9da39611244d88bb9d53a6ec407, type: 3}
+  - {fileID: -1588135689, guid: f2efd9da39611244d88bb9d53a6ec407, type: 3}
+  - {fileID: -771868703, guid: f2efd9da39611244d88bb9d53a6ec407, type: 3}
+  - {fileID: 548325575, guid: f2efd9da39611244d88bb9d53a6ec407, type: 3}
+  - {fileID: -1016561989, guid: f2efd9da39611244d88bb9d53a6ec407, type: 3}
+  - {fileID: 949903500, guid: f2efd9da39611244d88bb9d53a6ec407, type: 3}
+  - {fileID: 148782316, guid: f2efd9da39611244d88bb9d53a6ec407, type: 3}
+  - {fileID: -34230849, guid: f2efd9da39611244d88bb9d53a6ec407, type: 3}
+  - {fileID: 1075652679, guid: f2efd9da39611244d88bb9d53a6ec407, type: 3}
+  framesPerSecond: 15
+  impactSeconds: 0

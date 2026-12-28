@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d7dadb8f62cb164ab6e6708506e4033, type: 3}
+  m_Name: SnakePool
+  m_EditorClassIdentifier: MiniPandoras::MiniPandoras.World.EffectSheet
+  colorFrames:
+  - {fileID: -1730073450, guid: a614981394cb82a43816d0eae3f30e92, type: 3}
+  - {fileID: 387431627, guid: a614981394cb82a43816d0eae3f30e92, type: 3}
+  - {fileID: 1068918392, guid: a614981394cb82a43816d0eae3f30e92, type: 3}
+  - {fileID: 192502478, guid: a614981394cb82a43816d0eae3f30e92, type: 3}
+  - {fileID: -286798525, guid: a614981394cb82a43816d0eae3f30e92, type: 3}
+  - {fileID: -887239416, guid: a614981394cb82a43816d0eae3f30e92, type: 3}
+  - {fileID: 1851584450, guid: a614981394cb82a43816d0eae3f30e92, type: 3}
+  - {fileID: 1271174168, guid: a614981394cb82a43816d0eae3f30e92, type: 3}
+  - {fileID: -193063450, guid: a614981394cb82a43816d0eae3f30e92, type: 3}
+  - {fileID: -492583549, guid: a614981394cb82a43816d0eae3f30e92, type: 3}
+  - {fileID: -678614511, guid: a614981394cb82a43816d0eae3f30e92, type: 3}
+  - {fileID: 1935798356, guid: a614981394cb82a43816d0eae3f30e92, type: 3}
+  - {fileID: -832862247, guid: a614981394cb82a43816d0eae3f30e92, type: 3}
+  - {fileID: -1276045843, guid: a614981394cb82a43816d0eae3f30e92, type: 3}
+  - {fileID: -1315019394, guid: a614981394cb82a43816d0eae3f30e92, type: 3}
+  - {fileID: -414726639, guid: a614981394cb82a43816d0eae3f30e92, type: 3}
+  - {fileID: -536493057, guid: a614981394cb82a43816d0eae3f30e92, type: 3}
+  lightFrames:
+  - {fileID: -1924986387, guid: d43ac87df0f240b4f96cf6d0e94884f9, type: 3}
+  - {fileID: -395550100, guid: d43ac87df0f240b4f96cf6d0e94884f9, type: 3}
+  - {fileID: -1747155465, guid: d43ac87df0f240b4f96cf6d0e94884f9, type: 3}
+  - {fileID: 659638105, guid: d43ac87df0f240b4f96cf6d0e94884f9, type: 3}
+  - {fileID: -1492553190, guid: d43ac87df0f240b4f96cf6d0e94884f9, type: 3}
+  - {fileID: 208530118, guid: d43ac87df0f240b4f96cf6d0e94884f9, type: 3}
+  - {fileID: 1264922767, guid: d43ac87df0f240b4f96cf6d0e94884f9, type: 3}
+  - {fileID: -2076508864, guid: d43ac87df0f240b4f96cf6d0e94884f9, type: 3}
+  - {fileID: 1228819699, guid: d43ac87df0f240b4f96cf6d0e94884f9, type: 3}
+  - {fileID: 1743781494, guid: d43ac87df0f240b4f96cf6d0e94884f9, type: 3}
+  - {fileID: 1671253338, guid: d43ac87df0f240b4f96cf6d0e94884f9, type: 3}
+  - {fileID: 830402594, guid: d43ac87df0f240b4f96cf6d0e94884f9, type: 3}
+  - {fileID: 114882533, guid: d43ac87df0f240b4f96cf6d0e94884f9, type: 3}
+  - {fileID: 1826603531, guid: d43ac87df0f240b4f96cf6d0e94884f9, type: 3}
+  - {fileID: -58296755, guid: d43ac87df0f240b4f96cf6d0e94884f9, type: 3}
+  - {fileID: 886208850, guid: d43ac87df0f240b4f96cf6d0e94884f9, type: 3}
+  - {fileID: -2047574882, guid: d43ac87df0f240b4f96cf6d0e94884f9, type: 3}
+  framesPerSecond: 20
+  impactSeconds: 0

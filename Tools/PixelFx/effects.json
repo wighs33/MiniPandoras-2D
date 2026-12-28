@@ -123,25 +123,36 @@
     "name": "SandGrasp",
     "id": "sand/grasp",
     "dir": "fx",
-    "options": {}
+    "options": {},
+    "pixelsPerUnit": 64
   },
   {
     "name": "SandPillar",
     "id": "sand/pillar",
     "dir": "fx",
-    "options": {}
+    "options": {},
+    "pixelsPerUnit": 64
   },
   {
     "name": "SandWave",
     "id": "sand/wave",
     "dir": "fx",
-    "options": {}
+    "options": {},
+    "pixelsPerUnit": 64
   },
   {
     "name": "Quicksand",
     "id": "sand/quicksand",
     "dir": "fx",
-    "options": {}
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "SunSeal",
+    "id": "sand/sun-seal",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
   },
   {
     "name": "KnotLoop",
@@ -215,5 +226,513 @@
     "id": "levelup/level-up",
     "dir": "fx",
     "options": {}
+  },
+  {
+    "name": "BatTrail",
+    "id": "weapon/trail",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "BatTrailHeavy",
+    "id": "weapon/trail",
+    "dir": "fx",
+    "options": {
+      "width": 33,
+      "rim": 7,
+      "flecks": 12,
+      "dust": 9,
+      "seed": 6
+    },
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "DimensionCut",
+    "id": "dimension/void-cut",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "DimensionSlice",
+    "id": "dimension/void-cut",
+    "dir": "fx",
+    "options": {
+      "half": 46,
+      "width": 8,
+      "bend": -4,
+      "shards": 9,
+      "cracks": 3,
+      "seed": 11
+    },
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "DimensionTearIn",
+    "id": "dimension/void-tear",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "DimensionTearOut",
+    "id": "dimension/void-tear",
+    "dir": "fx",
+    "options": {
+      "mode": "out",
+      "seed": 9
+    },
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "DimensionSlit",
+    "id": "dimension/void-slit",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "DimensionSlitUp",
+    "id": "dimension/void-slit",
+    "dir": "fx",
+    "options": {
+      "upright": true
+    },
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "PhaseShiftFront",
+    "id": "dimension/void-shift",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "PhaseShiftBack",
+    "id": "dimension/void-shift",
+    "dir": "fx",
+    "options": {
+      "half": "far"
+    },
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "PhaseReturnFront",
+    "id": "dimension/void-shift",
+    "dir": "fx",
+    "options": {
+      "reverse": true
+    },
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "PhaseReturnBack",
+    "id": "dimension/void-shift",
+    "dir": "fx",
+    "options": {
+      "half": "far",
+      "reverse": true
+    },
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "PhaseSlip",
+    "id": "dimension/void-slip",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "GateEnterBack",
+    "id": "dimension/void-gate",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "GateEnterFront",
+    "id": "dimension/void-gate",
+    "dir": "fx",
+    "options": {
+      "layer": "front"
+    },
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "GateExitBack",
+    "id": "dimension/void-gate",
+    "dir": "fx",
+    "options": {
+      "exit": true,
+      "seed": 13
+    },
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "GateExitFront",
+    "id": "dimension/void-gate",
+    "dir": "fx",
+    "options": {
+      "layer": "front",
+      "exit": true,
+      "seed": 13
+    },
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "DemonHand",
+    "id": "demon/abyss-hand",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "DemonGrip",
+    "id": "demon/abyss-hand",
+    "dir": "fx",
+    "options": {
+      "grip": true
+    },
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "DemonHandStub",
+    "id": "demon/abyss-hand",
+    "dir": "fx",
+    "options": {
+      "stub": true
+    },
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "DemonGripStub",
+    "id": "demon/abyss-hand",
+    "dir": "fx",
+    "options": {
+      "grip": true,
+      "stub": true
+    },
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "DemonArm",
+    "id": "demon/abyss-arm",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "DemonPalm",
+    "id": "demon/abyss-palm",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "DemonGrasp",
+    "id": "demon/abyss-grasp",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "DemonSigil",
+    "id": "demon/abyss-sigil",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "DemonThorns",
+    "id": "demon/abyss-thorns",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "DemonThornsBack",
+    "id": "demon/abyss-thorns",
+    "dir": "fx",
+    "options": {
+      "layer": "back"
+    },
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "DemonCrack",
+    "id": "demon/abyss-crack",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "DemonThorn",
+    "id": "demon/abyss-thorn",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "DemonThornB",
+    "id": "demon/abyss-thorn",
+    "dir": "fx",
+    "options": {
+      "seed": 12
+    },
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "DemonFlame",
+    "id": "demon/abyss-flame",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "DemonFlameLow",
+    "id": "demon/abyss-flame",
+    "dir": "fx",
+    "options": {
+      "w": 40,
+      "h": 50,
+      "seed": 5
+    },
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "DemonGround",
+    "id": "demon/abyss-ground",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "DemonAwakenBack",
+    "id": "demon/abyss-awaken",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "DemonAwakenFront",
+    "id": "demon/abyss-awaken",
+    "dir": "fx",
+    "options": {
+      "layer": "front"
+    },
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "DemonWingsRise",
+    "id": "demon/wings-rise",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64,
+    "colorOnly": true
+  },
+  {
+    "name": "FlameTongue",
+    "id": "flame/blaze-tongue",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "FlameTongueLow",
+    "id": "flame/blaze-tongue",
+    "dir": "fx",
+    "options": {
+      "w": 36,
+      "h": 50,
+      "seed": 9
+    },
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "FlamePatch",
+    "id": "flame/blaze-patch",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "FlameScorch",
+    "id": "flame/blaze-scorch",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "FlameBolt",
+    "id": "flame/blaze-bolt",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "FlameBurst",
+    "id": "flame/blaze-burst",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "FlameFlare",
+    "id": "flame/blaze-burst",
+    "dir": "fx",
+    "options": {
+      "r": 22,
+      "sparks": 14,
+      "ring": false,
+      "seed": 9
+    },
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "FlameKick",
+    "id": "flame/blaze-kick",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "FlamePlunge",
+    "id": "flame/blaze-plunge",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "FlameLand",
+    "id": "flame/blaze-land",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "FlameLandBack",
+    "id": "flame/blaze-land",
+    "dir": "fx",
+    "options": {
+      "layer": "back"
+    },
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "FlameErupt",
+    "id": "flame/blaze-erupt",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "FlameEruptBack",
+    "id": "flame/blaze-erupt",
+    "dir": "fx",
+    "options": {
+      "layer": "back",
+      "tall": 112,
+      "pillar": 168
+    },
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "FlameSeaLeft",
+    "id": "flame/blaze-sea",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64,
+    "colorOnly": true
+  },
+  {
+    "name": "FlameSeaRight",
+    "id": "flame/blaze-sea-right",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64,
+    "colorOnly": true
+  },
+  {
+    "name": "SnakeStrike",
+    "id": "snake/strike",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "SnakePool",
+    "id": "snake/pool",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "VenomFang",
+    "id": "snake/venom-fang",
+    "dir": "fx",
+    "options": {
+      "layer": "front"
+    },
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "VenomFangBack",
+    "id": "snake/venom-fang",
+    "dir": "fx",
+    "options": {
+      "layer": "back"
+    },
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "SnakeNip",
+    "id": "snake/venom-fang",
+    "dir": "fx",
+    "options": {
+      "nip": true
+    },
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "SnakeBody",
+    "id": "snake/shadow-body",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "SnakeBodyEdge",
+    "id": "snake/shadow-body",
+    "dir": "fx",
+    "options": {
+      "edge": true
+    },
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "SnakeHead",
+    "id": "snake/shadow-head",
+    "dir": "fx",
+    "options": {},
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "SnakeHeadFront",
+    "id": "snake/shadow-head",
+    "dir": "fx",
+    "options": {
+      "view": "front"
+    },
+    "pixelsPerUnit": 64
+  },
+  {
+    "name": "SnakeHeadBack",
+    "id": "snake/shadow-head",
+    "dir": "fx",
+    "options": {
+      "view": "back"
+    },
+    "pixelsPerUnit": 64
   }
 ]
